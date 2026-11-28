@@ -1129,6 +1129,19 @@ jobs:
           grep -qF 'bool get _allowSuggestions => widget.store.searchCount >= 1;' build-src/lib/ui/search/search_page.dart
           grep -qF '!_allowSuggestions ||' build-src/lib/ui/search/search_page.dart
           grep -qF 'query.runes.length < 2' build-src/lib/ui/search/search_page.dart
+          # +182：追剧拖动排序 / 全站源更新提示
+          grep -qF 'Future<void> reorderFavorites(List<String> ids)' build-src/lib/local_store.dart
+          grep -qF 'DragTarget<Object>' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'LongPressDraggable<Object>' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'void _moveDrama(String id, int target, List<Drama> shown)' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'final int? crossKnown;' build-src/lib/follow_state.dart
+          grep -qF 'FollowState observeCross(int maxEpisodes)' build-src/lib/follow_state.dart
+          grep -qF 'Future<bool> observeCrossSource(String id, int maxEpisodes)' build-src/lib/local_store.dart
+          grep -qF 'class CrossSourceFollowChecker' build-src/lib/cross_source_follow.dart
+          grep -qF '.searchAll(drama.title)' build-src/lib/cross_source_follow.dart
+          grep -qF 'onCrossRefresh' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'CrossSourceFollowChecker' build-src/lib/ui/shell/app_shell.dart
+          grep -qF '追剧更新：' build-src/lib/ui/shell/app_shell.dart
 
       - uses: actions/setup-python@v5
         with:
