@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+182-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+183-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -39,7 +39,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+182' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+183' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -1142,6 +1142,11 @@ jobs:
           grep -qF 'onCrossRefresh' build-src/lib/ui/follow/follow_page.dart
           grep -qF 'CrossSourceFollowChecker' build-src/lib/ui/shell/app_shell.dart
           grep -qF '追剧更新：' build-src/lib/ui/shell/app_shell.dart
+          # +183：签名地址过期优先重新解析，避免切共享签名的线路耗尽后进黑屏
+          grep -qF 'final expiring = plan.expiresAt > 0;' build-src/lib/playback_recovery.dart
+          grep -qF 'if ((preferRefresh || expiring) && !_refreshed)' build-src/lib/playback_recovery.dart
+          grep -qF 'if (recovery == PlaybackRecoveryAction.refresh && plan.expiresAt > 0)' build-src/lib/playback_session.dart
+          grep -qF '_recovery.reset();' build-src/lib/playback_session.dart
 
       - uses: actions/setup-python@v5
         with:
