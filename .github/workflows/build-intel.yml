@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+183-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+184-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -39,7 +39,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+183' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+184' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -922,7 +922,7 @@ jobs:
           grep -qF 'DateTime? _lastLongPressAt;' build-src/lib/ui/widgets/drama_tile.dart
           grep -qF 'bool get _tapFollowsLongPress' build-src/lib/ui/widgets/drama_tile.dart
           grep -qF 'onTap: _handleTap,' build-src/lib/ui/widgets/drama_tile.dart
-          grep -qF 'onLongPress: _handleLongPress,' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'onLongPress: widget.enableLongPress ? _handleLongPress : null,' build-src/lib/ui/widgets/drama_tile.dart
           grep -qF '长按进入多选后补发的 tap 不会误触普通点击' build-src/test/drama_tile_actions_test.dart
           # 2. 底栏照视频重做：高透明 + 跨格大椭圆 + 彩虹描边
           grep -qF 'sigmaX: 1.2,' build-src/lib/ui/widgets/glass_tab_bar.dart
@@ -1132,7 +1132,7 @@ jobs:
           # +182：追剧拖动排序 / 全站源更新提示
           grep -qF 'Future<void> reorderFavorites(List<String> ids)' build-src/lib/local_store.dart
           grep -qF 'DragTarget<Object>' build-src/lib/ui/follow/follow_page.dart
-          grep -qF 'LongPressDraggable<Object>' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'builder: (context, candidate, _) => Draggable<Object>(' build-src/lib/ui/follow/follow_page.dart
           grep -qF 'void _moveDrama(String id, int target, List<Drama> shown)' build-src/lib/ui/follow/follow_page.dart
           grep -qF 'final int? crossKnown;' build-src/lib/follow_state.dart
           grep -qF 'FollowState observeCross(int maxEpisodes)' build-src/lib/follow_state.dart
@@ -1141,7 +1141,19 @@ jobs:
           grep -qF '.searchAll(drama.title)' build-src/lib/cross_source_follow.dart
           grep -qF 'onCrossRefresh' build-src/lib/ui/follow/follow_page.dart
           grep -qF 'CrossSourceFollowChecker' build-src/lib/ui/shell/app_shell.dart
-          grep -qF '追剧更新：' build-src/lib/ui/shell/app_shell.dart
+          # +184：跨站源更新改为追剧页提示按钮 / 拖动改按住即拖
+          grep -qF 'final CrossSourceFollowChecker? crossSource;' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'extends ChangeNotifier' build-src/lib/cross_source_follow.dart
+          grep -qF 'List<CrossSourceUpdate> get updates' build-src/lib/cross_source_follow.dart
+          grep -qF 'void clearUpdates()' build-src/lib/cross_source_follow.dart
+          grep -qF 'class CrossSourceUpdate' build-src/lib/cross_source_follow.dart
+          grep -qF 'Widget? _crossNoticeButton()' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'Future<void> _showCrossUpdates' build-src/lib/ui/follow/follow_page.dart
+          grep -qF '全部标为已读' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'enableLongPress' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'builder: (context, candidate, _) => Draggable<Object>(' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'onAcceptWithDetails' build-src/lib/ui/follow/follow_page.dart
+          grep -qF '按住卡片拖到目标位置即可换位' build-src/lib/ui/follow/follow_page.dart
           # +183：签名地址过期优先重新解析，避免切共享签名的线路耗尽后进黑屏
           grep -qF 'final expiring = plan.expiresAt > 0;' build-src/lib/playback_recovery.dart
           grep -qF 'if ((preferRefresh || expiring) && !_refreshed)' build-src/lib/playback_recovery.dart
