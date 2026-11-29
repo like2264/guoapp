@@ -1168,19 +1168,15 @@ jobs:
           grep -qF 'List<T> orderBySourcePanel<T>(' build-src/lib/local_store.dart
           grep -qF 'widget.store.orderBySourcePanel(_modules!, (module) => module.id)' build-src/lib/ui/settings/modules_view.dart
           grep -qF 'store.orderBySourcePanel(SourceSite.values, (site) => site.id)' build-src/lib/ui/settings/sources_view.dart
-          # +186 并入：统计数字不再封顶（预算全站源放开；local 仅第三方放开）
+          # +186/+187：统计数字不再封顶，内置与第三方统一十万上限
           grep -qF 'static const _recountBudget = Duration(hours: 2);' build-src/lib/explore_feed.dart
           grep -qF 'static const _rebuildPages = 100000;' build-src/lib/explore_feed.dart
-          grep -qF 'int _seenLimit(String source)' build-src/lib/explore_feed.dart
-          grep -qF 'const bundledSourceIds = <String>{' build-src/lib/explore_feed.dart
-          grep -qF 'bundledSourceIds.contains(source) ? factsSeenLimit : factsSeenLimitUnbounded' build-src/lib/explore_feed.dart
-          grep -qF "'huangguo-video'," build-src/lib/explore_feed.dart
-          grep -qF "'jinguoduanju'," build-src/lib/explore_feed.dart
-          grep -qF 'final limit = _seenLimit(source);' build-src/lib/explore_feed.dart
-          grep -qF 'seenLimit: _seenLimit(source),' build-src/lib/explore_feed.dart
-          grep -qF 'const factsSeenLimitUnbounded = 100000;' build-src/lib/source_stats.dart
-          grep -qF 'int seenLimit = factsSeenLimit,' build-src/lib/source_stats.dart
-          grep -qF 'final ids = _tail(known, seenLimit);' build-src/lib/source_stats.dart
+          grep -qF 'const factsSeenLimit = 100000;' build-src/lib/source_stats.dart
+          grep -qF 'final ids = _tail(known, factsSeenLimit);' build-src/lib/source_stats.dart
+          grep -qF 'final limit = factsSeenLimit;' build-src/lib/explore_feed.dart
+          grep -qF 'known.length > factsSeenLimit * 2' build-src/lib/explore_feed.dart
+          if grep -qE 'factsSeenLimitUnbounded|bundledSourceIds|_seenLimit' build-src/lib/source_stats.dart build-src/lib/explore_feed.dart; then echo '旧上限分流没删干净'; exit 1; fi
+          if grep -q '1500' build-src/lib/source_stats.dart build-src/lib/explore_feed.dart; then echo '旧 1500 口径没删干净'; exit 1; fi
 
       - uses: actions/setup-python@v5
         with:
