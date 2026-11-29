@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+186-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+187-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -39,7 +39,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+186' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+187' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -1172,7 +1172,10 @@ jobs:
           grep -qF 'static const _recountBudget = Duration(hours: 2);' build-src/lib/explore_feed.dart
           grep -qF 'static const _rebuildPages = 100000;' build-src/lib/explore_feed.dart
           grep -qF 'int _seenLimit(String source)' build-src/lib/explore_feed.dart
-          grep -qF 'SourceSite.isKnown(source) ? factsSeenLimit : factsSeenLimitUnbounded' build-src/lib/explore_feed.dart
+          grep -qF 'const bundledSourceIds = <String>{' build-src/lib/explore_feed.dart
+          grep -qF 'bundledSourceIds.contains(source) ? factsSeenLimit : factsSeenLimitUnbounded' build-src/lib/explore_feed.dart
+          grep -qF "'huangguo-video'," build-src/lib/explore_feed.dart
+          grep -qF "'jinguoduanju'," build-src/lib/explore_feed.dart
           grep -qF 'final limit = _seenLimit(source);' build-src/lib/explore_feed.dart
           grep -qF 'seenLimit: _seenLimit(source),' build-src/lib/explore_feed.dart
           grep -qF 'const factsSeenLimitUnbounded = 100000;' build-src/lib/source_stats.dart
