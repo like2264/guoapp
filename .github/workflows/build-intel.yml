@@ -669,7 +669,7 @@ jobs:
           # 2.0.0+154：刷新一律重测（不再只在「本次会话量过」时才补）
           grep -qF 'unawaited(_recount(catalog));' build-src/lib/explore_feed.dart
           grep -qF 'Future<void> _recount(SourceCatalog catalog, {bool reload = false}) async {' build-src/lib/explore_feed.dart
-          grep -qF 'static const _recountPages = 240;' build-src/lib/explore_feed.dart
+          grep -qF 'static const _recountPages = 100000;' build-src/lib/explore_feed.dart
           grep -qF '_noteListed(source, feed.items.length);' build-src/lib/explore_feed.dart
           # 刷新一开头不许再把顶栏清成站点声明（+151 的「数字在两个数之间变化」）
           awk '/Future<void> refresh\(\) async \{/,/^  \}/' build-src/lib/explore_feed.dart > refresh.txt
@@ -687,7 +687,7 @@ jobs:
           grep -qF 'Future<List<Drama>?> _rebuild(' build-src/lib/explore_feed.dart
           grep -qF 'feed.replaceAll(rebuilt);' build-src/lib/explore_feed.dart
           grep -qF 'void replaceAll(List<Drama> items) {' build-src/lib/drama_feed.dart
-          grep -qF 'static const _rebuildBudget = Duration(seconds: 300);' build-src/lib/explore_feed.dart
+          grep -qF 'static const _rebuildBudget = Duration(hours: 2);' build-src/lib/explore_feed.dart
           # 这条路上不许再 reload：那会把用户翻到底的 2,000 多张卡缩回第 1 页的 24 张
           if sed -n '/Future<void> _recount(SourceCatalog catalog/,/^  }/p' build-src/lib/explore_feed.dart | grep -qF 'feed.reload(force: true)'; then echo '重测又在清列表了（+157 修的正是这个）'; exit 1; fi
           # 重走和定时探头共用一条通道：探头必须让路，否则把重走的请求取消掉
@@ -1168,6 +1168,16 @@ jobs:
           grep -qF 'List<T> orderBySourcePanel<T>(' build-src/lib/local_store.dart
           grep -qF 'widget.store.orderBySourcePanel(_modules!, (module) => module.id)' build-src/lib/ui/settings/modules_view.dart
           grep -qF 'store.orderBySourcePanel(SourceSite.values, (site) => site.id)' build-src/lib/ui/settings/sources_view.dart
+          # +186 并入：统计数字不再封顶（预算全站源放开；local 仅第三方放开）
+          grep -qF 'static const _recountBudget = Duration(hours: 2);' build-src/lib/explore_feed.dart
+          grep -qF 'static const _rebuildPages = 100000;' build-src/lib/explore_feed.dart
+          grep -qF 'int _seenLimit(String source)' build-src/lib/explore_feed.dart
+          grep -qF 'SourceSite.isKnown(source) ? factsSeenLimit : factsSeenLimitUnbounded' build-src/lib/explore_feed.dart
+          grep -qF 'final limit = _seenLimit(source);' build-src/lib/explore_feed.dart
+          grep -qF 'seenLimit: _seenLimit(source),' build-src/lib/explore_feed.dart
+          grep -qF 'const factsSeenLimitUnbounded = 100000;' build-src/lib/source_stats.dart
+          grep -qF 'int seenLimit = factsSeenLimit,' build-src/lib/source_stats.dart
+          grep -qF 'final ids = _tail(known, seenLimit);' build-src/lib/source_stats.dart
 
       - uses: actions/setup-python@v5
         with:
