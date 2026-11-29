@@ -1131,8 +1131,6 @@ jobs:
           grep -qF 'query.runes.length < 2' build-src/lib/ui/search/search_page.dart
           # +182：追剧拖动排序 / 全站源更新提示
           grep -qF 'Future<void> reorderFavorites(List<String> ids)' build-src/lib/local_store.dart
-          grep -qF 'for (final id in ids.reversed)' build-src/lib/local_store.dart
-          grep -qF 'if (!shown.contains(entry.key)) entries[entry.key] = entry.value;' build-src/lib/local_store.dart
           grep -qF 'DragTarget<Object>' build-src/lib/ui/follow/follow_page.dart
           grep -qF 'builder: (context, candidate, _) => Stack(' build-src/lib/ui/follow/follow_page.dart
           grep -qF 'void _moveDrama(String id, int target, List<Drama> shown)' build-src/lib/ui/follow/follow_page.dart
@@ -1165,6 +1163,11 @@ jobs:
           grep -qF 'if ((preferRefresh || expiring) && !_refreshed)' build-src/lib/playback_recovery.dart
           grep -qF 'if (recovery == PlaybackRecoveryAction.refresh && plan.expiresAt > 0)' build-src/lib/playback_session.dart
           grep -qF '_recovery.reset();' build-src/lib/playback_session.dart
+          # +186：追剧换位不再颠倒；模块页与站源管理页按面板顺序排
+          grep -qF 'for (final id in display.reversed)' build-src/lib/local_store.dart
+          grep -qF 'List<T> orderBySourcePanel<T>(' build-src/lib/local_store.dart
+          grep -qF 'widget.store.orderBySourcePanel(_modules!, (module) => module.id)' build-src/lib/ui/settings/modules_view.dart
+          grep -qF 'store.orderBySourcePanel(SourceSite.values, (site) => site.id)' build-src/lib/ui/settings/sources_view.dart
 
       - uses: actions/setup-python@v5
         with:
