@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+190-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+189-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -39,7 +39,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+190' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+189' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -1183,19 +1183,6 @@ jobs:
           grep -qF '512 MiB' build-src/native/core/app_persistence.go
           if grep -qE 'nativeCatalogMaxItems = (5000|100000)|nativeCatalogMaxBytes = (32|128) << 20' build-src/native/core/app_persistence.go; then echo '原生目录缓存上限没放开'; exit 1; fi
           if grep -qE 'factsSeenLimit = 100000|_recountPages = 100000|_rebuildPages = 100000' build-src/lib/source_stats.dart build-src/lib/explore_feed.dart; then echo 'Dart 统计上限还停在十万'; exit 1; fi
-          # +190：备份记住每个站源的加载 / 翻页情况
-          echo '---- +190 逐站源翻页进度备份自检 ----'
-          grep -qF "'sourceStats': _backupSourceStats(_map(settings['sourceStats']))" build-src/lib/local_store.dart
-          grep -qF "'catalogProgress': _map(settings['catalogProgress'])" build-src/lib/local_store.dart
-          grep -qF "'sourceStats': library['sourceStats'] ?? {}," build-src/lib/local_store.dart
-          grep -qF "'catalogProgress': library['catalogProgress'] ?? {}," build-src/lib/local_store.dart
-          grep -qF 'Future<void> setCatalogProgress(' build-src/lib/local_store.dart
-          grep -qF 'int get revision => _epoch;' build-src/lib/local_store.dart
-          grep -qF '备份翻页进度无效' build-src/lib/local_store.dart
-          grep -qF 'int get loadedPage => _next > 1 ? _next - 1 : 0;' build-src/lib/drama_feed.dart
-          grep -qF 'final _progress = <String, Map<String, Object?>>{};' build-src/lib/explore_feed.dart
-          grep -qF 'store.setCatalogProgress(Map.of(_progress))' build-src/lib/explore_feed.dart
-          grep -qF '并恢复各站源加载到的页数' build-src/lib/ui/settings/backup_actions.dart
 
       - uses: actions/setup-python@v5
         with:
