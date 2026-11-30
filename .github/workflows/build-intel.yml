@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+189-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+191-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -39,7 +39,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+189' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+191' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -1086,12 +1086,14 @@ jobs:
           grep -qF 'Future<void> _confirmRemoveDownloads(' build-src/lib/ui/mine/mine_page.dart
           grep -qF 'DownloadedDramaPage(' build-src/lib/ui/mine/mine_page.dart
           # +180：野果换域，白名单与线路发现必须带新后缀
-          grep -qF 'const baseUrl = "https://attract.ovnsxqqi.cc";' build-src/native/core/bundled/yeguo/main.js
-          grep -qF 'const activeSuffixes = [".buxefaex.cc", ".fzchosdi.cc", ".lwblvxvy.cc", ".vgbyziuz.cc", ".ucqmdens.cc", ".inwjhpwd.cc", ".ocdjlxow.cc", ".shuifeng.cc", ".ovnsxqqi.cc"];' build-src/native/core/bundled/yeguo/main.js
-          grep -qF '"*.ovnsxqqi.cc"' build-src/native/core/bundled/yeguo/manifest.json
-          grep -qF '"version": "1.0.5"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF 'const baseUrl = "https://attract.qpvqrlnn.cc";' build-src/native/core/bundled/yeguo/main.js
+          grep -qF 'const activeSuffixes = [".buxefaex.cc", ".fzchosdi.cc", ".lwblvxvy.cc", ".vgbyziuz.cc", ".ucqmdens.cc", ".inwjhpwd.cc", ".shuifeng.cc", ".ovnsxqqi.cc", ".qpvqrlnn.cc"];' build-src/native/core/bundled/yeguo/main.js
+          grep -qF '"*.qpvqrlnn.cc"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF '"version": "1.0.6"' build-src/native/core/bundled/yeguo/manifest.json
           cmp -s build-src/native/core/bundled/yeguo/main.js build-src/bundled-modules/yeguo/main.js
           cmp -s build-src/native/core/bundled/yeguo/manifest.json build-src/bundled-modules/yeguo/manifest.json
+          grep -qF 'access-v106' build-src/native/core/bundled/yeguo/main.js
+          if grep -qF 'access-v105' build-src/native/core/bundled/yeguo/main.js; then echo '野果接入缓存键没换，旧死域缓存还会生效'; exit 1; fi
           # +181：震动增强 / 清空数据保留下载 / 删历史开关 / 我的页卡片补位 / 导出模块 / 柚子补季
           grep -qF 'class AppHaptic' build-src/lib/haptics.dart
           grep -qF "MethodChannel('duanju/haptic')" build-src/lib/haptics.dart
