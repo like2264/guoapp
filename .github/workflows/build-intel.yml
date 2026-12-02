@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+195-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+196-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -39,7 +39,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+195' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+196' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -421,7 +421,7 @@ jobs:
           grep -q 'segmentLoad) result()' build-src/native/core/app_stream.go
           grep -q 'segment_wait_timeout' build-src/native/core/app_stream.go
           grep -q 'segment_slow' build-src/native/core/app_stream.go
-          grep -q 'WithTimeout(session.ctx, nativePrefetchBudget)' build-src/native/core/app_stream.go
+          grep -qF 'WithTimeout(session.ctx, 12*time.Second)' build-src/native/core/app_stream.go
           grep -q 'double? _seekBack;' build-src/lib/playback_session.dart
           grep -q 'bool _landedRecently(DateTime now)' build-src/lib/playback_session.dart
           grep -q 'func TestNativeStreamPlayerDoesNotWaitForStuckLoad' build-src/native/core/app_stream_load_test.go
@@ -1086,14 +1086,14 @@ jobs:
           grep -qF 'Future<void> _confirmRemoveDownloads(' build-src/lib/ui/mine/mine_page.dart
           grep -qF 'DownloadedDramaPage(' build-src/lib/ui/mine/mine_page.dart
           # +180：野果换域，白名单与线路发现必须带新后缀
-          grep -qF 'const baseUrl = "https://attract.qpvqrlnn.cc";' build-src/native/core/bundled/yeguo/main.js
-          grep -qF 'const activeSuffixes = [".buxefaex.cc", ".fzchosdi.cc", ".lwblvxvy.cc", ".vgbyziuz.cc", ".ucqmdens.cc", ".inwjhpwd.cc", ".shuifeng.cc", ".ovnsxqqi.cc", ".qpvqrlnn.cc"];' build-src/native/core/bundled/yeguo/main.js
-          grep -qF '"*.qpvqrlnn.cc"' build-src/native/core/bundled/yeguo/manifest.json
-          grep -qF '"version": "1.0.6"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF 'const baseUrl = "https://attract.wgssxzmb.cc";' build-src/native/core/bundled/yeguo/main.js
+          grep -qF '".wgssxzmb.cc"' build-src/native/core/bundled/yeguo/main.js
+          grep -qF '"*.wgssxzmb.cc"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF '"version": "1.0.7"' build-src/native/core/bundled/yeguo/manifest.json
           cmp -s build-src/native/core/bundled/yeguo/main.js build-src/bundled-modules/yeguo/main.js
           cmp -s build-src/native/core/bundled/yeguo/manifest.json build-src/bundled-modules/yeguo/manifest.json
-          grep -qF 'access-v106' build-src/native/core/bundled/yeguo/main.js
-          if grep -qF 'access-v105' build-src/native/core/bundled/yeguo/main.js; then echo '野果接入缓存键没换，旧死域缓存还会生效'; exit 1; fi
+          grep -qF 'access-v107' build-src/native/core/bundled/yeguo/main.js
+          if grep -qF 'access-v106' build-src/native/core/bundled/yeguo/main.js; then echo '野果接入缓存键没换，旧死域缓存还会生效'; exit 1; fi
           # +181：震动增强 / 清空数据保留下载 / 删历史开关 / 我的页卡片补位 / 导出模块 / 柚子补季
           grep -qF 'class AppHaptic' build-src/lib/haptics.dart
           grep -qF "MethodChannel('duanju/haptic')" build-src/lib/haptics.dart
@@ -1186,35 +1186,16 @@ jobs:
           if grep -qE 'nativeCatalogMaxItems = (5000|100000)|nativeCatalogMaxBytes = (32|128) << 20' build-src/native/core/app_persistence.go; then echo '原生目录缓存上限没放开'; exit 1; fi
           if grep -qE 'factsSeenLimit = 100000|_recountPages = 100000|_rebuildPages = 100000' build-src/lib/source_stats.dart build-src/lib/explore_feed.dart; then echo 'Dart 统计上限还停在十万'; exit 1; fi
 
-          # +192：柚子拖动卡住 —— 播放分片直连优先 + 快速回退代理，N+1/N+2 并行预取
-          grep -qF 'const nativePrefetchAhead = 2' build-src/native/core/app_stream.go
-          grep -qF 'const nativePrefetchBudget = 12 * time.Second' build-src/native/core/app_stream.go
-          grep -qF 'nativeDirectIdleTimeout = 8 * time.Second' build-src/native/core/app_stream.go
-          grep -qF 'nativeDirectSlowLimit           = 2' build-src/native/core/app_stream.go
-          grep -qF 'func nativeWaitForLoad(ctx context.Context, load *segmentLoad) bool' build-src/native/core/app_stream.go
-          grep -qF 'session.next[path.Base(ladder[index])] = path.Base(ladder[index+1])' build-src/native/core/app_stream.go
-          grep -qF ') nativePreferProxy(session *nativeStreamSession, host, reason, address string) {' build-src/native/core/app_stream.go
-          grep -qF ') nativeUpstream(ctx context.Context, session *nativeStreamSession, info nativeStreamDiagnostic, build func() (*http.Request, error))' build-src/native/core/app_stream.go
-          grep -qF ') nativeNoteDirectSpeed(session *nativeStreamSession, ctx context.Context, info nativeStreamDiagnostic, address string, bytes int, elapsed time.Duration) {' build-src/native/core/app_stream.go
-          grep -qF 'func (session *nativeStreamSession) playbackContext(' build-src/native/core/app_stream.go
-          grep -qF 'func (d *Downloader) playbackDirectClient()' build-src/native/core/network_media.go
-          grep -qF 'case "streamProgress":' build-src/native/core/app_runtime.go
-          grep -qF 'func (engine *nativeEngine) nativeStreamProgress(session string) int64' build-src/native/core/app_playback_routes.go
-          grep -qF 'func TestNativeStream' build-src/native/core/app_stream_route_test.go
-          # +194：修复 +192 的默认直连导致几乎所有站源黑屏/花屏 —— 播放链路默认跟随设置线路
-          if grep -qF 'flag.direct.Store(true)' build-src/native/core/app_stream.go; then echo '播放链路又默认直连了'; exit 1; fi
-          grep -qF 'flag.direct.Store(false)' build-src/native/core/app_stream.go
-          grep -qF 'func TestNativeStreamDefaultsToSettingsRoute' build-src/native/core/app_stream_route_test.go
-          grep -qF 'nativeEnableDirect(t, stream, token)' build-src/native/core/app_stream_route_test.go
-
-          # +192：拖动看门狗看流服务字节进度，慢网不再当成卡死
-          grep -qF 'unawaited(_watchSeekProgress(idle));' build-src/lib/playback_session.dart
-          grep -qF 'Future<int?> _sampleStreamProgress()' build-src/lib/playback_session.dart
-          grep -qF "unawaited(_recover('position_stalled', idle: idle));" build-src/lib/playback_session.dart
-          grep -qF 'static const seekDataTimeout = Duration(seconds: 20);' build-src/lib/playback_recovery.dart
-          grep -qF 'static const seekHardTimeout = Duration(seconds: 90);' build-src/lib/playback_recovery.dart
-          grep -qF 'Future<int?> streamProgress(String session)' build-src/lib/core_bridge.dart
-          if grep -qF "_recover(waiting ? 'seek_stalled' : 'position_stalled'" build-src/lib/playback_session.dart; then echo '拖动看门狗还在按位置一刀切'; exit 1; fi
+          # +196：播放链路整体还原到 +191，删除 +192 的播放直连与字节看门狗
+          grep -qF 'const nativePrefetchAhead = 3' build-src/native/core/app_stream.go
+          grep -qF 'func (stream *nativeStreamServer) nativeRequest(request *http.Request) (*http.Response, error) {' build-src/native/core/app_stream.go
+          grep -qF 'response, err := stream.nativeRequest(upstream)' build-src/native/core/app_stream.go
+          if grep -qE 'nativeUpstream|nativePreferProxy|nativeNoteDirectSpeed|nativeWaitForLoad|nativeProgress|playbackDirectClient|nativeStreamProgress' build-src/native/core/app_stream.go build-src/native/core/network_media.go build-src/native/core/app_runtime.go build-src/native/core/app_playback_routes.go; then echo '播放直连残留'; exit 1; fi
+          if [ -e build-src/native/core/app_stream_route_test.go ]; then echo '播放直连测试残留'; exit 1; fi
+          grep -qF "_recover(waiting ? 'seek_stalled' : 'position_stalled', idle: idle)," build-src/lib/playback_session.dart
+          if grep -qE '_watchSeekProgress|streamProgress' build-src/lib/playback_session.dart build-src/lib/core_bridge.dart; then echo '拖动字节看门狗残留'; exit 1; fi
+          if grep -qE 'seekDataTimeout|seekHardTimeout' build-src/lib/playback_recovery.dart; then echo '拖动字节超时残留'; exit 1; fi
+          if grep -qE 'case "streamProgress"|nativeStreamProgress' build-src/native/core/app_runtime.go build-src/native/core/app_playback_routes.go; then echo '流服务字节路由残留'; exit 1; fi
           # +192：其他站源更新提示重做 —— 多站源都报、只进提示按钮、保守宽松匹配、立即核对
           grep -qF 'static const _stale = Duration(hours: 2);' build-src/lib/cross_source_follow.dart
           grep -qF 'static const _limit = 12;' build-src/lib/cross_source_follow.dart
@@ -1247,6 +1228,16 @@ jobs:
           grep -qF 'final kept = _history.values.where((entry) => entry.drama.source != id);' build-src/lib/local_store.dart
           grep -qF 'if (kept.length != _history.length) await _saveHistory(kept);' build-src/lib/local_store.dart
           grep -qF '统计快照和观看记录' build-src/lib/ui/settings/sources_view.dart
+
+          # +196：野果 1.0.7 换域到 wgssxzmb.cc，并加落地页域名探针
+          grep -qF '"version": "1.0.7"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF 'access-v107' build-src/bundled-modules/yeguo/main.js
+          grep -qF 'const transitLinePattern' build-src/bundled-modules/yeguo/main.js
+          grep -qF 'probeTransitDomains(' build-src/bundled-modules/yeguo/main.js
+          grep -qF '.wgssxzmb.cc' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '*.wgssxzmb.cc' build-src/bundled-modules/yeguo/manifest.json
+          diff -q build-src/bundled-modules/yeguo/main.js build-src/native/core/bundled/yeguo/main.js
+          diff -q build-src/bundled-modules/yeguo/manifest.json build-src/native/core/bundled/yeguo/manifest.json
 
       - uses: actions/setup-python@v5
         with:
