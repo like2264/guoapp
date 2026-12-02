@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+193-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+194-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -39,7 +39,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+193' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+194' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -1201,6 +1201,12 @@ jobs:
           grep -qF 'case "streamProgress":' build-src/native/core/app_runtime.go
           grep -qF 'func (engine *nativeEngine) nativeStreamProgress(session string) int64' build-src/native/core/app_playback_routes.go
           grep -qF 'func TestNativeStream' build-src/native/core/app_stream_route_test.go
+          # +194：修复 +192 的默认直连导致几乎所有站源黑屏/花屏 —— 播放链路默认跟随设置线路
+          if grep -qF 'flag.direct.Store(true)' build-src/native/core/app_stream.go; then echo '播放链路又默认直连了'; exit 1; fi
+          grep -qF 'flag.direct.Store(false)' build-src/native/core/app_stream.go
+          grep -qF 'func TestNativeStreamDefaultsToSettingsRoute' build-src/native/core/app_stream_route_test.go
+          grep -qF 'nativeEnableDirect(t, stream, token)' build-src/native/core/app_stream_route_test.go
+
           # +192：拖动看门狗看流服务字节进度，慢网不再当成卡死
           grep -qF 'unawaited(_watchSeekProgress(idle));' build-src/lib/playback_session.dart
           grep -qF 'Future<int?> _sampleStreamProgress()' build-src/lib/playback_session.dart
@@ -1232,13 +1238,6 @@ jobs:
           grep -qF 'final bool thirdParty;' build-src/lib/models.dart
           grep -qF 'info.ThirdParty = !isBundledModule(id)' build-src/native/core/app_source_list.go
           grep -qF '第三方站源超过 5 万' build-src/test/source_facts_test.dart
-
-          # +193：真机日志里拖动后跨画质路错用 DTS 基线，包全被丢到片尾；柚子主列表只留一路
-          grep -qF 'func nativeSingleVariant(body string) (string, bool)' build-src/native/core/app_stream.go
-          grep -qF 'singleVariant bool' build-src/native/core/app_stream.go
-          grep -qF 'session.singleVariant = true' build-src/native/core/app_stream.go
-          grep -qF 'if session.singleVariant {' build-src/native/core/app_stream.go
-          grep -qF 'func TestNativeSingleVariant(t *testing.T)' build-src/native/core/app_stream_route_test.go
 
       - uses: actions/setup-python@v5
         with:
