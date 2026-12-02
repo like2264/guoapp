@@ -1242,6 +1242,7 @@ jobs:
           grep -qF 'Future<void> confirmSourceReset(' build-src/lib/ui/settings/sources_view.dart
           grep -qF 'confirmSourceReset(' build-src/lib/ui/explore/explore_page.dart
           grep -qF 'Icons.restart_alt_rounded' build-src/lib/ui/explore/explore_page.dart
+          awk '/leading: \[/ {inside=1; next} inside && /Icons\.restart_alt_rounded/ {r=NR} inside && /Icons\.visibility_(off_)?rounded/ {v=NR} inside && /\],/ {inside=0} END {if (r == 0 || v == 0 || r >= v) exit 1}' build-src/lib/ui/explore/explore_page.dart
           grep -qF 'SourceSite.isAvailable(source.id)' build-src/lib/ui/explore/explore_page.dart
           grep -qF 'final kept = _history.values.where((entry) => entry.drama.source != id);' build-src/lib/local_store.dart
           grep -qF 'if (kept.length != _history.length) await _saveHistory(kept);' build-src/lib/local_store.dart
