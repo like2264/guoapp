@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+196-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+197-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -39,7 +39,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+196' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+197' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -1225,9 +1225,10 @@ jobs:
           grep -qF 'Icons.restart_alt_rounded' build-src/lib/ui/explore/explore_page.dart
           awk '/leading: \[/ {inside=1; next} inside && /Icons\.restart_alt_rounded/ {r=NR} inside && /Icons\.visibility_(off_)?rounded/ {v=NR} inside && /\],/ {inside=0} END {if (r == 0 || v == 0 || r >= v) exit 1}' build-src/lib/ui/explore/explore_page.dart
           grep -qF 'SourceSite.isAvailable(source.id)' build-src/lib/ui/explore/explore_page.dart
-          grep -qF 'final kept = _history.values.where((entry) => entry.drama.source != id);' build-src/lib/local_store.dart
-          grep -qF 'if (kept.length != _history.length) await _saveHistory(kept);' build-src/lib/local_store.dart
-          grep -qF '统计快照和观看记录' build-src/lib/ui/settings/sources_view.dart
+          # +197：撤销 +195 初始化删观看记录，初始化只清统计快照
+          if grep -qE 'entry.drama.source != id|_saveHistory\(kept\)' build-src/lib/local_store.dart; then echo '初始化删观看记录残留'; exit 1; fi
+          grep -qF '其它站源、观看记录、追剧、收藏和已下载视频都不会被删除。' build-src/lib/ui/settings/sources_view.dart
+          if grep -qF '统计快照和观看记录' build-src/lib/ui/settings/sources_view.dart; then echo '初始化确认文案残留'; exit 1; fi
 
           # +196：野果 1.0.7 换域到 wgssxzmb.cc，并加落地页域名探针
           grep -qF '"version": "1.0.7"' build-src/bundled-modules/yeguo/manifest.json
@@ -1238,6 +1239,13 @@ jobs:
           grep -qF '*.wgssxzmb.cc' build-src/bundled-modules/yeguo/manifest.json
           diff -q build-src/bundled-modules/yeguo/main.js build-src/native/core/bundled/yeguo/main.js
           diff -q build-src/bundled-modules/yeguo/manifest.json build-src/native/core/bundled/yeguo/manifest.json
+
+          # +197：设置存储层级压平，点「存储」直接显示原存储空间内容
+          grep -qF 'SettingsGroup.storage => StorageView(store: store),' build-src/lib/ui/settings/settings_sections.dart
+          if grep -qF "open('存储空间', (_) => StorageView(store: store))" build-src/lib/ui/settings/settings_sections.dart; then echo '存储中间入口残留'; exit 1; fi
+          grep -qF 'body: group == SettingsGroup.storage' build-src/lib/ui/settings/settings_page.dart
+          grep -qF 'final content = _group == SettingsGroup.storage' build-src/lib/ui/settings/settings_page.dart
+          grep -qF "import 'storage_view.dart';" build-src/lib/ui/settings/settings_page.dart
 
       - uses: actions/setup-python@v5
         with:
