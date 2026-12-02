@@ -39,7 +39,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+194' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+195' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -1238,6 +1238,14 @@ jobs:
           grep -qF 'final bool thirdParty;' build-src/lib/models.dart
           grep -qF 'info.ThirdParty = !isBundledModule(id)' build-src/native/core/app_source_list.go
           grep -qF '第三方站源超过 5 万' build-src/test/source_facts_test.dart
+          # +195：站源初始化提到首页顶栏，并在初始化时删除该站源观看记录
+          grep -qF 'Future<void> confirmSourceReset(' build-src/lib/ui/settings/sources_view.dart
+          grep -qF 'confirmSourceReset(' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'Icons.restart_alt_rounded' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'SourceSite.isAvailable(source.id)' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'final kept = _history.values.where((entry) => entry.drama.source != id);' build-src/lib/local_store.dart
+          grep -qF 'if (kept.length != _history.length) await _saveHistory(kept);' build-src/lib/local_store.dart
+          grep -qF '统计快照和观看记录' build-src/lib/ui/settings/sources_view.dart
 
       - uses: actions/setup-python@v5
         with:
