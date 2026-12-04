@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+198-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+199-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -39,7 +39,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+198' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+199' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -1277,6 +1277,20 @@ jobs:
           grep -qF '"version": "1.2.2"' build-src/native/core/bundled/youzidj/manifest.json
           cmp -s build-src/bundled-modules/youzidj/main.js build-src/native/core/bundled/youzidj/main.js
           cmp -s build-src/bundled-modules/youzidj/manifest.json build-src/native/core/bundled/youzidj/manifest.json
+
+          # +199：自定义背景图切换修复（唯一文件名 + 清缓存）
+          grep -qF 'background-$stamp.jpg' build-src/lib/ui/settings/appearance_settings.dart
+          grep -qF 'imageCache.clear();' build-src/lib/ui/settings/appearance_settings.dart
+          # +199：站源内嵌登录 + Cookie 注入模块
+          grep -qF 'webview_flutter:' build-src/pubspec.yaml
+          grep -qF 'class SourceLoginView' build-src/lib/ui/settings/source_login_view.dart
+          grep -qF 'getCookies(domain: uri)' build-src/lib/ui/settings/source_login_view.dart
+          grep -qF 'SourceLoginView.open(context' build-src/lib/ui/settings/sources_view.dart
+          grep -qF "action': 'loginCookie'" build-src/lib/core_bridge.dart
+          grep -qF 'func (d *Downloader) loginCookieFor' build-src/native/core/login_cookie.go
+          grep -qF 'case "loginCookie":' build-src/native/core/app_runtime.go
+          grep -qF 'd.loginCookieFor(input.URL)' build-src/native/core/provider_host.go
+          grep -qF 'd.loginCookieFor(candidate)' build-src/native/core/provider_media.go
 
       - uses: actions/setup-python@v5
         with:
