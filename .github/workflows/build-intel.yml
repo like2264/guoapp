@@ -208,7 +208,7 @@ jobs:
             if grep -q 'if (page !== 1) return;' "build-src/bundled-modules/$module/main.js"; then echo "还在只补第一页: $module"; exit 1; fi
           done
           grep -q '"version": "1.0.4"' build-src/bundled-modules/xduanju/manifest.json
-          grep -q '"version": "1.1.9"' build-src/bundled-modules/youzidj/manifest.json
+          grep -q '"version": "1.2.2"' build-src/bundled-modules/youzidj/manifest.json
           grep -q '"version": "1.0.3"' build-src/bundled-modules/crdj/manifest.json
           grep -q '"version": "1.0.9"' build-src/bundled-modules/yesheai/manifest.json
           grep -q '"version": "1.0.5"' build-src/bundled-modules/huangguoai/manifest.json
@@ -497,7 +497,7 @@ jobs:
           grep -qF 'remote.isNotEmpty' build-src/lib/source_catalog.dart
           grep -q 'TestCatalogCacheDroppedWhenModuleVersionChanges' build-src/native/core/app_module_cache_test.go
           # 柚子模块当前 1.1.8（修分集改版）；1.1.5 会把画质钉在 720，不许回来
-          grep -n '"version": "1.1.9"' build-src/bundled-modules/youzidj/manifest.json build-src/native/core/bundled/youzidj/manifest.json
+          grep -n '"version": "1.2.2"' build-src/bundled-modules/youzidj/manifest.json build-src/native/core/bundled/youzidj/manifest.json
           if grep -q 'lightestVariant' build-src/bundled-modules/youzidj/main.js; then echo '柚子模块又变成钉 720 的 1.1.5 了'; exit 1; fi
           echo '---- +146 按站源代理 / 黄果旧版移出内置 / 无封面飞入 / 底栏灰度 ----'
           grep -q 'ProxyBySource' build-src/native/core/app_settings.go
@@ -1081,7 +1081,7 @@ jobs:
           # +180：柚子分集改版兼容 + 我的页外显已下载卡片
           grep -qF 'RE_EPISODE_LINK_NEW' build-src/native/core/bundled/youzidj/main.js
           grep -qF 'function isSeasonPreview' build-src/native/core/bundled/youzidj/main.js
-          grep -qF '"version": "1.1.9"' build-src/native/core/bundled/youzidj/manifest.json
+          grep -qF '"version": "1.2.2"' build-src/native/core/bundled/youzidj/manifest.json
           cmp -s build-src/native/core/bundled/youzidj/main.js build-src/bundled-modules/youzidj/main.js
           grep -qF 'Future<void> _confirmRemoveDownloads(' build-src/lib/ui/mine/mine_page.dart
           grep -qF 'DownloadedDramaPage(' build-src/lib/ui/mine/mine_page.dart
@@ -1110,8 +1110,8 @@ jobs:
           grep -qF 'case "exportModule"' build-src/native/core/app_runtime.go
           grep -qF 'func (engine *nativeEngine) exportModule' build-src/native/core/module_index.go
           grep -qF 'function seasonMap()' build-src/native/core/bundled/youzidj/main.js
-          grep -qF 'function expandSeasons(items)' build-src/native/core/bundled/youzidj/main.js
-          grep -qF '"version": "1.1.9"' build-src/native/core/bundled/youzidj/manifest.json
+          grep -qF 'function expandSeasons(items, fresh)' build-src/native/core/bundled/youzidj/main.js
+          grep -qF '"version": "1.2.2"' build-src/native/core/bundled/youzidj/manifest.json
           cmp -s build-src/native/core/bundled/youzidj/main.js build-src/bundled-modules/youzidj/main.js
           cmp -s build-src/native/core/bundled/youzidj/manifest.json build-src/bundled-modules/youzidj/manifest.json
           # +182：导出自选位置 / 单站源初始化 / 联想两字起 + 第二次搜索才给
@@ -1267,6 +1267,16 @@ jobs:
           grep -qF '_lastEpisodes[drama.id]' build-src/lib/cross_source_follow.dart
           grep -qF 'ids: _visibleIds()' build-src/lib/ui/follow/follow_page.dart
           grep -qF 'refresh(force: force, ids: ids)' build-src/lib/ui/shell/app_shell.dart
+          # +198 重出：并入柚子多季模块 1.2.2
+          grep -qF 'drama-season-row' build-src/bundled-modules/youzidj/main.js
+          grep -qF 'var RE_SEASON_NUMBER' build-src/bundled-modules/youzidj/main.js
+          grep -qF '第2季原神' build-src/bundled-modules/youzidj/main.js
+          grep -qF 'expandSeasons(parseCards(body), index === 1)' build-src/bundled-modules/youzidj/main.js
+          grep -qF 'function expandSeasons(items, fresh)' build-src/bundled-modules/youzidj/main.js
+          grep -qF '"version": "1.2.2"' build-src/bundled-modules/youzidj/manifest.json
+          grep -qF '"version": "1.2.2"' build-src/native/core/bundled/youzidj/manifest.json
+          cmp -s build-src/bundled-modules/youzidj/main.js build-src/native/core/bundled/youzidj/main.js
+          cmp -s build-src/bundled-modules/youzidj/manifest.json build-src/native/core/bundled/youzidj/manifest.json
 
       - uses: actions/setup-python@v5
         with:
