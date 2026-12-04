@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+197-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+198-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -39,7 +39,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+197' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+198' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -776,9 +776,9 @@ jobs:
           grep -qF 'Future<bool> refresh({' build-src/lib/follow_updater.dart
           grep -qF 'return checked > 0;' build-src/lib/follow_updater.dart
           grep -qF 'RefreshIndicator(key: _refreshKey, onRefresh: _refresh, child: child)' build-src/lib/ui/follow/follow_page.dart
-          grep -qF 'final Future<bool> Function({bool force})? onRefresh;' build-src/lib/ui/follow/follow_page.dart
-          grep -qF 'onRefresh: ({bool force = true}) async =>' build-src/lib/ui/shell/app_shell.dart
-          grep -qF 'await _followUpdater?.refresh(force: force) ?? false,' build-src/lib/ui/shell/app_shell.dart
+          grep -qF 'final Future<bool> Function({bool force, Set<String>? ids})? onRefresh;' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'onRefresh: ({bool force = true, Set<String>? ids}) async =>' build-src/lib/ui/shell/app_shell.dart
+          grep -qF 'await _followUpdater?.refresh(force: force, ids: ids) ?? false,' build-src/lib/ui/shell/app_shell.dart
           grep -qF '下拉刷新不管到期没到期' build-src/test/follow_updater_test.dart
 
           echo '---- +156 底栏不再压住追剧选中按钮 ----'
@@ -853,7 +853,7 @@ jobs:
           grep -qF '统计中不再转圈' build-src/test/detail_page_durations_test.dart
 
           echo '---- +153 点底栏追剧也能刷新 ----'
-          grep -qF 'Future<bool> Function({bool force})? onRefresh;' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'Future<bool> Function({bool force, Set<String>? ids})? onRefresh;' build-src/lib/ui/follow/follow_page.dart
           grep -qF 'RefreshIndicator(key: _refreshKey, onRefresh: _refresh, child: child)' build-src/lib/ui/follow/follow_page.dart
           grep -qF 'void reselect() {' build-src/lib/ui/follow/follow_page.dart
           grep -qF 'void checkOnEnter() {' build-src/lib/ui/follow/follow_page.dart
@@ -1089,7 +1089,7 @@ jobs:
           grep -qF 'const baseUrl = "https://attract.wgssxzmb.cc";' build-src/native/core/bundled/yeguo/main.js
           grep -qF '".wgssxzmb.cc"' build-src/native/core/bundled/yeguo/main.js
           grep -qF '"*.wgssxzmb.cc"' build-src/native/core/bundled/yeguo/manifest.json
-          grep -qF '"version": "1.0.7"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF '"version": "1.0.8"' build-src/native/core/bundled/yeguo/manifest.json
           cmp -s build-src/native/core/bundled/yeguo/main.js build-src/bundled-modules/yeguo/main.js
           cmp -s build-src/native/core/bundled/yeguo/manifest.json build-src/bundled-modules/yeguo/manifest.json
           grep -qF 'access-v107' build-src/native/core/bundled/yeguo/main.js
@@ -1231,7 +1231,7 @@ jobs:
           if grep -qF '统计快照和观看记录' build-src/lib/ui/settings/sources_view.dart; then echo '初始化确认文案残留'; exit 1; fi
 
           # +196：野果 1.0.7 换域到 wgssxzmb.cc，并加落地页域名探针
-          grep -qF '"version": "1.0.7"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.0.8"' build-src/bundled-modules/yeguo/manifest.json
           grep -qF 'access-v107' build-src/bundled-modules/yeguo/main.js
           grep -qF 'const transitLinePattern' build-src/bundled-modules/yeguo/main.js
           grep -qF 'probeTransitDomains(' build-src/bundled-modules/yeguo/main.js
@@ -1246,6 +1246,27 @@ jobs:
           grep -qF 'body: group == SettingsGroup.storage' build-src/lib/ui/settings/settings_page.dart
           grep -qF 'final content = _group == SettingsGroup.storage' build-src/lib/ui/settings/settings_page.dart
           grep -qF "import 'storage_view.dart';" build-src/lib/ui/settings/settings_page.dart
+
+          # +198：站源管理页登录入口
+          grep -qF 'Icons.login_rounded' build-src/lib/ui/settings/sources_view.dart
+          grep -qF 'homeUrl: site.homeUrl' build-src/lib/ui/settings/sources_view.dart
+          grep -qF 'homeUrl,omitempty' build-src/native/core/app_source_list.go
+          grep -qF 'homeUrl: json['\''homeUrl'\''] as String?' build-src/lib/models.dart
+          # +198：自定义背景图
+          grep -qF 'backgroundImagePath' build-src/lib/local_store.dart
+          grep -qF "import 'package:file_picker/file_picker.dart';" build-src/lib/ui/settings/appearance_settings.dart
+          grep -qF 'Image.file(' build-src/lib/ui/app.dart
+          grep -qF 'hasBackgroundImage' build-src/lib/ui/theme/app_theme.dart
+          # +198：野果 1.0.8 新域白名单
+          grep -qF '.mwfygywc.cc' build-src/bundled-modules/yeguo/main.js
+          grep -qF '.yccmvuqg.cc' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.0.8"' build-src/bundled-modules/yeguo/manifest.json
+          # +198：深色面板底色 + 更新提示纯手动
+          grep -qF 'backgroundColor: dialogFill,' build-src/lib/ui/theme/app_theme.dart
+          grep -qF 'void start() {}' build-src/lib/cross_source_follow.dart
+          grep -qF '_lastEpisodes[drama.id]' build-src/lib/cross_source_follow.dart
+          grep -qF 'ids: _visibleIds()' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'refresh(force: force, ids: ids)' build-src/lib/ui/shell/app_shell.dart
 
       - uses: actions/setup-python@v5
         with:
