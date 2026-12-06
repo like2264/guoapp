@@ -1341,21 +1341,22 @@ jobs:
           grep -qF "tooltip: '通过浏览器验证'" build-src/lib/ui/settings/sources_view.dart
           grep -qF 'webview_flutter: ^4.14.1' build-src/pubspec.yaml
 
-          # ---- 2.0.0+206 反馈：429 时一键重启模块（等效杀进程） ----
+          # ---- 2.0.0+206 反馈：顶栏重启模块只解除 429 / 验证冷却 ----
           grep -qF 'version: 2.0.0+206' build-src/pubspec.yaml
           grep -qF '## 2.0.0+206' build-src/CHANGELOG.md
           grep -qF 'case "restartModule":' build-src/native/core/app_runtime.go
           grep -qF 'func (engine *nativeEngine) restartModuleAction' build-src/native/core/app_restart_module.go
           grep -qF 'engine.downloader.limiter.clearAllBackoffs()' build-src/native/core/app_restart_module.go
           grep -qF 'func (limiter *requestLimiter) clearAllBackoffs' build-src/native/core/network_limiter.go
+          grep -qF 'return map[string]any{"ok": 1}, nil' build-src/native/core/app_restart_module.go
           grep -qF 'Future<Map<String, int>> restartModule(String id) async => const {};' build-src/lib/core_bridge.dart
           grep -qF "'action': 'restartModule'" build-src/lib/core_bridge.dart
           grep -qF 'Future<void> confirmModuleRestart(' build-src/lib/ui/settings/sources_view.dart
-          grep -qF "tooltip: '重启模块（429 / 源失效时）'" build-src/lib/ui/settings/sources_view.dart
-          grep -qF "tooltip: '重启模块（429 / 源失效时）'" build-src/lib/ui/settings/modules_view.dart
-          grep -qF 'onRestart: enabled' build-src/lib/ui/settings/modules_view.dart
-          grep -qF 'Future<Map<String, int>> restartModule(String id)' build-src/lib/core_bridge.dart
-          grep -qF 'counts["ok"] = 1' build-src/native/core/app_restart_module.go
+          grep -qF "tooltip: '重启模块（解除 429）'" build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'Icons.power_settings_new_rounded' build-src/lib/ui/explore/explore_page.dart
+          grep -qF '重启模块' build-src/CHANGELOG.md
+          if grep -qF '重启模块（429 / 源失效时）' build-src/lib/ui/settings/sources_view.dart build-src/lib/ui/settings/modules_view.dart; then echo '重启按钮还在设置页'; exit 1; fi
+          if grep -qF 'resetSourceData(source)' build-src/native/core/app_restart_module.go; then echo '重启模块还在清缓存'; exit 1; fi
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
