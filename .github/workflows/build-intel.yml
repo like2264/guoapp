@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+202-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+203-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -39,7 +39,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+202' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+203' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -1081,13 +1081,13 @@ jobs:
           grep -qF 'Future<void> _confirmRemoveDownloads(' build-src/lib/ui/mine/mine_page.dart
           grep -qF 'DownloadedDramaPage(' build-src/lib/ui/mine/mine_page.dart
           # +180：野果换域，白名单与线路发现必须带新后缀
-          grep -qF 'const baseUrl = "https://attract.wgssxzmb.cc";' build-src/native/core/bundled/yeguo/main.js
+          grep -qF 'const baseUrl = "https://9e9310.mwfygywc.cc";' build-src/native/core/bundled/yeguo/main.js
           grep -qF '".wgssxzmb.cc"' build-src/native/core/bundled/yeguo/main.js
           grep -qF '"*.wgssxzmb.cc"' build-src/native/core/bundled/yeguo/manifest.json
-          grep -qF '"version": "1.0.8"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF '"version": "1.0.9"' build-src/native/core/bundled/yeguo/manifest.json
           cmp -s build-src/native/core/bundled/yeguo/main.js build-src/bundled-modules/yeguo/main.js
           cmp -s build-src/native/core/bundled/yeguo/manifest.json build-src/bundled-modules/yeguo/manifest.json
-          grep -qF 'access-v107' build-src/native/core/bundled/yeguo/main.js
+          grep -qF 'access-v109' build-src/native/core/bundled/yeguo/main.js
           if grep -qF 'access-v106' build-src/native/core/bundled/yeguo/main.js; then echo '野果接入缓存键没换，旧死域缓存还会生效'; exit 1; fi
           # +181：震动增强 / 清空数据保留下载 / 删历史开关 / 我的页卡片补位 / 导出模块 / 柚子补季
           grep -qF 'class AppHaptic' build-src/lib/haptics.dart
@@ -1195,8 +1195,8 @@ jobs:
           if grep -qF '统计快照和观看记录' build-src/lib/ui/settings/sources_view.dart; then echo '初始化确认文案残留'; exit 1; fi
 
           # +196 引入换域，+201 的野果升到 1.0.8 并保留落地页域名探针
-          grep -qF '"version": "1.0.8"' build-src/bundled-modules/yeguo/manifest.json
-          grep -qF 'access-v107' build-src/bundled-modules/yeguo/main.js
+          grep -qF '"version": "1.0.9"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF 'access-v109' build-src/bundled-modules/yeguo/main.js
           grep -qF 'const transitLinePattern' build-src/bundled-modules/yeguo/main.js
           grep -qF 'probeTransitDomains(' build-src/bundled-modules/yeguo/main.js
           grep -qF '.wgssxzmb.cc' build-src/bundled-modules/yeguo/manifest.json
@@ -1228,16 +1228,16 @@ jobs:
           if grep -qF 'hasBackgroundImage' build-src/lib/ui/theme/app_theme.dart; then echo '背景图主题残留'; exit 1; fi
           if [ -f build-src/native/core/login_cookie.go ]; then echo '登录 Cookie 残留'; exit 1; fi
           grep -qF '"version": "1.2.2"' build-src/bundled-modules/youzidj/manifest.json
-          grep -qF '"version": "1.0.8"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.0.9"' build-src/bundled-modules/yeguo/manifest.json
 
-          # ---- 2.0.0+202：移除黑桃 + 野果 1.0.8 / 柚子 1.2.2 ----
+          # ---- 2.0.0+203：移除黑桃 + 野果 1.0.8 / 柚子 1.2.2 ----
           test ! -d build-src/bundled-modules/heitao
           test ! -d build-src/native/core/bundled/heitao
           if grep -q 'heitaodj.com' build-src/pubspec.yaml; then echo '黑桃残留'; exit 1; fi
           grep -qF '"heitao":       "5dca834bdafccaab3dbad4f735e57f8b1161080281977bffb7ad35f15d1f4d7b"' build-src/native/core/module_bundled.go
           grep -qF 'retireBundledModulesLocked' build-src/native/core/module_bundled.go
-          grep -qF '"version": "1.0.8"' build-src/bundled-modules/yeguo/manifest.json
-          grep -qF '"version": "1.0.8"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF '"version": "1.0.9"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.0.9"' build-src/native/core/bundled/yeguo/manifest.json
           grep -qF '.mwfygywc.cc' build-src/bundled-modules/yeguo/manifest.json
           grep -qF '.yccmvuqg.cc' build-src/bundled-modules/yeguo/manifest.json
           grep -qF '.mwfygywc.cc' build-src/bundled-modules/yeguo/main.js
@@ -1250,15 +1250,15 @@ jobs:
           cmp -s build-src/bundled-modules/youzidj/main.js build-src/native/core/bundled/youzidj/main.js
 
 
-          # ---- 2.0.0+202：背景随色板 / 网页跳转 / 移除跨源 / 搜索过滤 / 时长提速 ----
+          # ---- 2.0.0+203：背景随色板 / 网页跳转 / 移除跨源 / 搜索过滤 / 时长提速 ----
           # 1) 背景跟随预设色板：seed 混进 scaffold 背景，纯黑模式不受影响
           grep -qF 'Color.lerp(seeded.surface, seed, dark ? 0.12 : 0.055)' build-src/lib/ui/theme/app_theme.dart
           grep -qF 'scaffoldBackgroundColor: background,' build-src/lib/ui/theme/app_theme.dart
           grep -qF 'backgroundColor: background,' build-src/lib/ui/theme/app_theme.dart
           # 2) 站源管理有网页跳转按钮，详情页的跳转按钮已删除
-          grep -qF "tooltip: '打开站源网页'" build-src/lib/ui/settings/modules_view.dart
-          grep -qF 'launchUrl(' build-src/lib/ui/settings/modules_view.dart
-          grep -qF 'onOpenWebsite: () => _openWebsite(module),' build-src/lib/ui/settings/modules_view.dart
+          grep -qF "tooltip: '打开站源网页'" build-src/lib/ui/settings/sources_view.dart
+          grep -qF 'launchUrl(' build-src/lib/ui/settings/sources_view.dart
+          grep -qF '_openWebsite(context, site.id)' build-src/lib/ui/settings/sources_view.dart
           if grep -qF 'tooltip: 在浏览器中打开' build-src/lib/ui/detail/detail_page.dart; then echo '详情页跳转网页按钮残留'; exit 1; fi
           if grep -qF '_openWebsite' build-src/lib/ui/detail/detail_page.dart; then echo '详情页跳转网页方法残留'; exit 1; fi
           # 3) 全站更新提示功能整体移除：源文件、测试、UI 入口都不在
@@ -1275,8 +1275,7 @@ jobs:
           grep -qF 'if (!excluded.contains(item.source)) item,' build-src/lib/ui/search/search_page.dart
           grep -qF 'if (!excluded.contains(issue.source)) issue,' build-src/lib/ui/search/search_page.dart
           grep -qF 'class _SourceFilterSheet' build-src/lib/ui/search/search_page.dart
-          # 5) 时长统计提速：429 直连兜底 + 单集限时 + 冷却缩短
-          grep -qF 'status != http.StatusTooManyRequests' build-src/native/core/network_media.go
+          # 5) 时长统计提速：单集限时 + 冷却缩短（429 兜底已撤销，交给模块修）
           grep -qF 'nativeDurationProbeTimeout = 15 * time.Second' build-src/native/core/app_durations.go
           grep -qF 'nativeDurationRetryAfter = 90 * time.Second' build-src/native/core/app_durations.go
           grep -qF 'context.WithTimeout(ctx, nativeDurationProbeTimeout)' build-src/native/core/app_durations.go
@@ -1285,6 +1284,25 @@ jobs:
           grep -qF 'modalBackgroundColor: dialogFill,' build-src/lib/ui/theme/app_theme.dart
           grep -qF 'onReset: enabled' build-src/lib/ui/settings/modules_view.dart
           grep -qF "tooltip: '初始化数据'" build-src/lib/ui/settings/modules_view.dart
+
+          # ---- 2.0.0+203 反馈：野果 1.0.9 内置 / 按钮移位 / 勾选即过滤 / 撤销 429 兜底 ----
+          grep -qF '"version": "1.0.9"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.0.9"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF 'const baseUrl = "https://9e9310.mwfygywc.cc";' build-src/bundled-modules/yeguo/main.js
+          grep -qF 'access-v109' build-src/bundled-modules/yeguo/main.js
+          cmp -s build-src/bundled-modules/yeguo/main.js build-src/native/core/bundled/yeguo/main.js
+          grep -qF "tooltip: '打开站源网页'" build-src/lib/ui/settings/sources_view.dart
+          grep -qF '_openWebsite(context, site.id)' build-src/lib/ui/settings/sources_view.dart
+          if grep -qF 'onOpenWebsite' build-src/lib/ui/settings/modules_view.dart; then echo '网页按钮还在已安装站源列表'; exit 1; fi
+          if grep -qF 'url_launcher' build-src/lib/ui/settings/modules_view.dart; then echo '网页按钮依赖还在已安装站源列表'; exit 1; fi
+          grep -qF 'value: _excluded.contains(site.id)' build-src/lib/ui/search/search_page.dart
+          grep -qF "child: const Text('全不选')" build-src/lib/ui/search/search_page.dart
+          if grep -qF 'value: !_excluded.contains(site.id)' build-src/lib/ui/search/search_page.dart; then echo '搜索过滤勾选语义没反转'; exit 1; fi
+          if grep -qF 'status != http.StatusTooManyRequests' build-src/native/core/network_media.go; then echo '429 兜底没撤销'; exit 1; fi
+          grep -qF 'status != http.StatusForbidden && status != http.StatusUnauthorized' build-src/native/core/network_media.go
+          grep -qF 'nativeDurationProbeTimeout = 15 * time.Second' build-src/native/core/app_durations.go
+          grep -qF 'nativeDurationRetryAfter = 90 * time.Second' build-src/native/core/app_durations.go
+          if grep -qF '其他站源更新' build-src/lib/ui/theme/app_theme.dart; then echo '跨源提示注释残留'; exit 1; fi
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
