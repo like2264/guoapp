@@ -1318,6 +1318,9 @@ jobs:
           grep -qF 'episodes.isEmpty || SourceSite.skipsDurations(drama.source)' build-src/lib/core_bridge.dart
           grep -qF "if (SourceSite.skipsDurations(detail.drama.source)) return '';" build-src/lib/playback_session.dart
           grep -qF 'skipDurations 站源完全不统计时长' build-src/test/episode_durations_test.dart
+          grep -qF "import '../../source_color.dart';" build-src/lib/ui/search/search_page.dart
+          grep -qF 'widget.store.orderBySourcePanel(' build-src/lib/ui/search/search_page.dart
+          grep -qF 'style: TextStyle(color: sourceColor(context, site.name)),' build-src/lib/ui/search/search_page.dart
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
