@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+203-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+204-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -39,7 +39,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+203' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+204' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -1230,7 +1230,7 @@ jobs:
           grep -qF '"version": "1.2.2"' build-src/bundled-modules/youzidj/manifest.json
           grep -qF '"version": "1.0.9"' build-src/bundled-modules/yeguo/manifest.json
 
-          # ---- 2.0.0+203：移除黑桃 + 野果 1.0.8 / 柚子 1.2.2 ----
+          # ---- 2.0.0+204：移除黑桃 + 野果 1.0.8 / 柚子 1.2.2 ----
           test ! -d build-src/bundled-modules/heitao
           test ! -d build-src/native/core/bundled/heitao
           if grep -q 'heitaodj.com' build-src/pubspec.yaml; then echo '黑桃残留'; exit 1; fi
@@ -1250,7 +1250,7 @@ jobs:
           cmp -s build-src/bundled-modules/youzidj/main.js build-src/native/core/bundled/youzidj/main.js
 
 
-          # ---- 2.0.0+203：背景随色板 / 网页跳转 / 移除跨源 / 搜索过滤 / 时长提速 ----
+          # ---- 2.0.0+204：背景随色板 / 网页跳转 / 移除跨源 / 搜索过滤 / 时长提速 ----
           # 1) 背景跟随预设色板：seed 混进 scaffold 背景，纯黑模式不受影响
           grep -qF 'Color.lerp(seeded.surface, seed, dark ? 0.12 : 0.055)' build-src/lib/ui/theme/app_theme.dart
           grep -qF 'scaffoldBackgroundColor: background,' build-src/lib/ui/theme/app_theme.dart
@@ -1285,7 +1285,7 @@ jobs:
           grep -qF 'onReset: enabled' build-src/lib/ui/settings/modules_view.dart
           grep -qF "tooltip: '初始化数据'" build-src/lib/ui/settings/modules_view.dart
 
-          # ---- 2.0.0+203 反馈：野果 1.0.9 内置 / 按钮移位 / 勾选即过滤 / 撤销 429 兜底 ----
+          # ---- 2.0.0+204 反馈：野果 1.0.9 内置 / 按钮移位 / 勾选即过滤 / 撤销 429 兜底 ----
           grep -qF '"version": "1.0.9"' build-src/bundled-modules/yeguo/manifest.json
           grep -qF '"version": "1.0.9"' build-src/native/core/bundled/yeguo/manifest.json
           grep -qF 'const baseUrl = "https://9e9310.mwfygywc.cc";' build-src/bundled-modules/yeguo/main.js
@@ -1303,6 +1303,21 @@ jobs:
           grep -qF 'nativeDurationProbeTimeout = 15 * time.Second' build-src/native/core/app_durations.go
           grep -qF 'nativeDurationRetryAfter = 90 * time.Second' build-src/native/core/app_durations.go
           if grep -qF '其他站源更新' build-src/lib/ui/theme/app_theme.dart; then echo '跨源提示注释残留'; exit 1; fi
+
+          # ---- 2.0.0+204 反馈：模块清单 skipDurations 关闭选集时长统计 ----
+          grep -qF 'SkipDurations      bool     `json:"skipDurations"`' build-src/native/core/module_loader.go
+          grep -qF 'SkipDurations:      module.manifest.SkipDurations,' build-src/native/core/module_loader.go
+          grep -qF 'SkipDurations      bool' build-src/native/core/provider_registry.go
+          grep -qF 'SkipDurations bool `json:"skipDurations,omitempty"`' build-src/native/core/app_source_list.go
+          grep -qF 'SkipDurations: descriptor.SkipDurations,' build-src/native/core/app_source_list.go
+          grep -qF 'registeredDescriptor(input.Drama.Source); ok && descriptor.SkipDurations' build-src/native/core/app_durations.go
+          grep -qF 'TestSkipDurationsManifestFlag' build-src/native/core/module_script_test.go
+          grep -qF 'skipDurations: json['"'"'skipDurations'"'"'] == true,' build-src/lib/models.dart
+          grep -qF '_all.any((site) => site.id == id && site.skipDurations);' build-src/lib/models.dart
+          grep -qF 'if (SourceSite.skipsDurations(drama.source)) {' build-src/lib/episode_durations.dart
+          grep -qF 'episodes.isEmpty || SourceSite.skipsDurations(drama.source)' build-src/lib/core_bridge.dart
+          grep -qF "if (SourceSite.skipsDurations(detail.drama.source)) return '';" build-src/lib/playback_session.dart
+          grep -qF 'skipDurations 站源完全不统计时长' build-src/test/episode_durations_test.dart
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
