@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+204-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+205-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -39,7 +39,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+204' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+205' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -1222,15 +1222,13 @@ jobs:
           grep -qF 'confirmSourceReset(' build-src/lib/ui/settings/modules_view.dart
           grep -qF "tooltip: '初始化数据'" build-src/lib/ui/settings/modules_view.dart
           # 回退项必须确实不在包里
-          if grep -qF 'webview_flutter' build-src/pubspec.yaml; then echo 'webview 残留'; exit 1; fi
           if grep -qF 'backgroundImagePath' build-src/lib/local_store.dart; then echo '背景图残留'; exit 1; fi
           if grep -qF 'homeUrl' build-src/lib/models.dart; then echo '站源登录入口残留'; exit 1; fi
           if grep -qF 'hasBackgroundImage' build-src/lib/ui/theme/app_theme.dart; then echo '背景图主题残留'; exit 1; fi
-          if [ -f build-src/native/core/login_cookie.go ]; then echo '登录 Cookie 残留'; exit 1; fi
           grep -qF '"version": "1.2.2"' build-src/bundled-modules/youzidj/manifest.json
           grep -qF '"version": "1.0.9"' build-src/bundled-modules/yeguo/manifest.json
 
-          # ---- 2.0.0+204：移除黑桃 + 野果 1.0.8 / 柚子 1.2.2 ----
+          # ---- 2.0.0+205：移除黑桃 + 野果 1.0.8 / 柚子 1.2.2 ----
           test ! -d build-src/bundled-modules/heitao
           test ! -d build-src/native/core/bundled/heitao
           if grep -q 'heitaodj.com' build-src/pubspec.yaml; then echo '黑桃残留'; exit 1; fi
@@ -1250,7 +1248,7 @@ jobs:
           cmp -s build-src/bundled-modules/youzidj/main.js build-src/native/core/bundled/youzidj/main.js
 
 
-          # ---- 2.0.0+204：背景随色板 / 网页跳转 / 移除跨源 / 搜索过滤 / 时长提速 ----
+          # ---- 2.0.0+205：背景随色板 / 网页跳转 / 移除跨源 / 搜索过滤 / 时长提速 ----
           # 1) 背景跟随预设色板：seed 混进 scaffold 背景，纯黑模式不受影响
           grep -qF 'Color.lerp(seeded.surface, seed, dark ? 0.12 : 0.055)' build-src/lib/ui/theme/app_theme.dart
           grep -qF 'scaffoldBackgroundColor: background,' build-src/lib/ui/theme/app_theme.dart
@@ -1285,7 +1283,7 @@ jobs:
           grep -qF 'onReset: enabled' build-src/lib/ui/settings/modules_view.dart
           grep -qF "tooltip: '初始化数据'" build-src/lib/ui/settings/modules_view.dart
 
-          # ---- 2.0.0+204 反馈：野果 1.0.9 内置 / 按钮移位 / 勾选即过滤 / 撤销 429 兜底 ----
+          # ---- 2.0.0+205 反馈：野果 1.0.9 内置 / 按钮移位 / 勾选即过滤 / 撤销 429 兜底 ----
           grep -qF '"version": "1.0.9"' build-src/bundled-modules/yeguo/manifest.json
           grep -qF '"version": "1.0.9"' build-src/native/core/bundled/yeguo/manifest.json
           grep -qF 'const baseUrl = "https://9e9310.mwfygywc.cc";' build-src/bundled-modules/yeguo/main.js
@@ -1304,7 +1302,7 @@ jobs:
           grep -qF 'nativeDurationRetryAfter = 90 * time.Second' build-src/native/core/app_durations.go
           if grep -qF '其他站源更新' build-src/lib/ui/theme/app_theme.dart; then echo '跨源提示注释残留'; exit 1; fi
 
-          # ---- 2.0.0+204 反馈：模块清单 skipDurations 关闭选集时长统计 ----
+          # ---- 2.0.0+205 反馈：模块清单 skipDurations 关闭选集时长统计 ----
           grep -qF 'SkipDurations      bool     `json:"skipDurations"`' build-src/native/core/module_loader.go
           grep -qF 'SkipDurations:      module.manifest.SkipDurations,' build-src/native/core/module_loader.go
           grep -qF 'SkipDurations      bool' build-src/native/core/provider_registry.go
@@ -1321,6 +1319,27 @@ jobs:
           grep -qF "import '../../source_color.dart';" build-src/lib/ui/search/search_page.dart
           grep -qF 'widget.store.orderBySourcePanel(' build-src/lib/ui/search/search_page.dart
           grep -qF 'style: TextStyle(color: sourceColor(context, site.name)),' build-src/lib/ui/search/search_page.dart
+
+          # ---- 2.0.0+205 反馈：模块声明浏览器验证入口，Cookie 注入请求并解除 429 冷却 ----
+          grep -qF 'VerifyURL          string   `json:"verifyUrl"`' build-src/native/core/module_loader.go
+          grep -qF 'VerifyURL:          module.manifest.VerifyURL,' build-src/native/core/module_loader.go
+          grep -qF 'VerifyURL          string' build-src/native/core/provider_registry.go
+          grep -qF 'VerifyURL string `json:"verifyUrl,omitempty"`' build-src/native/core/app_source_list.go
+          grep -qF 'VerifyURL:     descriptor.VerifyURL,' build-src/native/core/app_source_list.go
+          grep -qF 'case "loginCookie":' build-src/native/core/app_runtime.go
+          grep -qF 'input.CookieDomain, input.Cookie)' build-src/native/core/app_runtime.go
+          grep -qF 'case "clearSourceBackoff":' build-src/native/core/app_runtime.go
+          grep -qF 'func (engine *nativeEngine) clearSourceBackoffAction' build-src/native/core/source_verify.go
+          grep -qF 'func (limiter *requestLimiter) clearBackoff' build-src/native/core/network_limiter.go
+          grep -qF 'if login := d.loginCookieFor(input.URL); login != "" {' build-src/native/core/provider_host.go
+          grep -qF '} else if login := d.loginCookieFor(candidate); login != "" {' build-src/native/core/provider_media.go
+          grep -qF 'TestLoginCookieDomainMatching' build-src/native/core/login_cookie_test.go
+          grep -qF "verifyUrl: json['verifyUrl'] as String? ?? ''," build-src/lib/models.dart
+          grep -qF 'Future<void> saveSourceCookies(String domain, String cookie) async {}' build-src/lib/core_bridge.dart
+          grep -qF "'action': 'clearSourceBackoff'" build-src/lib/core_bridge.dart
+          grep -qF 'class SourceVerifyView' build-src/lib/ui/settings/source_verify_view.dart
+          grep -qF "tooltip: '通过浏览器验证'" build-src/lib/ui/settings/sources_view.dart
+          grep -qF 'webview_flutter: ^4.14.1' build-src/pubspec.yaml
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
