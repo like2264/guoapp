@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+201-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+202-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -39,7 +39,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+201' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+202' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -1046,7 +1046,7 @@ jobs:
           grep -qF 'failed.add(episode);' build-src/lib/episode_durations.dart
           grep -qF '批内部分集偶发失败会强测补齐' build-src/test/episode_durations_test.dart
           grep -qF 'durationFlakyRequests' build-src/test/support/fakes.dart
-          grep -qF 'nativeDurationRetryAfter = 10 * time.Minute' build-src/native/core/app_durations.go
+          grep -qF 'nativeDurationRetryAfter = 90 * time.Second' build-src/native/core/app_durations.go
           # +176：统计链路抓 media.URL 主列表按 #EXTINF 求和（与播放页同路径），修 32/35
           grep -qF 'engine.downloader.fetchMediaPlaylist(ctx, media.URL, media.Referer)' build-src/native/core/app_durations.go
           grep -qF 'if fromMaster := M3u8Duration(playlist); fromMaster > 0' build-src/native/core/app_durations.go
@@ -1131,22 +1131,6 @@ jobs:
           grep -qF 'DragTarget<Object>' build-src/lib/ui/follow/follow_page.dart
           grep -qF 'builder: (context, candidate, _) => Stack(' build-src/lib/ui/follow/follow_page.dart
           grep -qF 'void _moveDrama(String id, int target, List<Drama> shown)' build-src/lib/ui/follow/follow_page.dart
-          grep -qF 'final int? crossKnown;' build-src/lib/follow_state.dart
-          grep -qF 'FollowState observeCross(int maxEpisodes)' build-src/lib/follow_state.dart
-          grep -qF 'Future<bool> observeCrossSource(String id, int maxEpisodes)' build-src/lib/local_store.dart
-          grep -qF 'class CrossSourceFollowChecker' build-src/lib/cross_source_follow.dart
-          grep -qF '.searchAll(drama.title)' build-src/lib/cross_source_follow.dart
-          grep -qF 'onCrossRefresh' build-src/lib/ui/follow/follow_page.dart
-          grep -qF 'CrossSourceFollowChecker' build-src/lib/ui/shell/app_shell.dart
-          # +184：跨站源更新改为追剧页提示按钮 / 拖动改按住即拖
-          grep -qF 'final CrossSourceFollowChecker? crossSource;' build-src/lib/ui/follow/follow_page.dart
-          grep -qF 'extends ChangeNotifier' build-src/lib/cross_source_follow.dart
-          grep -qF 'List<CrossSourceUpdate> get updates' build-src/lib/cross_source_follow.dart
-          grep -qF 'void clearUpdates()' build-src/lib/cross_source_follow.dart
-          grep -qF 'class CrossSourceUpdate' build-src/lib/cross_source_follow.dart
-          grep -qF 'Widget? _crossNoticeButton()' build-src/lib/ui/follow/follow_page.dart
-          grep -qF 'Future<void> _showCrossUpdates' build-src/lib/ui/follow/follow_page.dart
-          grep -qF '全部标为已读' build-src/lib/ui/follow/follow_page.dart
           grep -qF 'enableLongPress' build-src/lib/ui/widgets/drama_tile.dart
           grep -qF 'onAcceptWithDetails' build-src/lib/ui/follow/follow_page.dart
           # +185：拖动点收到右上角把手，卡片主体恢复可下滑滚动
@@ -1191,21 +1175,6 @@ jobs:
           if grep -qE '_watchSeekProgress|streamProgress' build-src/lib/playback_session.dart build-src/lib/core_bridge.dart; then echo '拖动字节看门狗残留'; exit 1; fi
           if grep -qE 'seekDataTimeout|seekHardTimeout' build-src/lib/playback_recovery.dart; then echo '拖动字节超时残留'; exit 1; fi
           if grep -qE 'case "streamProgress"|nativeStreamProgress' build-src/native/core/app_runtime.go build-src/native/core/app_playback_routes.go; then echo '流服务字节路由残留'; exit 1; fi
-          # +192：其他站源更新提示重做 —— 多站源都报、只进提示按钮、保守宽松匹配、立即核对
-          grep -qF 'static const _stale = Duration(hours: 2);' build-src/lib/cross_source_follow.dart
-          grep -qF 'static const _limit = 12;' build-src/lib/cross_source_follow.dart
-          grep -qF 'static const looseTitlePrefix = 8;' build-src/lib/cross_source_follow.dart
-          grep -qF 'return other.startsWith(prefix) && episodes > floor;' build-src/lib/cross_source_follow.dart
-          grep -qF 'for (final hit in fresh.reversed) {' build-src/lib/cross_source_follow.dart
-          grep -qF 'String ageLabel(DateTime now)' build-src/lib/cross_source_follow.dart
-          grep -qF 'Future<void> run({bool force = false})' build-src/lib/cross_source_follow.dart
-          grep -qF 'int get crossFloor => max(crossKnown ?? 0, knownEpisodes);' build-src/lib/follow_state.dart
-          grep -qF 'Future<void> _crossCheckNow()' build-src/lib/ui/follow/follow_page.dart
-          grep -qF '立即核对全站' build-src/lib/ui/follow/follow_page.dart
-          grep -qF '个站源有新集' build-src/lib/ui/follow/follow_page.dart
-          grep -qF 'DetailPage(store: widget.store, drama: update.drama)' build-src/lib/ui/follow/follow_page.dart
-          grep -qF 'update.followId).toSet().length' build-src/lib/ui/follow/follow_page.dart
-          if grep -qF 'static const _stale = Duration(hours: 6);' build-src/lib/cross_source_follow.dart; then echo '跨站源节流没收到 2 小时'; exit 1; fi
           # +192：第三方站源作品数超过 5 万，顶栏写「共 5万+ 部」
           grep -qF 'static const int thirdPartyHuge = 50000;' build-src/lib/source_stats.dart
           grep -qF "return '共 5万+ 部';" build-src/lib/source_stats.dart
@@ -1245,9 +1214,6 @@ jobs:
           # +200：回退到 +197 功能基线，仅保留两条跨源更新提示改动与已安装站源初始化按钮
           grep -qF 'backgroundColor: dialogFill,' build-src/lib/ui/theme/app_theme.dart
           grep -qF 'modalBackgroundColor: dialogFill,' build-src/lib/ui/theme/app_theme.dart
-          grep -qF 'final Map<String, Map<String, int>> _lastEpisodes = {};' build-src/lib/cross_source_follow.dart
-          grep -qF 'void start() {}' build-src/lib/cross_source_follow.dart
-          grep -qF 'final batch = (force ? due : due.take(_limit)).toList();' build-src/lib/cross_source_follow.dart
           grep -qF 'Set<String>? ids' build-src/lib/follow_updater.dart
           grep -qF 'ids: _visibleIds()' build-src/lib/ui/follow/follow_page.dart
           grep -qF 'refresh(force: force, ids: ids)' build-src/lib/ui/shell/app_shell.dart
@@ -1264,7 +1230,7 @@ jobs:
           grep -qF '"version": "1.2.2"' build-src/bundled-modules/youzidj/manifest.json
           grep -qF '"version": "1.0.8"' build-src/bundled-modules/yeguo/manifest.json
 
-          # ---- 2.0.0+201：移除黑桃 + 野果 1.0.8 / 柚子 1.2.2 ----
+          # ---- 2.0.0+202：移除黑桃 + 野果 1.0.8 / 柚子 1.2.2 ----
           test ! -d build-src/bundled-modules/heitao
           test ! -d build-src/native/core/bundled/heitao
           if grep -q 'heitaodj.com' build-src/pubspec.yaml; then echo '黑桃残留'; exit 1; fi
@@ -1283,6 +1249,42 @@ jobs:
           cmp -s build-src/bundled-modules/yeguo/main.js build-src/native/core/bundled/yeguo/main.js
           cmp -s build-src/bundled-modules/youzidj/main.js build-src/native/core/bundled/youzidj/main.js
 
+
+          # ---- 2.0.0+202：背景随色板 / 网页跳转 / 移除跨源 / 搜索过滤 / 时长提速 ----
+          # 1) 背景跟随预设色板：seed 混进 scaffold 背景，纯黑模式不受影响
+          grep -qF 'Color.lerp(seeded.surface, seed, dark ? 0.12 : 0.055)' build-src/lib/ui/theme/app_theme.dart
+          grep -qF 'scaffoldBackgroundColor: background,' build-src/lib/ui/theme/app_theme.dart
+          grep -qF 'backgroundColor: background,' build-src/lib/ui/theme/app_theme.dart
+          # 2) 站源管理有网页跳转按钮，详情页的跳转按钮已删除
+          grep -qF "tooltip: '打开站源网页'" build-src/lib/ui/settings/modules_view.dart
+          grep -qF 'launchUrl(' build-src/lib/ui/settings/modules_view.dart
+          grep -qF 'onOpenWebsite: () => _openWebsite(module),' build-src/lib/ui/settings/modules_view.dart
+          if grep -qF 'tooltip: 在浏览器中打开' build-src/lib/ui/detail/detail_page.dart; then echo '详情页跳转网页按钮残留'; exit 1; fi
+          if grep -qF '_openWebsite' build-src/lib/ui/detail/detail_page.dart; then echo '详情页跳转网页方法残留'; exit 1; fi
+          # 3) 全站更新提示功能整体移除：源文件、测试、UI 入口都不在
+          test ! -f build-src/lib/cross_source_follow.dart
+          test ! -f build-src/test/cross_source_follow_test.dart
+          if grep -qF 'cross_source_follow' build-src/lib/ui/follow/follow_page.dart build-src/lib/ui/shell/app_shell.dart; then echo '跨源提示引用残留'; exit 1; fi
+          if grep -qF 'onCrossRefresh' build-src/lib/ui/follow/follow_page.dart build-src/lib/ui/shell/app_shell.dart; then echo '跨源刷新回调残留'; exit 1; fi
+          if grep -qF 'observeCrossSource' build-src/lib/local_store.dart; then echo '跨源观察接口残留'; exit 1; fi
+          # 4) 全站搜索站源过滤：持久化 + 按钮提示 + 结果过滤
+          grep -qF 'List<String> get excludedSearchSources' build-src/lib/local_store.dart
+          grep -qF 'Future<void> setExcludedSearchSources(List<String> ids)' build-src/lib/local_store.dart
+          grep -qF '全站·过滤' build-src/lib/ui/search/search_page.dart
+          grep -qF "tooltip: '选择要过滤的站源'" build-src/lib/ui/search/search_page.dart
+          grep -qF 'if (!excluded.contains(item.source)) item,' build-src/lib/ui/search/search_page.dart
+          grep -qF 'if (!excluded.contains(issue.source)) issue,' build-src/lib/ui/search/search_page.dart
+          grep -qF 'class _SourceFilterSheet' build-src/lib/ui/search/search_page.dart
+          # 5) 时长统计提速：429 直连兜底 + 单集限时 + 冷却缩短
+          grep -qF 'status != http.StatusTooManyRequests' build-src/native/core/network_media.go
+          grep -qF 'nativeDurationProbeTimeout = 15 * time.Second' build-src/native/core/app_durations.go
+          grep -qF 'nativeDurationRetryAfter = 90 * time.Second' build-src/native/core/app_durations.go
+          grep -qF 'context.WithTimeout(ctx, nativeDurationProbeTimeout)' build-src/native/core/app_durations.go
+          # 保留的既有能力不受影响
+          grep -qF 'backgroundColor: dialogFill,' build-src/lib/ui/theme/app_theme.dart
+          grep -qF 'modalBackgroundColor: dialogFill,' build-src/lib/ui/theme/app_theme.dart
+          grep -qF 'onReset: enabled' build-src/lib/ui/settings/modules_view.dart
+          grep -qF "tooltip: '初始化数据'" build-src/lib/ui/settings/modules_view.dart
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
