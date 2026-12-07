@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+214-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+215-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -39,7 +39,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+214' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+215' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -1227,7 +1227,7 @@ jobs:
           grep -qF '"version": "1.2.2"' build-src/bundled-modules/youzidj/manifest.json
           grep -qF '"version": "1.1.1"' build-src/bundled-modules/yeguo/manifest.json
 
-          # ---- 2.0.0+214：移除黑桃 + 野果 1.0.8 / 柚子 1.2.2 ----
+          # ---- 2.0.0+215：移除黑桃 + 野果 1.0.8 / 柚子 1.2.2 ----
           test ! -d build-src/bundled-modules/heitao
           test ! -d build-src/native/core/bundled/heitao
           if grep -q 'heitaodj.com' build-src/pubspec.yaml; then echo '黑桃残留'; exit 1; fi
@@ -1247,7 +1247,7 @@ jobs:
           cmp -s build-src/bundled-modules/youzidj/main.js build-src/native/core/bundled/youzidj/main.js
 
 
-          # ---- 2.0.0+214：背景随色板 / 网页跳转 / 移除跨源 / 搜索过滤 / 时长提速 ----
+          # ---- 2.0.0+215：背景随色板 / 网页跳转 / 移除跨源 / 搜索过滤 / 时长提速 ----
           # 1) 背景跟随预设色板：seed 混进 scaffold 背景，纯黑模式不受影响
           grep -qF 'Color.lerp(seeded.surface, seed, dark ? 0.12 : 0.055)' build-src/lib/ui/theme/app_theme.dart
           grep -qF 'scaffoldBackgroundColor: background,' build-src/lib/ui/theme/app_theme.dart
@@ -1282,7 +1282,7 @@ jobs:
           grep -qF 'onReset: enabled' build-src/lib/ui/settings/modules_view.dart
           grep -qF "tooltip: '初始化数据'" build-src/lib/ui/settings/modules_view.dart
 
-          # ---- 2.0.0+214 反馈：野果 1.0.9 内置 / 按钮移位 / 勾选即过滤 / 撤销 429 兜底 ----
+          # ---- 2.0.0+215 反馈：野果 1.0.9 内置 / 按钮移位 / 勾选即过滤 / 撤销 429 兜底 ----
           grep -qF '"version": "1.1.1"' build-src/bundled-modules/yeguo/manifest.json
           grep -qF '"version": "1.1.1"' build-src/native/core/bundled/yeguo/manifest.json
           grep -qF 'const baseUrl = "https://ebb87d.qktdibqh.cc";' build-src/bundled-modules/yeguo/main.js
@@ -1301,7 +1301,7 @@ jobs:
           grep -qF 'nativeDurationRetryAfter = 90 * time.Second' build-src/native/core/app_durations.go
           if grep -qF '其他站源更新' build-src/lib/ui/theme/app_theme.dart; then echo '跨源提示注释残留'; exit 1; fi
 
-          # ---- 2.0.0+214 反馈：模块清单 skipDurations 关闭选集时长统计 ----
+          # ---- 2.0.0+215 反馈：模块清单 skipDurations 关闭选集时长统计 ----
           grep -qF 'SkipDurations      bool     `json:"skipDurations"`' build-src/native/core/module_loader.go
           grep -qF 'SkipDurations:      module.manifest.SkipDurations,' build-src/native/core/module_loader.go
           grep -qF 'SkipDurations      bool' build-src/native/core/provider_registry.go
@@ -1319,7 +1319,7 @@ jobs:
           grep -qF 'widget.store.orderBySourcePanel(' build-src/lib/ui/search/search_page.dart
           grep -qF 'style: TextStyle(color: sourceColor(context, site.name)),' build-src/lib/ui/search/search_page.dart
 
-          # ---- 2.0.0+214 反馈：模块声明浏览器验证入口，Cookie 注入请求并解除 429 冷却 ----
+          # ---- 2.0.0+215 反馈：模块声明浏览器验证入口，Cookie 注入请求并解除 429 冷却 ----
           grep -qF 'VerifyURL          string   `json:"verifyUrl"`' build-src/native/core/module_loader.go
           grep -qF 'VerifyURL:          module.manifest.VerifyURL,' build-src/native/core/module_loader.go
           grep -qF 'VerifyURL          string' build-src/native/core/provider_registry.go
@@ -1340,9 +1340,9 @@ jobs:
           grep -qF "tooltip: '通过浏览器验证'" build-src/lib/ui/settings/sources_view.dart
           grep -qF 'webview_flutter: ^4.14.1' build-src/pubspec.yaml
 
-          # ---- 2.0.0+214 反馈：顶栏重启模块只解除 429 / 验证冷却 ----
-          grep -qF 'version: 2.0.0+214' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+214' build-src/CHANGELOG.md
+          # ---- 2.0.0+215 反馈：顶栏重启模块只解除 429 / 验证冷却 ----
+          grep -qF 'version: 2.0.0+215' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+215' build-src/CHANGELOG.md
           grep -qF 'case "restartModule":' build-src/native/core/app_runtime.go
           grep -qF 'func (engine *nativeEngine) restartModuleAction' build-src/native/core/app_restart_module.go
           grep -qF 'engine.downloader.limiter.clearAllBackoffs()' build-src/native/core/app_restart_module.go
@@ -1357,9 +1357,9 @@ jobs:
           if grep -qF '重启模块（429 / 源失效时）' build-src/lib/ui/settings/sources_view.dart build-src/lib/ui/settings/modules_view.dart; then echo '重启按钮还在设置页'; exit 1; fi
           if grep -qF 'resetSourceData(source)' build-src/native/core/app_restart_module.go; then echo '重启模块还在清缓存'; exit 1; fi
 
-          # ---- 2.0.0+214 反馈：站源配色 24 格 + 搜索页下滑收键盘 + 野果 1.1.0 ----
-          grep -qF 'version: 2.0.0+214' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+214' build-src/CHANGELOG.md
+          # ---- 2.0.0+215 反馈：站源配色 24 格 + 搜索页下滑收键盘 + 野果 1.1.0 ----
+          grep -qF 'version: 2.0.0+215' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+215' build-src/CHANGELOG.md
           grep -qF 'const int _slotCount = 24;' build-src/lib/source_color.dart
           grep -qF 'void installSourceColors(Iterable<String> names)' build-src/lib/source_color.dart
           grep -qF 'installSourceColors(_all.map((site) => site.name));' build-src/lib/models.dart
@@ -1373,9 +1373,9 @@ jobs:
           test -f build-src/test/source_color_test.dart
           test -f build-src/test/search_keyboard_drag_test.dart
 
-          # ---- 2.0.0+214 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
-          grep -qF 'version: 2.0.0+214' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+214' build-src/CHANGELOG.md
+          # ---- 2.0.0+215 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
+          grep -qF 'version: 2.0.0+215' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+215' build-src/CHANGELOG.md
           grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
           grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
@@ -1392,9 +1392,9 @@ jobs:
           test -f build-src/test/home_url_test.dart
           test -f build-src/native/core/app_source_home_test.go
 
-          # ---- 2.0.0+214 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
-          grep -qF 'version: 2.0.0+214' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+214' build-src/CHANGELOG.md
+          # ---- 2.0.0+215 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
+          grep -qF 'version: 2.0.0+215' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+215' build-src/CHANGELOG.md
           grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
           grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
@@ -1410,7 +1410,7 @@ jobs:
           grep -qF "tooltip: '重启模块（解除 429 / 播放器报错）'" build-src/lib/ui/explore/explore_page.dart
           test -f build-src/test/home_url_test.dart
           test -f build-src/native/core/app_source_home_test.go
-          # ---- 2.0.0+214 反馈：重启清播放器报错 / 封面视频流 / 野果 1.1.1 ----
+          # ---- 2.0.0+215 反馈：重启清播放器报错 / 封面视频流 / 野果 1.1.1 ----
           grep -qF 'func (stream *nativeStreamServer) releaseAllForRestart()' build-src/native/core/app_stream.go
           grep -qF 'stream.releaseAllForRestart()' build-src/native/core/app_restart_module.go
           grep -qF 'engine.downloader.reloadModuleLocked(source)' build-src/native/core/app_restart_module.go
@@ -1422,9 +1422,9 @@ jobs:
           grep -qF '"version": "1.1.1"' build-src/native/core/bundled/yeguo/manifest.json
           grep -qF '"version": "1.1.1"' build-src/bundled-modules/yeguo/manifest.json
 
-          # ---- 2.0.0+214 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
-          grep -qF 'version: 2.0.0+214' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+214' build-src/CHANGELOG.md
+          # ---- 2.0.0+215 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
+          grep -qF 'version: 2.0.0+215' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+215' build-src/CHANGELOG.md
           grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
           grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
@@ -1440,7 +1440,7 @@ jobs:
           grep -qF "tooltip: '重启模块（解除 429 / 播放器报错）'" build-src/lib/ui/explore/explore_page.dart
           test -f build-src/test/home_url_test.dart
           test -f build-src/native/core/app_source_home_test.go
-          # ---- 2.0.0+214 反馈：重启清播放器报错 / 封面视频流 / 野果 1.1.1 ----
+          # ---- 2.0.0+215 反馈：重启清播放器报错 / 封面视频流 / 野果 1.1.1 ----
           grep -qF 'func (stream *nativeStreamServer) releaseAllForRestart()' build-src/native/core/app_stream.go
           grep -qF 'stream.releaseAllForRestart()' build-src/native/core/app_restart_module.go
           grep -qF 'engine.downloader.reloadModuleLocked(source)' build-src/native/core/app_restart_module.go
@@ -1451,7 +1451,7 @@ jobs:
           test -f build-src/test/video_cover_test.dart
           grep -qF '"version": "1.1.1"' build-src/native/core/bundled/yeguo/manifest.json
           grep -qF '"version": "1.1.1"' build-src/bundled-modules/yeguo/manifest.json
-          # ---- 2.0.0+214 反馈：真正重建 Player 实例 / 清线路偏好 ----
+          # ---- 2.0.0+215 反馈：真正重建 Player 实例 / 清线路偏好 ----
           grep -qF 'Future<Player> Function()? newPlayerBuilder;' build-src/lib/playback_session.dart
           grep -qF '..newPlayerBuilder = _freshPlayer;' build-src/lib/ui/player/playback_handle.dart
           grep -qF 'Future<Player> _freshPlayer()' build-src/lib/ui/player/playback_handle.dart
@@ -1461,15 +1461,15 @@ jobs:
           grep -qF 'func (d *Downloader) ForgetSite(source string)' build-src/native/core/provider_host.go
           grep -qF 'engine.downloader.ForgetSite(source)' build-src/native/core/app_restart_module.go
 
-          # ---- 2.0.0+214 反馈：卡片静态封面 / 详情动态封面 ----
-          grep -qF 'version: 2.0.0+214' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+214' build-src/CHANGELOG.md
+          # ---- 2.0.0+215 反馈：卡片静态封面 / 详情动态封面 ----
+          grep -qF 'version: 2.0.0+215' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+215' build-src/CHANGELOG.md
           grep -qF 'class CoverVideo' build-src/lib/ui/widgets/cover_video.dart
           grep -qF 'details: true,' build-src/lib/ui/detail/detail_page.dart
 
-          # ---- 2.0.0+214 反馈：详情页封面与正片互斥 ----
-          grep -qF 'version: 2.0.0+214' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+214' build-src/CHANGELOG.md
+          # ---- 2.0.0+215 反馈：详情页封面与正片互斥 ----
+          grep -qF 'version: 2.0.0+215' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+215' build-src/CHANGELOG.md
           grep -qF 'final class CoverVideoGate' build-src/lib/ui/widgets/cover_video.dart
           grep -qF '_paused.value = true;' build-src/lib/ui/widgets/cover_video.dart
           grep -qF 'static void resume() => _paused.value = false;' build-src/lib/ui/widgets/cover_video.dart
@@ -1479,9 +1479,9 @@ jobs:
           grep -qF "import '../widgets/cover_video.dart';" build-src/lib/ui/detail/detail_page.dart
           grep -qF 'isVideoCoverUrl(drama.cover)' build-src/lib/ui/widgets/cover_backdrop.dart
 
-          # ---- 2.0.0+214 反馈：直播封面鉴权 + 卡静态 + 不预开 ----
-          grep -qF 'version: 2.0.0+214' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+214' build-src/CHANGELOG.md
+          # ---- 2.0.0+215 反馈：直播封面鉴权 + 卡静态 + 不预开 ----
+          grep -qF 'version: 2.0.0+215' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+215' build-src/CHANGELOG.md
           grep -qF 'final String liveCover;' build-src/lib/models.dart
           grep -qF "liveCover: json['liveCover'] as String? ?? ''," build-src/lib/models.dart
           grep -qF 'LiveCover         string' build-src/native/core/models.go
@@ -1491,7 +1491,7 @@ jobs:
           grep -qF 'final live = details && !imagesDisabled ? drama.liveCover :' build-src/lib/ui/widgets/cover_image.dart
           grep -qF 'isVideoCoverUrl(details.drama.liveCover)' build-src/lib/ui/detail/detail_page.dart
           grep -qF 'details: true,' build-src/lib/ui/detail/detail_page.dart
-          # ---- 2.0.0+214 反馈：封面预热秒出 + 直播详情页布局 ----
+          # ---- 2.0.0+215 反馈：封面预热秒出 + 直播详情页布局 ----
           grep -qF 'final class CoverVideoPool' build-src/lib/ui/widgets/cover_video.dart
           grep -qF 'CoverVideoPool.take(widget.url)' build-src/lib/ui/widgets/cover_video.dart
           grep -qF 'CoverVideoPool.warm(' build-src/lib/ui/detail/detail_page.dart
@@ -1501,6 +1501,17 @@ jobs:
           grep -qF 'if (!live && drama.episodes > 0)' build-src/lib/ui/detail/detail_page.dart
           grep -qF 'Size(coverWidth, coverWidth * 4 / 3)' build-src/lib/ui/detail/detail_page.dart
           grep -qF 'coverSize: coverSize, radius: 16' build-src/lib/ui/detail/detail_page.dart
+          # ---- 2.0.0+215 反馈：抢跑预热 / 历史冷进 / 追剧按钮 / 加载符号 ----
+          grep -qF 'final class LiveCoverRegistry' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF 'LiveCoverRegistry.remember(drama.id, drama.liveCover)' build-src/lib/ui/widgets/cover_image.dart
+          grep -qF 'LiveCoverRegistry.lookup(_details!.drama.id)' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'onPointerDown: (_) {' build-src/lib/ui/widgets/drama_grid.dart
+          grep -qF 'bool _firstFrame = false;' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF 'stream.buffering.listen' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF 'class DotSpinLoader' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF 'FollowPill(' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'border: false,' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'ring: false,' build-src/lib/ui/detail/detail_page.dart
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
