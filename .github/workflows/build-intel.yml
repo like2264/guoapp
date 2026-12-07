@@ -1519,6 +1519,20 @@ jobs:
           grep -qF 'Timer? _prewarmTimer;' build-src/lib/ui/widgets/drama_tile.dart
           grep -qF 'void _prewarmIfCentered()' build-src/lib/ui/widgets/drama_tile.dart
           grep -qF 'liveUrl: drama.liveCover.isNotEmpty' build-src/lib/ui/widgets/drama_tile.dart
+          # ---- 2.0.0+216 追加：全站搜索过滤多套配置 ----
+          grep -qF 'class SearchFilterPreset' build-src/lib/local_store.dart
+          grep -qF 'saveSearchFilterPreset' build-src/lib/local_store.dart
+          grep -qF "'searchFilterPresets'" build-src/lib/local_store.dart
+          grep -qF 'InputChip(' build-src/lib/ui/search/search_page.dart
+          grep -qF '保存当前' build-src/lib/ui/search/search_page.dart
+          grep -qF '_presetBar(),' build-src/lib/ui/search/search_page.dart
+          # ---- 2.0.0+216 追加：全站搜索过滤多套配置 ----
+          grep -qF 'class SearchFilterPreset' build-src/lib/local_store.dart
+          grep -qF 'saveSearchFilterPreset' build-src/lib/local_store.dart
+          grep -qF "'searchFilterPresets'" build-src/lib/local_store.dart
+          grep -qF 'InputChip(' build-src/lib/ui/search/search_page.dart
+          grep -qF '保存当前' build-src/lib/ui/search/search_page.dart
+          grep -qF '_presetBar(),' build-src/lib/ui/search/search_page.dart
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
