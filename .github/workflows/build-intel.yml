@@ -1525,6 +1525,16 @@ jobs:
           grep -qF 'openSourceWebsite(context, source)' build-src/lib/ui/explore/explore_page.dart
           grep -qF 'Icons.open_in_new_rounded' build-src/lib/ui/explore/explore_page.dart
           grep -qF 'Future<void> openSourceWebsite' build-src/lib/ui/settings/sources_view.dart
+          # ---- 2.0.0+217 追加：计数放站名下方、玻璃不撑高 ----
+          grep -qF 'noteBelowTitle: true,' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'final bool noteBelowTitle;' build-src/lib/ui/widgets/page_header.dart
+          grep -qF 'noteBelowTitle: noteBelowTitle,' build-src/lib/ui/widgets/source_bar.dart
+          grep -qF 'SizedBox(height: 58, child: Center(child: row))' build-src/lib/ui/widgets/page_header.dart
+          # ---- 2.0.0+217 追加：计数放站名下方、玻璃不撑高 ----
+          grep -qF 'noteBelowTitle: true,' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'final bool noteBelowTitle;' build-src/lib/ui/widgets/page_header.dart
+          grep -qF 'noteBelowTitle: noteBelowTitle,' build-src/lib/ui/widgets/source_bar.dart
+          grep -qF 'SizedBox(height: 58, child: Center(child: row))' build-src/lib/ui/widgets/page_header.dart
           # ---- 2.0.0+217 追加：全站搜索过滤多套配置 ----
           grep -qF 'class SearchFilterPreset' build-src/lib/local_store.dart
           grep -qF 'saveSearchFilterPreset' build-src/lib/local_store.dart
