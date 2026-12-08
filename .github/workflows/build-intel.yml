@@ -1530,25 +1530,19 @@ jobs:
           grep -qF 'final bool noteBelowTitle;' build-src/lib/ui/widgets/page_header.dart
           grep -qF 'noteBelowTitle: noteBelowTitle,' build-src/lib/ui/widgets/source_bar.dart
           grep -qF 'SizedBox(height: 58, child: Center(child: row))' build-src/lib/ui/widgets/page_header.dart
-          # ---- 2.0.0+218 追加：熄屏回前台播放器恢复 ----
-          grep -qF 'Timer? _foregroundRecovery;' build-src/lib/playback_session.dart
-          grep -qF '_error != null || _pendingError' build-src/lib/playback_session.dart
-          grep -qF 'if (session.hasError)' build-src/lib/playback_session.dart
-          grep -qF '// +217：上一次自动恢复会把这个标志关掉' build-src/lib/playback_session.dart
-          # ---- 2.0.0+218 追加：熄屏回前台播放器恢复 ----
-          grep -qF 'Timer? _foregroundRecovery;' build-src/lib/playback_session.dart
-          grep -qF '_error != null || _pendingError' build-src/lib/playback_session.dart
-          grep -qF 'if (session.hasError)' build-src/lib/playback_session.dart
-          grep -qF '// +217：上一次自动恢复会把这个标志关掉' build-src/lib/playback_session.dart
-          # ---- 2.0.0+218 追加：计数放站名下方、玻璃不撑高 ----
-          grep -qF 'noteBelowTitle: true,' build-src/lib/ui/explore/explore_page.dart
-          grep -qF 'final bool noteBelowTitle;' build-src/lib/ui/widgets/page_header.dart
-          grep -qF 'noteBelowTitle: noteBelowTitle,' build-src/lib/ui/widgets/source_bar.dart
-          grep -qF 'SizedBox(height: 58, child: Center(child: row))' build-src/lib/ui/widgets/page_header.dart
           # ---- 2.0.0+218：顶栏计数居中对齐站名 ----
           grep -qF '// 2.0.0+218：计数居中对齐站名' build-src/lib/ui/widgets/page_header.dart
           grep -qF 'crossAxisAlignment: CrossAxisAlignment.center,' build-src/lib/ui/widgets/page_header.dart
-          # ---- 2.0.0+218 追加：全站搜索过滤多套配置 ----
+          # ---- 2.0.0+218：撤销 +217 熄屏修复，改移植作者 #241 loopback 恢复 ----
+          ! grep -qF '_foregroundRecovery' build-src/lib/playback_session.dart
+          grep -qF '_diagnosticPlaybackTarget' build-src/lib/playback_session.dart
+          grep -qF 'ensureLoopback' build-src/native/core/app_playback_routes.go
+          grep -qF 'func (stream *nativeStreamServer) startLoopback' build-src/native/core/app_stream.go
+          grep -qF 'origin       string' build-src/native/core/app_stream.go
+          grep -qF 'session.origin + "/" + token' build-src/native/core/app_stream.go
+          grep -qF 'session.lanPlaylist(request, body)' build-src/native/core/app_stream.go
+          grep -qF 'localURL.EscapedPath()' build-src/native/core/app_cast.go
+# ---- 2.0.0+218 追加：全站搜索过滤多套配置 ----
           grep -qF 'class SearchFilterPreset' build-src/lib/local_store.dart
           grep -qF 'saveSearchFilterPreset' build-src/lib/local_store.dart
           grep -qF "'searchFilterPresets'" build-src/lib/local_store.dart
