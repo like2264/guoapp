@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+219-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+220-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -39,7 +39,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+219' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+220' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -1337,8 +1337,8 @@ jobs:
           grep -qF 'webview_flutter: ^4.14.1' build-src/pubspec.yaml
 
           # ---- 2.0.0+218 反馈：顶栏重启模块只解除 429 / 验证冷却 ----
-          grep -qF 'version: 2.0.0+219' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+219' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+220' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+220' build-src/CHANGELOG.md
           grep -qF 'case "restartModule":' build-src/native/core/app_runtime.go
           grep -qF 'func (engine *nativeEngine) restartModuleAction' build-src/native/core/app_restart_module.go
           grep -qF 'engine.downloader.limiter.clearAllBackoffs()' build-src/native/core/app_restart_module.go
@@ -1354,8 +1354,8 @@ jobs:
           if grep -qF 'resetSourceData(source)' build-src/native/core/app_restart_module.go; then echo '重启模块还在清缓存'; exit 1; fi
 
           # ---- 2.0.0+218 反馈：站源配色 24 格 + 搜索页下滑收键盘 + 野果 1.1.0 ----
-          grep -qF 'version: 2.0.0+219' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+219' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+220' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+220' build-src/CHANGELOG.md
           grep -qF 'const int _slotCount = 24;' build-src/lib/source_color.dart
           grep -qF 'void installSourceColors(Iterable<String> names)' build-src/lib/source_color.dart
           grep -qF 'installSourceColors(_all.map((site) => site.name));' build-src/lib/models.dart
@@ -1370,8 +1370,8 @@ jobs:
           test -f build-src/test/search_keyboard_drag_test.dart
 
           # ---- 2.0.0+218 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
-          grep -qF 'version: 2.0.0+219' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+219' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+220' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+220' build-src/CHANGELOG.md
           grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
           grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
@@ -1389,8 +1389,8 @@ jobs:
           test -f build-src/native/core/app_source_home_test.go
 
           # ---- 2.0.0+218 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
-          grep -qF 'version: 2.0.0+219' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+219' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+220' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+220' build-src/CHANGELOG.md
           grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
           grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
@@ -1419,8 +1419,8 @@ jobs:
           grep -qF '"version": "1.1.1"' build-src/bundled-modules/yeguo/manifest.json
 
           # ---- 2.0.0+218 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
-          grep -qF 'version: 2.0.0+219' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+219' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+220' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+220' build-src/CHANGELOG.md
           grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
           grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
@@ -1458,14 +1458,14 @@ jobs:
           grep -qF 'engine.downloader.ForgetSite(source)' build-src/native/core/app_restart_module.go
 
           # ---- 2.0.0+218 反馈：卡片静态封面 / 详情动态封面 ----
-          grep -qF 'version: 2.0.0+219' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+219' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+220' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+220' build-src/CHANGELOG.md
           grep -qF 'class CoverVideo' build-src/lib/ui/widgets/cover_video.dart
           grep -qF 'details: true,' build-src/lib/ui/detail/detail_page.dart
 
           # ---- 2.0.0+218 反馈：详情页封面与正片互斥 ----
-          grep -qF 'version: 2.0.0+219' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+219' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+220' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+220' build-src/CHANGELOG.md
           grep -qF 'final class CoverVideoGate' build-src/lib/ui/widgets/cover_video.dart
           grep -qF '_paused.value = true;' build-src/lib/ui/widgets/cover_video.dart
           grep -qF 'static void resume() => _paused.value = false;' build-src/lib/ui/widgets/cover_video.dart
@@ -1476,8 +1476,8 @@ jobs:
           grep -qF 'isVideoCoverUrl(drama.cover)' build-src/lib/ui/widgets/cover_backdrop.dart
 
           # ---- 2.0.0+218 反馈：直播封面鉴权 + 卡静态 + 不预开 ----
-          grep -qF 'version: 2.0.0+219' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+219' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+220' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+220' build-src/CHANGELOG.md
           grep -qF 'final String liveCover;' build-src/lib/models.dart
           grep -qF "liveCover: json['liveCover'] as String? ?? ''," build-src/lib/models.dart
           grep -qF 'LiveCover         string' build-src/native/core/models.go
@@ -1549,9 +1549,9 @@ jobs:
           grep -qF 'InputChip(' build-src/lib/ui/search/search_page.dart
           grep -qF '保存当前' build-src/lib/ui/search/search_page.dart
           grep -qF '_presetBar(),' build-src/lib/ui/search/search_page.dart
-          # ---- 2.0.0+219：虚高声明数改显示「统计中...」伸缩动效 ----
-          grep -qF 'version: 2.0.0+219' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+219' build-src/CHANGELOG.md
+          # ---- 2.0.0+220：虚高声明数改显示「统计中...」伸缩动效 ----
+          grep -qF 'version: 2.0.0+220' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+220' build-src/CHANGELOG.md
           grep -qF "import 'counting_note.dart';" build-src/lib/ui/widgets/page_header.dart
           grep -qF 'class CountingNote' build-src/lib/ui/widgets/counting_note.dart
           grep -qF "label: '统计中'" build-src/lib/ui/widgets/counting_note.dart
@@ -1570,6 +1570,14 @@ jobs:
           grep -qF 'final bool countingNote;' build-src/lib/ui/widgets/source_bar.dart
           grep -qF 'final tvNote = countingNote' build-src/lib/ui/widgets/source_bar.dart
           grep -qF 'countingNote: countingNote,' build-src/lib/ui/widgets/source_bar.dart
+          # ---- 2.0.0+220：网格卡片 VIP 角标 ----
+          grep -qF 'version: 2.0.0+220' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+220' build-src/CHANGELOG.md
+          grep -qF 'final coverLayers = <Widget>[cover];' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'if (drama.vip) {' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'child: IgnorePointer(child: VipBadge()),' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'cover: Stack(fit: StackFit.expand, children: coverLayers),' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'const vipGold = Color(0xFFF6C86B);' build-src/lib/ui/widgets/cover_image.dart
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
