@@ -1542,7 +1542,7 @@ jobs:
           grep -qF 'session.origin + "/" + token' build-src/native/core/app_stream.go
           grep -qF 'session.lanPlaylist(request, body)' build-src/native/core/app_stream.go
           grep -qF 'localURL.EscapedPath()' build-src/native/core/app_cast.go
-# ---- 2.0.0+218 追加：全站搜索过滤多套配置 ----
+          # ---- 2.0.0+218 追加：全站搜索过滤多套配置 ----
           grep -qF 'class SearchFilterPreset' build-src/lib/local_store.dart
           grep -qF 'saveSearchFilterPreset' build-src/lib/local_store.dart
           grep -qF "'searchFilterPresets'" build-src/lib/local_store.dart
