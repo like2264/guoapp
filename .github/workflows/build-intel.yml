@@ -205,7 +205,7 @@ jobs:
             if grep -q 'if (page !== 1) return;' "build-src/bundled-modules/$module/main.js"; then echo "还在只补第一页: $module"; exit 1; fi
           done
           grep -q '"version": "1.0.4"' build-src/bundled-modules/xduanju/manifest.json
-          grep -q '"version": "1.2.2"' build-src/bundled-modules/youzidj/manifest.json
+          grep -q '"version": "1.2.3"' build-src/bundled-modules/youzidj/manifest.json
           grep -q '"version": "1.0.3"' build-src/bundled-modules/crdj/manifest.json
           grep -q '"version": "1.0.9"' build-src/bundled-modules/yesheai/manifest.json
           grep -q '"version": "1.0.5"' build-src/bundled-modules/huangguoai/manifest.json
@@ -492,7 +492,7 @@ jobs:
           grep -qF 'remote.isNotEmpty' build-src/lib/source_catalog.dart
           grep -q 'TestCatalogCacheDroppedWhenModuleVersionChanges' build-src/native/core/app_module_cache_test.go
           # 柚子模块当前 1.2.2（修分集 + 多季）；1.1.5 会把画质钉在 720，不许回来
-          grep -n '"version": "1.2.2"' build-src/bundled-modules/youzidj/manifest.json build-src/native/core/bundled/youzidj/manifest.json
+          grep -n '"version": "1.2.3"' build-src/bundled-modules/youzidj/manifest.json build-src/native/core/bundled/youzidj/manifest.json
           if grep -q 'lightestVariant' build-src/bundled-modules/youzidj/main.js; then echo '柚子模块又变成钉 720 的 1.1.5 了'; exit 1; fi
           echo '---- +146 按站源代理 / 黄果旧版移出内置 / 无封面飞入 / 底栏灰度 ----'
           grep -q 'ProxyBySource' build-src/native/core/app_settings.go
@@ -1076,7 +1076,7 @@ jobs:
           # +180：柚子分集改版兼容 + 我的页外显已下载卡片
           grep -qF 'RE_EPISODE_LINK_NEW' build-src/native/core/bundled/youzidj/main.js
           grep -qF 'function isSeasonPreview' build-src/native/core/bundled/youzidj/main.js
-          grep -qF '"version": "1.2.2"' build-src/native/core/bundled/youzidj/manifest.json
+          grep -qF '"version": "1.2.3"' build-src/native/core/bundled/youzidj/manifest.json
           cmp -s build-src/native/core/bundled/youzidj/main.js build-src/bundled-modules/youzidj/main.js
           grep -qF 'Future<void> _confirmRemoveDownloads(' build-src/lib/ui/mine/mine_page.dart
           grep -qF 'DownloadedDramaPage(' build-src/lib/ui/mine/mine_page.dart
@@ -1106,7 +1106,7 @@ jobs:
           grep -qF 'func (engine *nativeEngine) exportModule' build-src/native/core/module_index.go
           grep -qF 'function seasonMap()' build-src/native/core/bundled/youzidj/main.js
           grep -qF 'function expandSeasons(items, fresh)' build-src/native/core/bundled/youzidj/main.js
-          grep -qF '"version": "1.2.2"' build-src/native/core/bundled/youzidj/manifest.json
+          grep -qF '"version": "1.2.3"' build-src/native/core/bundled/youzidj/manifest.json
           cmp -s build-src/native/core/bundled/youzidj/main.js build-src/bundled-modules/youzidj/main.js
           cmp -s build-src/native/core/bundled/youzidj/manifest.json build-src/bundled-modules/youzidj/manifest.json
           # +182：导出自选位置 / 单站源初始化 / 联想两字起 + 第二次搜索才给
@@ -1224,7 +1224,7 @@ jobs:
           # 回退项必须确实不在包里
           if grep -qF 'backgroundImagePath' build-src/lib/local_store.dart; then echo '背景图残留'; exit 1; fi
           if grep -qF 'hasBackgroundImage' build-src/lib/ui/theme/app_theme.dart; then echo '背景图主题残留'; exit 1; fi
-          grep -qF '"version": "1.2.2"' build-src/bundled-modules/youzidj/manifest.json
+          grep -qF '"version": "1.2.3"' build-src/bundled-modules/youzidj/manifest.json
           grep -qF '"version": "1.1.1"' build-src/bundled-modules/yeguo/manifest.json
 
           # ---- 2.0.0+218：移除黑桃 + 野果 1.0.8 / 柚子 1.2.2 ----
@@ -1239,8 +1239,8 @@ jobs:
           grep -qF '.yccmvuqg.cc' build-src/bundled-modules/yeguo/manifest.json
           grep -qF '.mwfygywc.cc' build-src/bundled-modules/yeguo/main.js
           grep -qF '.yccmvuqg.cc' build-src/bundled-modules/yeguo/main.js
-          grep -qF '"version": "1.2.2"' build-src/bundled-modules/youzidj/manifest.json
-          grep -qF '"version": "1.2.2"' build-src/native/core/bundled/youzidj/manifest.json
+          grep -qF '"version": "1.2.3"' build-src/bundled-modules/youzidj/manifest.json
+          grep -qF '"version": "1.2.3"' build-src/native/core/bundled/youzidj/manifest.json
           grep -qF 'drama-season-row' build-src/bundled-modules/youzidj/main.js
           grep -qF 'RE_SEASON_ROW' build-src/bundled-modules/youzidj/main.js
           cmp -s build-src/bundled-modules/yeguo/main.js build-src/native/core/bundled/yeguo/main.js
@@ -1578,6 +1578,11 @@ jobs:
           grep -qF 'child: IgnorePointer(child: VipBadge()),' build-src/lib/ui/widgets/drama_tile.dart
           grep -qF 'cover: Stack(fit: StackFit.expand, children: coverLayers),' build-src/lib/ui/widgets/drama_tile.dart
           grep -qF 'const vipGold = Color(0xFFF6C86B);' build-src/lib/ui/widgets/cover_image.dart
+          # ---- 2.0.0+220：柚子模块页数边界刷新，修复整目录少算尾页 ----
+          grep -qF '"version": "1.2.3"' build-src/bundled-modules/youzidj/manifest.json
+          grep -qF 'var SECTION_REFRESH_KEY = "sections:refresh";' build-src/bundled-modules/youzidj/main.js
+          grep -qF 'function sectionRefreshDue()' build-src/bundled-modules/youzidj/main.js
+          grep -qF 'refreshSectionPages(false);' build-src/bundled-modules/youzidj/main.js
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
