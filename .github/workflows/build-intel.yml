@@ -1530,6 +1530,16 @@ jobs:
           grep -qF 'final bool noteBelowTitle;' build-src/lib/ui/widgets/page_header.dart
           grep -qF 'noteBelowTitle: noteBelowTitle,' build-src/lib/ui/widgets/source_bar.dart
           grep -qF 'SizedBox(height: 58, child: Center(child: row))' build-src/lib/ui/widgets/page_header.dart
+          # ---- 2.0.0+217 追加：熄屏回前台播放器恢复 ----
+          grep -qF 'Timer? _foregroundRecovery;' build-src/lib/playback_session.dart
+          grep -qF '_error != null || _pendingError' build-src/lib/playback_session.dart
+          grep -qF 'if (session.hasError)' build-src/lib/playback_session.dart
+          grep -qF '// +217：上一次自动恢复会把这个标志关掉' build-src/lib/playback_session.dart
+          # ---- 2.0.0+217 追加：熄屏回前台播放器恢复 ----
+          grep -qF 'Timer? _foregroundRecovery;' build-src/lib/playback_session.dart
+          grep -qF '_error != null || _pendingError' build-src/lib/playback_session.dart
+          grep -qF 'if (session.hasError)' build-src/lib/playback_session.dart
+          grep -qF '// +217：上一次自动恢复会把这个标志关掉' build-src/lib/playback_session.dart
           # ---- 2.0.0+217 追加：计数放站名下方、玻璃不撑高 ----
           grep -qF 'noteBelowTitle: true,' build-src/lib/ui/explore/explore_page.dart
           grep -qF 'final bool noteBelowTitle;' build-src/lib/ui/widgets/page_header.dart
