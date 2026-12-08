@@ -1081,13 +1081,13 @@ jobs:
           grep -qF 'Future<void> _confirmRemoveDownloads(' build-src/lib/ui/mine/mine_page.dart
           grep -qF 'DownloadedDramaPage(' build-src/lib/ui/mine/mine_page.dart
           # +180：野果换域，白名单与线路发现必须带新后缀
-          grep -qF 'const baseUrl = "https://ebb87d.qktdibqh.cc";' build-src/native/core/bundled/yeguo/main.js
+          grep -qF 'const baseUrl = "https://d1fc6c.zqpjyyqv.cc";' build-src/native/core/bundled/yeguo/main.js
           grep -qF '".wgssxzmb.cc"' build-src/native/core/bundled/yeguo/main.js
           grep -qF '"*.wgssxzmb.cc"' build-src/native/core/bundled/yeguo/manifest.json
-          grep -qF '"version": "1.1.1"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF '"version": "1.1.2"' build-src/native/core/bundled/yeguo/manifest.json
           cmp -s build-src/native/core/bundled/yeguo/main.js build-src/bundled-modules/yeguo/main.js
           cmp -s build-src/native/core/bundled/yeguo/manifest.json build-src/bundled-modules/yeguo/manifest.json
-          grep -qF 'access-v110' build-src/native/core/bundled/yeguo/main.js
+          grep -qF 'access-v112' build-src/native/core/bundled/yeguo/main.js
           if grep -qF 'access-v106' build-src/native/core/bundled/yeguo/main.js; then echo '野果接入缓存键没换，旧死域缓存还会生效'; exit 1; fi
           # +181：震动增强 / 清空数据保留下载 / 删历史开关 / 我的页卡片补位 / 导出模块 / 柚子补季
           grep -qF 'class AppHaptic' build-src/lib/haptics.dart
@@ -1195,8 +1195,8 @@ jobs:
           if grep -qF '统计快照和观看记录' build-src/lib/ui/settings/sources_view.dart; then echo '初始化确认文案残留'; exit 1; fi
 
           # +196 引入换域，+201 的野果升到 1.0.8 并保留落地页域名探针
-          grep -qF '"version": "1.1.1"' build-src/bundled-modules/yeguo/manifest.json
-          grep -qF 'access-v110' build-src/bundled-modules/yeguo/main.js
+          grep -qF '"version": "1.1.2"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF 'access-v112' build-src/bundled-modules/yeguo/main.js
           grep -qF 'const transitLinePattern' build-src/bundled-modules/yeguo/main.js
           grep -qF 'probeTransitDomains(' build-src/bundled-modules/yeguo/main.js
           grep -qF '.wgssxzmb.cc' build-src/bundled-modules/yeguo/manifest.json
@@ -1225,7 +1225,7 @@ jobs:
           if grep -qF 'backgroundImagePath' build-src/lib/local_store.dart; then echo '背景图残留'; exit 1; fi
           if grep -qF 'hasBackgroundImage' build-src/lib/ui/theme/app_theme.dart; then echo '背景图主题残留'; exit 1; fi
           grep -qF '"version": "1.2.3"' build-src/bundled-modules/youzidj/manifest.json
-          grep -qF '"version": "1.1.1"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.1.2"' build-src/bundled-modules/yeguo/manifest.json
 
           # ---- 2.0.0+218：移除黑桃 + 野果 1.0.8 / 柚子 1.2.2 ----
           test ! -d build-src/bundled-modules/heitao
@@ -1233,8 +1233,8 @@ jobs:
           if grep -q 'heitaodj.com' build-src/pubspec.yaml; then echo '黑桃残留'; exit 1; fi
           grep -qF '"heitao":       "5dca834bdafccaab3dbad4f735e57f8b1161080281977bffb7ad35f15d1f4d7b"' build-src/native/core/module_bundled.go
           grep -qF 'retireBundledModulesLocked' build-src/native/core/module_bundled.go
-          grep -qF '"version": "1.1.1"' build-src/bundled-modules/yeguo/manifest.json
-          grep -qF '"version": "1.1.1"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF '"version": "1.1.2"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.1.2"' build-src/native/core/bundled/yeguo/manifest.json
           grep -qF '.mwfygywc.cc' build-src/bundled-modules/yeguo/manifest.json
           grep -qF '.yccmvuqg.cc' build-src/bundled-modules/yeguo/manifest.json
           grep -qF '.mwfygywc.cc' build-src/bundled-modules/yeguo/main.js
@@ -1281,10 +1281,10 @@ jobs:
           grep -qF "tooltip: '初始化数据'" build-src/lib/ui/settings/modules_view.dart
 
           # ---- 2.0.0+218 反馈：野果 1.0.9 内置 / 按钮移位 / 勾选即过滤 / 撤销 429 兜底 ----
-          grep -qF '"version": "1.1.1"' build-src/bundled-modules/yeguo/manifest.json
-          grep -qF '"version": "1.1.1"' build-src/native/core/bundled/yeguo/manifest.json
-          grep -qF 'const baseUrl = "https://ebb87d.qktdibqh.cc";' build-src/bundled-modules/yeguo/main.js
-          grep -qF 'access-v110' build-src/bundled-modules/yeguo/main.js
+          grep -qF '"version": "1.1.2"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.1.2"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF 'const baseUrl = "https://d1fc6c.zqpjyyqv.cc";' build-src/bundled-modules/yeguo/main.js
+          grep -qF 'access-v112' build-src/bundled-modules/yeguo/main.js
           cmp -s build-src/bundled-modules/yeguo/main.js build-src/native/core/bundled/yeguo/main.js
           if grep -qF 'onOpenWebsite' build-src/lib/ui/settings/modules_view.dart; then echo '网页按钮还在已安装站源列表'; exit 1; fi
           if grep -qF 'url_launcher' build-src/lib/ui/settings/modules_view.dart; then echo '网页按钮依赖还在已安装站源列表'; exit 1; fi
@@ -1361,9 +1361,9 @@ jobs:
           grep -qF 'installSourceColors(_all.map((site) => site.name));' build-src/lib/models.dart
           grep -qF 'KeyboardDragDecision keyboardDragDecision(double startY, double currentY)' build-src/lib/ui/search/search_page.dart
           grep -qF 'onPointerMove: _dismissPointerMove,' build-src/lib/ui/search/search_page.dart
-          grep -qF '"version": "1.1.1"' build-src/bundled-modules/yeguo/manifest.json
-          grep -qF 'ebb87d.qktdibqh.cc' build-src/bundled-modules/yeguo/main.js
-          grep -qF 'access-v110' build-src/bundled-modules/yeguo/main.js
+          grep -qF '"version": "1.1.2"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF 'd1fc6c.zqpjyyqv.cc' build-src/bundled-modules/yeguo/main.js
+          grep -qF 'access-v112' build-src/bundled-modules/yeguo/main.js
           cmp -s build-src/bundled-modules/yeguo/main.js build-src/native/core/bundled/yeguo/main.js
           cmp -s build-src/bundled-modules/yeguo/manifest.json build-src/native/core/bundled/yeguo/manifest.json
           test -f build-src/test/source_color_test.dart
@@ -1415,8 +1415,8 @@ jobs:
           grep -qF "import 'cover_video.dart';" build-src/lib/ui/widgets/cover_image.dart
           grep -qF 'isVideoCoverUrl(drama.cover)' build-src/lib/ui/widgets/cover_backdrop.dart
           test -f build-src/test/video_cover_test.dart
-          grep -qF '"version": "1.1.1"' build-src/native/core/bundled/yeguo/manifest.json
-          grep -qF '"version": "1.1.1"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.1.2"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF '"version": "1.1.2"' build-src/bundled-modules/yeguo/manifest.json
 
           # ---- 2.0.0+218 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
           grep -qF 'version: 2.0.0+222' build-src/pubspec.yaml
@@ -1445,8 +1445,8 @@ jobs:
           grep -qF "import 'cover_video.dart';" build-src/lib/ui/widgets/cover_image.dart
           grep -qF 'isVideoCoverUrl(drama.cover)' build-src/lib/ui/widgets/cover_backdrop.dart
           test -f build-src/test/video_cover_test.dart
-          grep -qF '"version": "1.1.1"' build-src/native/core/bundled/yeguo/manifest.json
-          grep -qF '"version": "1.1.1"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.1.2"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF '"version": "1.1.2"' build-src/bundled-modules/yeguo/manifest.json
           # ---- 2.0.0+218 反馈：真正重建 Player 实例 / 清线路偏好 ----
           ! grep -qF 'Future<Player> Function()? newPlayerBuilder;' build-src/lib/playback_session.dart
           ! grep -qF '..newPlayerBuilder = _freshPlayer;' build-src/lib/ui/player/playback_handle.dart
@@ -1594,6 +1594,10 @@ jobs:
           grep -qF '解除当前 429 / 浏览器验证冷却，让用户不必等冷却结束就能重试。' build-src/lib/ui/settings/sources_view.dart
           grep -qF 'ensureLoopback' build-src/native/core/app_stream.go
           grep -qF 'recordStreamListener' build-src/native/core/app_stream.go
+          grep -qF '"version": "1.1.2"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"*.zqpjyyqv.cc"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"*.gfbyhxcr.cc"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF 'access-v112' build-src/bundled-modules/yeguo/main.js
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
