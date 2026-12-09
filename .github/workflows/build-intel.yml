@@ -1567,7 +1567,7 @@ jobs:
           grep -qF 'countingNote: explore.facts.countingFor(source.id),' build-src/lib/ui/explore/explore_page.dart
           grep -qF 'final bool countingNote;' build-src/lib/ui/widgets/page_header.dart
           grep -qF 'Widget noteText(String text, TextStyle style)' build-src/lib/ui/widgets/page_header.dart
-          grep -qF 'CountingNote(color: noteColor ?? colors.primary' build-src/lib/ui/widgets/page_header.dart
+          grep -qF 'color: noteColor ?? colors.primary,' build-src/lib/ui/widgets/page_header.dart
           grep -qF 'final bool countingNote;' build-src/lib/ui/widgets/source_bar.dart
           grep -qF 'final tvNote = countingNote' build-src/lib/ui/widgets/source_bar.dart
           grep -qF 'countingNote: countingNote,' build-src/lib/ui/widgets/source_bar.dart
@@ -1651,9 +1651,10 @@ jobs:
           grep -qF '## 2.0.0+225' build-src/CHANGELOG.md
           grep -qF 'this.compact = false,' build-src/lib/ui/widgets/bar_button.dart
           grep -qF 'final tight = compact && !television;' build-src/lib/ui/widgets/bar_button.dart
-          grep -qF 'const Size.square(36)' build-src/lib/ui/widgets/bar_button.dart
+          grep -qF 'const Size.square(32)' build-src/lib/ui/widgets/bar_button.dart
           grep -qF 'padding: tight ? EdgeInsets.zero : null,' build-src/lib/ui/widgets/bar_button.dart
-          grep -qF 'SizedBox(width: stretch ? 2 : 4), ...actions' build-src/lib/ui/widgets/page_header.dart
+          grep -qF 'Widget noteText(String text, TextStyle style) => FittedBox(' build-src/lib/ui/widgets/page_header.dart
+          grep -qF 'SizedBox(width: stretch ? 0 : 4), ...actions' build-src/lib/ui/widgets/page_header.dart
           grep -qF 'final compact = form != FormFactor.television;' build-src/lib/ui/widgets/source_bar.dart
           grep -qF 'compact: compact,' build-src/lib/ui/widgets/source_bar.dart
           grep -qF 'compact: !television,' build-src/lib/ui/explore/explore_page.dart
