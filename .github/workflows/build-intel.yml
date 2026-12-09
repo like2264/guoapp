@@ -1635,9 +1635,20 @@ jobs:
           grep -qF 'func (stream *nativeStreamServer) nativeReplayDirectReferer(' build-src/native/core/app_stream.go
           grep -qF 'withMediaDirect(providerMediaContext(' build-src/native/core/app_stream.go
           grep -qF '"direct_recovered"' build-src/native/core/app_stream.go
-          # ---- 2.0.0+224：红心去描边 + 播放界面按钮移到追剧旁 ----
-          grep -qF 'Widget episodeHeartMark({double size = 14}) => Icon(' build-src/lib/ui/widgets/episode_heart.dart
-          ! grep -qF 'Colors.white.withValues(alpha: 0.92)' build-src/lib/ui/widgets/episode_heart.dart
+          # ---- 2.0.0+224：红心保留白描边，播放界面按钮移到追剧旁 ----
+          grep -qF 'Widget episodeHeartMark({double size = 14}) => Stack(' build-src/lib/ui/widgets/episode_heart.dart
+          grep -qF 'Colors.white.withValues(alpha: 0.92)' build-src/lib/ui/widgets/episode_heart.dart
+          # ---- 2.0.0+224：首页卡片横竖切换 ----
+          grep -qF "'wideHomeCards'" build-src/lib/local_store.dart
+          grep -qF 'bool get wideHomeCards' build-src/lib/local_store.dart
+          grep -qF 'Future<void> setWideHomeCards(bool value)' build-src/lib/local_store.dart
+          grep -qF "'wideHomeCards': wideHomeCards," build-src/lib/local_store.dart
+          grep -qF 'Icons.crop_landscape_rounded' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'Icons.crop_portrait_rounded' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'wide: widget.store.wideHomeCards' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'FormFactor.phone when wide => (2, 12.0, 20.0),' build-src/lib/ui/widgets/drama_grid.dart
+          grep -qF 'aspectRatio: widget.wide ? 16 / 9 : 2 / 3,' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'final cover = wide ? width * 9 / 16 : width * 1.5;' build-src/lib/ui/widgets/drama_tile.dart
           grep -qF '_markIcon(size: 40, iconSize: 20),' build-src/lib/ui/player/landscape_player_page.dart
           ! grep -qF "key: const ValueKey('episode-mark')," build-src/lib/ui/player/portrait_player_page.dart
       - uses: actions/setup-python@v5
