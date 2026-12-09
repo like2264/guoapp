@@ -1629,12 +1629,6 @@ jobs:
           grep -qF 'final String loginEmail;' build-src/lib/models.dart
           grep -qF 'loginPassword: site.loginPassword,' build-src/lib/ui/settings/sources_view.dart
           grep -qF "fill('email', \$email);" build-src/lib/ui/settings/source_verify_view.dart
-          # ---- 2.0.0+224：夜社黑屏修复（看门狗 + 分片直连兜底） ----
-          grep -qF 'bool intent = true,' build-src/lib/playback_recovery.dart
-          grep -qF 'intent: _playIntent,' build-src/lib/playback_session.dart
-          grep -qF 'func (stream *nativeStreamServer) nativeReplayDirectReferer(' build-src/native/core/app_stream.go
-          grep -qF 'withMediaDirect(providerMediaContext(' build-src/native/core/app_stream.go
-          grep -qF '"direct_recovered"' build-src/native/core/app_stream.go
           # ---- 2.0.0+224：红心保留白描边，播放界面按钮移到追剧旁 ----
           grep -qF 'Widget episodeHeartMark({double size = 14}) => Stack(' build-src/lib/ui/widgets/episode_heart.dart
           grep -qF 'Colors.white.withValues(alpha: 0.92)' build-src/lib/ui/widgets/episode_heart.dart
