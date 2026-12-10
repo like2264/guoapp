@@ -1692,6 +1692,20 @@ jobs:
           grep -qF 'static const _poolSize = 4;' build-src/lib/core_bridge.dart
           grep -qF 'await NativeCorePool.request(body)' build-src/lib/core_bridge.dart
           ! grep -qF 'await Isolate.run(' build-src/lib/core_bridge.dart
+          grep -qF 'Isolate.spawn<Object?>(' build-src/lib/core_bridge.dart
+          grep -qF 'void _coreWorkerEntry(Object? startup)' build-src/lib/core_bridge.dart
+          grep -qF '_ready().timeout(const Duration(seconds: 5))' build-src/lib/core_bridge.dart
+          grep -qF 'return first ? reply.timeout(const Duration(seconds: 12)) : reply;' build-src/lib/core_bridge.dart
+          grep -qF 'if (_disabled) return Isolate.run(() => _nativeRequest(body));' build-src/lib/core_bridge.dart
+
+
+          grep -qF 'class GlassBackButton extends StatelessWidget' build-src/lib/ui/widgets/glass_back_button.dart
+          grep -qF 'Icons.arrow_back_ios_new_rounded' build-src/lib/ui/widgets/glass_back_button.dart
+          grep -qF 'GlassBackButton(onPressed: () => Navigator.pop(context))' build-src/lib/ui/settings/settings_page.dart
+          grep -qF 'GlassBackButton(onPressed: onBack)' build-src/lib/ui/settings/settings_page.dart
+          grep -qF 'GlassBackButton(onPressed: _back, size: 38, iconSize: 19)' build-src/lib/ui/player/player_page.dart
+          grep -qF 'GlassBackButton(' build-src/lib/ui/player/portrait_player_page.dart
+          grep -qF 'GlassBackButton(' build-src/lib/ui/player/landscape_player_page.dart
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
