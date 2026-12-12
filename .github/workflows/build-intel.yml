@@ -5,6 +5,11 @@ name: Build 2.0 patched (iOS · Intel 池)
 
 on:
   workflow_dispatch:
+  # fallback push trigger
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-intel.yml"
 
 permissions:
   contents: read
