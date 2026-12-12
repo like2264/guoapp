@@ -1714,9 +1714,27 @@ jobs:
           cache: true
 
       - name: 检查 Xcode 与 CocoaPods
+        timeout-minutes: 10
         shell: bash
         run: |
           set -euo pipefail
+          # 2.0.0+227 runner guard: brew install may hang on Homebrew auto-update.
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          export HOMEBREW_NO_ANALYTICS=1
+          export HOMEBREW_NO_ENV_HINTS=1
+          run_with_timeout() {
+            local secs="$1" pid i; shift
+            "$@" &
+            pid=$!
+            for ((i = 0; i < secs; i++)); do
+              kill -0 "$pid" 2>/dev/null || { wait "$pid"; return $?; }
+              sleep 1
+            done
+            echo "TIMEOUT after ${secs}s: $* (continue anyway)"
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            return 0
+          }
           # iOS 26+ 的原生 Liquid Glass 材质（UIGlassEffect / glassEffect）需要
           # Xcode 26 SDK 才能编译；macos-15 镜像默认是 16.4，必须显式切过去。
           # 切完 xcrun --sdk iphoneos 会指向新 SDK，Go 交叉编译 target 仍是
@@ -1730,14 +1748,14 @@ jobs:
           xcode-select -p
           xcodebuild -version
           if ! command -v pod >/dev/null 2>&1; then
-            brew install cocoapods
+            run_with_timeout 180 brew install cocoapods
           fi
           pod --version
           go version
           flutter --version
           # +174：VideoToolbox 原始帧后端需要自行编译 libmpv。
-          brew install meson ninja cmake pkgconf
-          flutter precache --ios
+          run_with_timeout 180 brew install meson ninja cmake pkgconf
+          run_with_timeout 240 flutter precache --ios
 
       - name: 构建 iOS 未签名包
         working-directory: build-src
