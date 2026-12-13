@@ -1747,16 +1747,21 @@ jobs:
           export HOMEBREW_NO_ANALYTICS=1
           export HOMEBREW_NO_ENV_HINTS=1
           run_with_timeout() {
-            local secs="$1" pid i; shift
-            "$@" &
+            local secs="$1" log pid i; shift
+            log="$(mktemp)"
+            "$@" >"$log" 2>&1 &
             pid=$!
             for ((i = 0; i < secs; i++)); do
-              kill -0 "$pid" 2>/dev/null || { wait "$pid"; return $?; }
+              kill -0 "$pid" 2>/dev/null || {
+                cat "$log"; rm -f "$log"; wait "$pid" || true; return 0
+              }
               sleep 1
             done
             echo "TIMEOUT after ${secs}s: $* (continue anyway)"
-            kill "$pid" 2>/dev/null || true
-            wait "$pid" 2>/dev/null || true
+            kill -9 "$pid" 2>/dev/null || true
+            cat "$log"; rm -f "$log"
+            # 不再 wait：brew 的子进程可能仍持有 stdout，wait 会把整个步骤拖到
+            # 10 分钟上限（+230 首次构建就是这样失败的）。
             return 0
           }
           # iOS 26+ 的原生 Liquid Glass 材质（UIGlassEffect / glassEffect）需要
@@ -1778,7 +1783,14 @@ jobs:
           go version
           flutter --version
           # +174：VideoToolbox 原始帧后端需要自行编译 libmpv。
-          run_with_timeout 180 brew install meson ninja cmake pkgconf
+          # 镜像里通常已装这几个工具：只补缺失的，避免每次都重编 openssl 卡住。
+          MISSING=''
+          for tool in meson ninja cmake pkgconf; do
+            command -v "$tool" >/dev/null 2>&1 || MISSING="$MISSING $tool"
+          done
+          if [ -n "$MISSING" ]; then
+            run_with_timeout 240 brew install $MISSING
+          fi
           run_with_timeout 240 flutter precache --ios
 
       - name: 构建 iOS 未签名包
