@@ -33,7 +33,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+231-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+228-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -44,7 +44,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+231' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+228' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -142,7 +142,7 @@ jobs:
           grep -n 'baseBuildNumber' build-src/lib/app_device.dart
           grep -n 'StorageCleanup' build-src/lib/ui/settings/storage_view.dart
           grep -n 'SettingsGroup.storage' build-src/lib/ui/settings/settings_sections.dart
-          grep -n 'ClipRRect(' build-src/lib/ui/theme/glass.dart
+          grep -n 'radius - 0.5' build-src/lib/ui/theme/glass.dart
           grep -n '共找到' build-src/lib/ui/search/search_page.dart
           grep -n '_pulseFacts' build-src/lib/explore_feed.dart
           grep -n 'whole ? result.total : 0' build-src/lib/explore_feed.dart
@@ -1023,9 +1023,8 @@ jobs:
 
           echo '---- +173 自检 ----'
           # 深色发灰 / 内容溢出框外 / 详情页闪白线：全 App 原生玻璃容器撤掉，回手绘
-          # +228 的完整版原生玻璃已在 +229 撤销：内容面板回到手绘（见文末 +229 断言）
-          # if grep -qF 'LiquidGlassContainer(' build-src/lib/ui/theme/glass.dart; then echo '原生玻璃容器又回来了'; exit 1; fi
-          # if grep -qF 'NativeLiquidGlassUtils.supportsLiquidGlass' build-src/lib/ui/theme/glass.dart; then echo '玻璃容器又走原生通道了'; exit 1; fi
+          if grep -qF 'LiquidGlassContainer(' build-src/lib/ui/theme/glass.dart; then echo '原生玻璃容器又回来了'; exit 1; fi
+          if grep -qF 'NativeLiquidGlassUtils.supportsLiquidGlass' build-src/lib/ui/theme/glass.dart; then echo '玻璃容器又走原生通道了'; exit 1; fi
           # 发现图标给 24pt，别再撑满整格
           grep -qF 'iconSize: tab == AppTab.explore ? 24 : null,' build-src/lib/ui/shell/app_shell.dart
           # 纯黑深色模式已移除
@@ -1344,8 +1343,8 @@ jobs:
           grep -qF 'webview_flutter: ^4.14.1' build-src/pubspec.yaml
 
           # ---- 2.0.0+218 反馈：顶栏重启模块只解除 429 / 验证冷却 ----
-          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'case "restartModule":' build-src/native/core/app_runtime.go
           grep -qF 'func (engine *nativeEngine) restartModuleAction' build-src/native/core/app_restart_module.go
           grep -qF 'engine.downloader.limiter.clearAllBackoffs()' build-src/native/core/app_restart_module.go
@@ -1361,8 +1360,8 @@ jobs:
           if grep -qF 'resetSourceData(source)' build-src/native/core/app_restart_module.go; then echo '重启模块还在清缓存'; exit 1; fi
 
           # ---- 2.0.0+218 反馈：站源配色 24 格 + 搜索页下滑收键盘 + 野果 1.1.0 ----
-          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'const int _slotCount = 24;' build-src/lib/source_color.dart
           grep -qF 'void installSourceColors(Iterable<String> names)' build-src/lib/source_color.dart
           grep -qF 'installSourceColors(_all.map((site) => site.name));' build-src/lib/models.dart
@@ -1377,8 +1376,8 @@ jobs:
           test -f build-src/test/search_keyboard_drag_test.dart
 
           # ---- 2.0.0+218 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
-          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
           grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
@@ -1396,8 +1395,8 @@ jobs:
           test -f build-src/native/core/app_source_home_test.go
 
           # ---- 2.0.0+218 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
-          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
           grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
@@ -1426,8 +1425,8 @@ jobs:
           grep -qF '"version": "1.1.2"' build-src/bundled-modules/yeguo/manifest.json
 
           # ---- 2.0.0+218 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
-          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
           grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
@@ -1465,14 +1464,14 @@ jobs:
           ! grep -qF 'engine.downloader.ForgetSite(source)' build-src/native/core/app_restart_module.go
 
           # ---- 2.0.0+218 反馈：卡片静态封面 / 详情动态封面 ----
-          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'class CoverVideo' build-src/lib/ui/widgets/cover_video.dart
           grep -qF 'details: true,' build-src/lib/ui/detail/detail_page.dart
 
           # ---- 2.0.0+218 反馈：详情页封面与正片互斥 ----
-          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'final class CoverVideoGate' build-src/lib/ui/widgets/cover_video.dart
           grep -qF '_paused.value = true;' build-src/lib/ui/widgets/cover_video.dart
           grep -qF 'static void resume() => _paused.value = false;' build-src/lib/ui/widgets/cover_video.dart
@@ -1483,8 +1482,8 @@ jobs:
           grep -qF 'isVideoCoverUrl(drama.cover)' build-src/lib/ui/widgets/cover_backdrop.dart
 
           # ---- 2.0.0+218 反馈：直播封面鉴权 + 卡静态 + 不预开 ----
-          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'final String liveCover;' build-src/lib/models.dart
           grep -qF "liveCover: json['liveCover'] as String? ?? ''," build-src/lib/models.dart
           grep -qF 'LiveCover         string' build-src/native/core/models.go
@@ -1557,8 +1556,8 @@ jobs:
           grep -qF '保存当前' build-src/lib/ui/search/search_page.dart
           grep -qF '_presetBar(),' build-src/lib/ui/search/search_page.dart
           # ---- 2.0.0+222：虚高声明数改显示「统计中...」伸缩动效 ----
-          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF "import 'counting_note.dart';" build-src/lib/ui/widgets/page_header.dart
           grep -qF 'class CountingNote' build-src/lib/ui/widgets/counting_note.dart
           grep -qF "label: '统计中'" build-src/lib/ui/widgets/counting_note.dart
@@ -1578,8 +1577,8 @@ jobs:
           grep -qF 'final tvNote = countingNote' build-src/lib/ui/widgets/source_bar.dart
           grep -qF 'countingNote: countingNote,' build-src/lib/ui/widgets/source_bar.dart
           # ---- 2.0.0+222：静态封面限制只作用于 StripChat，其余站恢复装饰层 ----
-          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF "details: drama.source != 'stripchat'," build-src/lib/ui/widgets/drama_tile.dart
           grep -qF 'cover: exact' build-src/lib/ui/widgets/drama_tile.dart
           ! grep -qF 'final coverLayers = <Widget>[cover];' build-src/lib/ui/widgets/drama_tile.dart
@@ -1594,8 +1593,8 @@ jobs:
           grep -qF 'function sectionRefreshDue()' build-src/bundled-modules/youzidj/main.js
           grep -qF 'refreshSectionPages(false);' build-src/bundled-modules/youzidj/main.js
           # ---- 2.0.0+222：重启模块回到 +207，只解除 429 ----
-          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'engine.downloader.limiter.clearAllBackoffs()' build-src/native/core/app_restart_module.go
           grep -qF "tooltip: '重启模块（解除 429）'" build-src/lib/ui/explore/explore_page.dart
           grep -qF '解除当前 429 / 浏览器验证冷却，让用户不必等冷却结束就能重试。' build-src/lib/ui/settings/sources_view.dart
@@ -1653,8 +1652,8 @@ jobs:
           ! grep -qF "key: const ValueKey('episode-mark')," build-src/lib/ui/player/portrait_player_page.dart
 
           # ---- 2.0.0+228：顶栏按钮收窄，站名和总数不再被挤没 ----
-          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'this.compact = false,' build-src/lib/ui/widgets/bar_button.dart
           grep -qF 'final tight = compact && !television;' build-src/lib/ui/widgets/bar_button.dart
           grep -qF 'const Size.square(32)' build-src/lib/ui/widgets/bar_button.dart
@@ -1697,29 +1696,6 @@ jobs:
           grep -qF 'final span = (_duration * _seekSpanFraction)' build-src/lib/ui/player/swipe_controls.dart
           grep -qF '.clamp(_seekSpanMin, _seekSpanMax)' build-src/lib/ui/player/swipe_controls.dart
           if grep -qF 'const _seekSpan = 120000' build-src/lib/ui/player/swipe_controls.dart; then echo '滑动跨度还是固定 120 秒'; exit 1; fi
-
-          # ---- 2.0.0+231：内容面板纯 Flutter 玻璃 + 原生返回按钮可见化 ----
-          grep -qF "import 'package:native_liquid_glass/native_liquid_glass.dart';" build-src/lib/ui/theme/glass.dart
-          if grep -qF 'LiquidGlassContainer(' build-src/lib/ui/theme/glass.dart; then echo '内容面板不该再用 UiKitView 玻璃容器'; exit 1; fi
-          if grep -rq 'glassMotion' build-src/lib; then echo '运动切换材质没有清干净'; exit 1; fi
-          if grep -rq 'GlassRouteObserver' build-src/lib; then echo '路由观察器没有清干净'; exit 1; fi
-          if grep -rq 'markGlassMotion' build-src/lib; then echo '滚动触发切换没有清干净'; exit 1; fi
-          grep -qF 'class GlassPanel extends StatelessWidget' build-src/lib/ui/theme/glass.dart
-          grep -qF 'BackdropFilter(' build-src/lib/ui/theme/glass.dart
-          grep -qF 'ClipRRect(' build-src/lib/ui/theme/glass.dart
-          grep -qF 'colors.surfaceContainerLow' build-src/lib/ui/theme/glass.dart
-          grep -qF 'LiquidGlassButton.icon(' build-src/lib/ui/theme/glass.dart
-          grep -qF 'LiquidGlassButtonStyle.prominentGlass' build-src/lib/ui/theme/glass.dart
-          grep -qF 'LiquidGlassBorder(' build-src/lib/ui/theme/glass.dart
-          grep -qF 'nativeGlassToggle(' build-src/lib/ui/settings/settings_rows.dart
-          grep -qF 'nativeGlassToggle(' build-src/lib/ui/settings/sources_view.dart
-          grep -qF 'nativeGlassBackButton(' build-src/lib/ui/settings/settings_page.dart
-          if grep -qF 'glassRouteObserver' build-src/lib/ui/app.dart; then echo 'app 仍挂玻璃路由观察器'; exit 1; fi
-          if grep -qF 'glassRouteObserver' build-src/lib/ui/shell/app_shell.dart; then echo 'shell 仍挂玻璃路由观察器'; exit 1; fi
-          grep -qF 'LiquidGlassTabBar(' build-src/lib/ui/shell/app_shell.dart
-          # 播放页返回键仍是普通 IconButton，不受影响
-          grep -qF 'Icon(Icons.arrow_back_rounded)' build-src/lib/ui/player/portrait_player_page.dart
-          echo '---- +231 新增断言通过 ----'
 
 
       - uses: actions/setup-python@v5
@@ -1825,3 +1801,15 @@ jobs:
           path: build-src/dist/ios/*
           if-no-files-found: error
           retention-days: 14
+          # ---- 2.0.0+228：稳妥版（回到 +227 玻璃方案，撤销 +228~+231 原生实验）----
+          grep -qF 'class GlassPanel extends StatelessWidget' build-src/lib/ui/theme/glass.dart
+          grep -qF 'BackdropFilter(' build-src/lib/ui/theme/glass.dart
+          grep -qF 'ClipRRect(' build-src/lib/ui/theme/glass.dart
+          if grep -qF 'LiquidGlassContainer(' build-src/lib/ui/theme/glass.dart; then echo '稳妥版不该有原生玻璃容器'; exit 1; fi
+          if grep -qF 'native_liquid_glass' build-src/lib/ui/theme/glass.dart; then echo '稳妥版不该依赖原生玻璃插件'; exit 1; fi
+          if grep -rq 'glassMotion' build-src/lib; then echo '稳妥版不该有运动切换'; exit 1; fi
+          if grep -rq 'LiquidGlassToggle' build-src/lib; then echo '稳妥版不该有原生开关'; exit 1; fi
+          if grep -rq 'nativeGlassBackButton' build-src/lib; then echo '稳妥版不该有原生返回按钮'; exit 1; fi
+          grep -qF 'LiquidGlassTabBar(' build-src/lib/ui/shell/app_shell.dart
+          grep -qF 'Icon(Icons.arrow_back_rounded)' build-src/lib/ui/player/portrait_player_page.dart
+          echo '---- +228 稳妥版断言通过 ----'
