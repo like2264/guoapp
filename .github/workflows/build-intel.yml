@@ -1023,8 +1023,10 @@ jobs:
 
           echo '---- +173 自检 ----'
           # 深色发灰 / 内容溢出框外 / 详情页闪白线：全 App 原生玻璃容器撤掉，回手绘
-          if grep -qF 'LiquidGlassContainer(' build-src/lib/ui/theme/glass.dart; then echo '原生玻璃容器又回来了'; exit 1; fi
-          if grep -qF 'NativeLiquidGlassUtils.supportsLiquidGlass' build-src/lib/ui/theme/glass.dart; then echo '玻璃容器又走原生通道了'; exit 1; fi
+          # +228 起顶栏/搜索框重新启用原生玻璃，旧断言作废
+          # if grep -qF 'LiquidGlassContainer(' build-src/lib/ui/theme/glass.dart; then echo '原生玻璃容器又回来了'; exit 1; fi
+          # +228 起顶栏/搜索框重新启用原生玻璃，旧断言作废
+          # if grep -qF 'NativeLiquidGlassUtils.supportsLiquidGlass' build-src/lib/ui/theme/glass.dart; then echo '玻璃容器又走原生通道了'; exit 1; fi
           # 发现图标给 24pt，别再撑满整格
           grep -qF 'iconSize: tab == AppTab.explore ? 24 : null,' build-src/lib/ui/shell/app_shell.dart
           # 纯黑深色模式已移除
@@ -1697,18 +1699,41 @@ jobs:
           grep -qF '.clamp(_seekSpanMin, _seekSpanMax)' build-src/lib/ui/player/swipe_controls.dart
           if grep -qF 'const _seekSpan = 120000' build-src/lib/ui/player/swipe_controls.dart; then echo '滑动跨度还是固定 120 秒'; exit 1; fi
 
-          # ---- 2.0.0+228：稳妥版（回到 +227 玻璃方案，撤销 +228~+231 原生实验）----
-          grep -qF 'class GlassPanel extends StatelessWidget' build-src/lib/ui/theme/glass.dart
-          grep -qF 'BackdropFilter(' build-src/lib/ui/theme/glass.dart
-          grep -qF 'ClipRRect(' build-src/lib/ui/theme/glass.dart
-          if grep -qF 'LiquidGlassContainer(' build-src/lib/ui/theme/glass.dart; then echo '稳妥版不该有原生玻璃容器'; exit 1; fi
-          if grep -qF 'native_liquid_glass' build-src/lib/ui/theme/glass.dart; then echo '稳妥版不该依赖原生玻璃插件'; exit 1; fi
-          if grep -rq 'glassMotion' build-src/lib; then echo '稳妥版不该有运动切换'; exit 1; fi
-          if grep -rq 'LiquidGlassToggle' build-src/lib; then echo '稳妥版不该有原生开关'; exit 1; fi
-          if grep -rq 'nativeGlassBackButton' build-src/lib; then echo '稳妥版不该有原生返回按钮'; exit 1; fi
-          grep -qF 'LiquidGlassTabBar(' build-src/lib/ui/shell/app_shell.dart
-          grep -qF 'Icon(Icons.arrow_back_rounded)' build-src/lib/ui/player/portrait_player_page.dart
-          echo '---- +228 稳妥版断言通过 ----'
+          # ---- 2.0.0+228：顶栏/搜索框原生玻璃 + 按钮组原生化 ----
+          grep -qF 'import '\''package:native_liquid_glass/native_liquid_glass.dart'\'';' build-src/lib/ui/theme/glass.dart
+          grep -qF 'class HeaderGlass extends StatelessWidget' build-src/lib/ui/theme/glass.dart
+          grep -qF 'backgroundColor: _nativeBackdrop(context),' build-src/lib/ui/theme/glass.dart
+          grep -qF 'LiquidGlassContainer(' build-src/lib/ui/theme/glass.dart
+          if grep -qF 'LiquidGlassBorder(' build-src/lib/ui/theme/glass.dart; then echo '原生描边会在真机露白线'; exit 1; fi
+          grep -qF 'Widget nativeGlassToggle(' build-src/lib/ui/theme/glass.dart
+          grep -qF 'Widget nativeGlassBackButton(' build-src/lib/ui/theme/glass.dart
+          grep -qF 'Widget nativeGlassCloseButton(' build-src/lib/ui/theme/glass.dart
+          # 顶栏与搜索框走原生壳
+          grep -qF 'final panel = HeaderGlass(' build-src/lib/ui/widgets/page_header.dart
+          grep -qF '? HeaderGlass(' build-src/lib/ui/widgets/search_field.dart
+          # 卡片仍在列表里手绘，不能进平台视图
+          if grep -qF 'LiquidGlassContainer(' build-src/lib/ui/widgets/group_card.dart; then echo '卡片不该用平台视图'; exit 1; fi
+          # 开关三处
+          grep -qF 'nativeGlassToggle(' build-src/lib/ui/settings/settings_rows.dart
+          grep -qF 'nativeGlassToggle(' build-src/lib/ui/settings/sources_view.dart
+          grep -qF 'nativeGlassToggle(' build-src/lib/ui/settings/appearance_settings.dart
+          # 返回箭头：设置页两处 + 各界面
+          grep -c 'nativeGlassBackButton(' build-src/lib/ui/settings/settings_page.dart
+          grep -qF 'nativeGlassBackButton(' build-src/lib/ui/downloads/download_picker_page.dart
+          grep -qF 'nativeGlassBackButton(' build-src/lib/ui/history/history_page.dart
+          grep -qF 'nativeGlassBackButton(' build-src/lib/ui/player/cast_page.dart
+          # 关闭页/退出编辑态叉号
+          grep -qF 'nativeGlassCloseButton(' build-src/lib/ui/widgets/choice_panel.dart
+          grep -qF 'nativeGlassCloseButton(' build-src/lib/ui/follow/follow_page.dart
+          grep -c 'nativeGlassCloseButton(' build-src/lib/ui/downloads/downloaded_drama_page.dart
+          grep -c 'nativeGlassCloseButton(' build-src/lib/ui/history/history_page.dart
+          # 播放界面返回键与播放器关闭键保持原样
+          grep -qF 'Icons.arrow_back_rounded' build-src/lib/ui/player/player_page.dart
+          grep -qF 'Icons.arrow_back_rounded' build-src/lib/ui/player/portrait_player_page.dart
+          grep -qF 'Icons.arrow_back_rounded' build-src/lib/ui/player/landscape_player_page.dart
+          # 操作类叉号保持原样
+          grep -qF "icon: const Icon(Icons.close_rounded, size: 18)" build-src/lib/ui/downloads/downloads_page.dart
+          echo '---- +228 原生玻璃断言通过 ----'
 
 
       - uses: actions/setup-python@v5
@@ -1749,8 +1774,6 @@ jobs:
             echo "TIMEOUT after ${secs}s: $* (continue anyway)"
             kill -9 "$pid" 2>/dev/null || true
             cat "$log"; rm -f "$log"
-            # 不再 wait：brew 的子进程可能仍持有 stdout，wait 会把整个步骤拖到
-            # 10 分钟上限（+230 首次构建就是这样失败的）。
             return 0
           }
           # iOS 26+ 的原生 Liquid Glass 材质（UIGlassEffect / glassEffect）需要
@@ -1772,7 +1795,6 @@ jobs:
           go version
           flutter --version
           # +174：VideoToolbox 原始帧后端需要自行编译 libmpv。
-          # 镜像里通常已装这几个工具：只补缺失的，避免每次都重编 openssl 卡住。
           MISSING=''
           for tool in meson ninja cmake pkgconf; do
             command -v "$tool" >/dev/null 2>&1 || MISSING="$MISSING $tool"
