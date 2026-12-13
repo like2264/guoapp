@@ -1697,6 +1697,19 @@ jobs:
           grep -qF '.clamp(_seekSpanMin, _seekSpanMax)' build-src/lib/ui/player/swipe_controls.dart
           if grep -qF 'const _seekSpan = 120000' build-src/lib/ui/player/swipe_controls.dart; then echo '滑动跨度还是固定 120 秒'; exit 1; fi
 
+          # ---- 2.0.0+228：稳妥版（回到 +227 玻璃方案，撤销 +228~+231 原生实验）----
+          grep -qF 'class GlassPanel extends StatelessWidget' build-src/lib/ui/theme/glass.dart
+          grep -qF 'BackdropFilter(' build-src/lib/ui/theme/glass.dart
+          grep -qF 'ClipRRect(' build-src/lib/ui/theme/glass.dart
+          if grep -qF 'LiquidGlassContainer(' build-src/lib/ui/theme/glass.dart; then echo '稳妥版不该有原生玻璃容器'; exit 1; fi
+          if grep -qF 'native_liquid_glass' build-src/lib/ui/theme/glass.dart; then echo '稳妥版不该依赖原生玻璃插件'; exit 1; fi
+          if grep -rq 'glassMotion' build-src/lib; then echo '稳妥版不该有运动切换'; exit 1; fi
+          if grep -rq 'LiquidGlassToggle' build-src/lib; then echo '稳妥版不该有原生开关'; exit 1; fi
+          if grep -rq 'nativeGlassBackButton' build-src/lib; then echo '稳妥版不该有原生返回按钮'; exit 1; fi
+          grep -qF 'LiquidGlassTabBar(' build-src/lib/ui/shell/app_shell.dart
+          grep -qF 'Icon(Icons.arrow_back_rounded)' build-src/lib/ui/player/portrait_player_page.dart
+          echo '---- +228 稳妥版断言通过 ----'
+
 
       - uses: actions/setup-python@v5
         with:
@@ -1801,15 +1814,3 @@ jobs:
           path: build-src/dist/ios/*
           if-no-files-found: error
           retention-days: 14
-          # ---- 2.0.0+228：稳妥版（回到 +227 玻璃方案，撤销 +228~+231 原生实验）----
-          grep -qF 'class GlassPanel extends StatelessWidget' build-src/lib/ui/theme/glass.dart
-          grep -qF 'BackdropFilter(' build-src/lib/ui/theme/glass.dart
-          grep -qF 'ClipRRect(' build-src/lib/ui/theme/glass.dart
-          if grep -qF 'LiquidGlassContainer(' build-src/lib/ui/theme/glass.dart; then echo '稳妥版不该有原生玻璃容器'; exit 1; fi
-          if grep -qF 'native_liquid_glass' build-src/lib/ui/theme/glass.dart; then echo '稳妥版不该依赖原生玻璃插件'; exit 1; fi
-          if grep -rq 'glassMotion' build-src/lib; then echo '稳妥版不该有运动切换'; exit 1; fi
-          if grep -rq 'LiquidGlassToggle' build-src/lib; then echo '稳妥版不该有原生开关'; exit 1; fi
-          if grep -rq 'nativeGlassBackButton' build-src/lib; then echo '稳妥版不该有原生返回按钮'; exit 1; fi
-          grep -qF 'LiquidGlassTabBar(' build-src/lib/ui/shell/app_shell.dart
-          grep -qF 'Icon(Icons.arrow_back_rounded)' build-src/lib/ui/player/portrait_player_page.dart
-          echo '---- +228 稳妥版断言通过 ----'
