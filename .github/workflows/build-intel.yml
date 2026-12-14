@@ -1753,7 +1753,7 @@ jobs:
           cache: true
 
       - name: 检查 Xcode 与 CocoaPods
-        timeout-minutes: 10
+        timeout-minutes: 20
         shell: bash
         run: |
           set -euo pipefail
