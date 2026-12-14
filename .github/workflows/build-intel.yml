@@ -185,7 +185,7 @@ jobs:
           if grep -q 'search-v2:' build-src/bundled-modules/jinguoduanju/main.js; then echo "残留 search-v2 缓存键"; exit 1; fi
           echo "---- 内置模块 ----"
           ls build-src/bundled-modules
-          test "$(ls build-src/bundled-modules | wc -l | tr -d ' ')" = "13"
+          test "$(ls build-src/bundled-modules | wc -l | tr -d ' ')" = "11"
           grep -m1 '"version"' build-src/bundled-modules/huangguo-video/manifest.json
           grep -m1 '"version"' build-src/bundled-modules/huangju/manifest.json
           grep -n 'categorySearchPage' build-src/bundled-modules/huangguoai/main.js
