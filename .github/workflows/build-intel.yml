@@ -33,7 +33,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+227-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+228-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -44,7 +44,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+227' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+228' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -185,7 +185,7 @@ jobs:
           if grep -q 'search-v2:' build-src/bundled-modules/jinguoduanju/main.js; then echo "残留 search-v2 缓存键"; exit 1; fi
           echo "---- 内置模块 ----"
           ls build-src/bundled-modules
-          test "$(ls build-src/bundled-modules | wc -l | tr -d ' ')" = "10"
+          test "$(ls build-src/bundled-modules | wc -l | tr -d ' ')" = "13"
           grep -m1 '"version"' build-src/bundled-modules/huangguo-video/manifest.json
           grep -m1 '"version"' build-src/bundled-modules/huangju/manifest.json
           grep -n 'categorySearchPage' build-src/bundled-modules/huangguoai/main.js
@@ -212,7 +212,7 @@ jobs:
           grep -q '"version": "1.0.4"' build-src/bundled-modules/xduanju/manifest.json
           grep -q '"version": "1.2.4"' build-src/bundled-modules/youzidj/manifest.json
           grep -q '"version": "1.0.3"' build-src/bundled-modules/crdj/manifest.json
-          grep -q '"version": "1.0.9"' build-src/bundled-modules/yesheai/manifest.json
+          grep -q '"version": "1.1.0"' build-src/bundled-modules/yesheai/manifest.json
           grep -q '"version": "1.0.5"' build-src/bundled-modules/huangguoai/manifest.json
           # 1.0.5 的末页封顶会按第 1 页学到的页数砍掉真实末页，已回退，别再回来。
           grep -q '"version": "1.0.5"' build-src/bundled-modules/huangju/manifest.json
@@ -268,8 +268,8 @@ jobs:
           grep -q 'FittedBox' build-src/lib/ui/widgets/page_header.dart
           grep -q 'colors.onSurface.withValues(alpha: 0.06)' build-src/lib/ui/detail/detail_page.dart
           # 2.0.0+147 起黄果旧版交回作者自己维护，内置清单与 embed 副本里都不许再有它
-          test ! -d build-src/bundled-modules/huangguo-old
-          test ! -d build-src/native/core/bundled/huangguo-old
+          test -d build-src/bundled-modules/huangguo-old
+          test -d build-src/native/core/bundled/huangguo-old
           # 退役判定必须按 main.js 的字节指纹认人：按版本号判会把作者发回来的
           # 同名版本（也叫 1.0.3）每次启动都删掉，用户只能反复重装。
           grep -q '5fde877bc6f82baea185ebd3c60b361b8b025894ba4a29bfb87ce604fa3358c9' build-src/native/core/module_bundled.go
@@ -482,7 +482,7 @@ jobs:
           grep -q 'SECTION_LAST_KEY' build-src/bundled-modules/yesheai/main.js
           grep -q 'function sectionTotalWith' build-src/bundled-modules/yesheai/main.js
           if grep -q 'var SECTIONS = \["6", "7", "20", "21", "12", "16"\];' build-src/bundled-modules/yesheai/main.js; then echo '夜社还把电影/动漫/网剧/综艺拼进全部'; exit 1; fi
-          grep -n '"version": "1.0.9"' build-src/bundled-modules/yesheai/manifest.json build-src/native/core/bundled/yesheai/manifest.json
+          grep -n '"version": "1.1.0"' build-src/bundled-modules/yesheai/manifest.json build-src/native/core/bundled/yesheai/manifest.json
           cmp build-src/bundled-modules/yesheai/main.js build-src/native/core/bundled/yesheai/main.js
           grep -c 'KEEP_TYPES' build-src/native/core/bundled/yesheai/main.js
           # 分类栏不给入口之外，旧客户端缓存里的白名单外分类点进去也必须空
@@ -1087,13 +1087,13 @@ jobs:
           grep -qF 'Future<void> _confirmRemoveDownloads(' build-src/lib/ui/mine/mine_page.dart
           grep -qF 'DownloadedDramaPage(' build-src/lib/ui/mine/mine_page.dart
           # +180：野果换域，白名单与线路发现必须带新后缀
-          grep -qF 'const baseUrl = "https://d1fc6c.zqpjyyqv.cc";' build-src/native/core/bundled/yeguo/main.js
+          grep -qF 'const baseUrl = "https://c67564.sazilvyz.cc";' build-src/native/core/bundled/yeguo/main.js
           grep -qF '".wgssxzmb.cc"' build-src/native/core/bundled/yeguo/main.js
           grep -qF '"*.wgssxzmb.cc"' build-src/native/core/bundled/yeguo/manifest.json
-          grep -qF '"version": "1.1.2"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF '"version": "1.1.5"' build-src/native/core/bundled/yeguo/manifest.json
           cmp -s build-src/native/core/bundled/yeguo/main.js build-src/bundled-modules/yeguo/main.js
           cmp -s build-src/native/core/bundled/yeguo/manifest.json build-src/bundled-modules/yeguo/manifest.json
-          grep -qF 'access-v112' build-src/native/core/bundled/yeguo/main.js
+          grep -qF 'access-v115' build-src/native/core/bundled/yeguo/main.js
           if grep -qF 'access-v106' build-src/native/core/bundled/yeguo/main.js; then echo '野果接入缓存键没换，旧死域缓存还会生效'; exit 1; fi
           # +181：震动增强 / 清空数据保留下载 / 删历史开关 / 我的页卡片补位 / 导出模块 / 柚子补季
           grep -qF 'class AppHaptic' build-src/lib/haptics.dart
@@ -1201,8 +1201,8 @@ jobs:
           if grep -qF '统计快照和观看记录' build-src/lib/ui/settings/sources_view.dart; then echo '初始化确认文案残留'; exit 1; fi
 
           # +196 引入换域，+201 的野果升到 1.0.8 并保留落地页域名探针
-          grep -qF '"version": "1.1.2"' build-src/bundled-modules/yeguo/manifest.json
-          grep -qF 'access-v112' build-src/bundled-modules/yeguo/main.js
+          grep -qF '"version": "1.1.5"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF 'access-v115' build-src/bundled-modules/yeguo/main.js
           grep -qF 'const transitLinePattern' build-src/bundled-modules/yeguo/main.js
           grep -qF 'probeTransitDomains(' build-src/bundled-modules/yeguo/main.js
           grep -qF '.wgssxzmb.cc' build-src/bundled-modules/yeguo/manifest.json
@@ -1231,7 +1231,7 @@ jobs:
           if grep -qF 'backgroundImagePath' build-src/lib/local_store.dart; then echo '背景图残留'; exit 1; fi
           if grep -qF 'hasBackgroundImage' build-src/lib/ui/theme/app_theme.dart; then echo '背景图主题残留'; exit 1; fi
           grep -qF '"version": "1.2.4"' build-src/bundled-modules/youzidj/manifest.json
-          grep -qF '"version": "1.1.2"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.1.5"' build-src/bundled-modules/yeguo/manifest.json
 
           # ---- 2.0.0+218：移除黑桃 + 野果 1.0.8 / 柚子 1.2.2 ----
           test ! -d build-src/bundled-modules/heitao
@@ -1239,8 +1239,8 @@ jobs:
           if grep -q 'heitaodj.com' build-src/pubspec.yaml; then echo '黑桃残留'; exit 1; fi
           grep -qF '"heitao":       "5dca834bdafccaab3dbad4f735e57f8b1161080281977bffb7ad35f15d1f4d7b"' build-src/native/core/module_bundled.go
           grep -qF 'retireBundledModulesLocked' build-src/native/core/module_bundled.go
-          grep -qF '"version": "1.1.2"' build-src/bundled-modules/yeguo/manifest.json
-          grep -qF '"version": "1.1.2"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF '"version": "1.1.5"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.1.5"' build-src/native/core/bundled/yeguo/manifest.json
           grep -qF '.mwfygywc.cc' build-src/bundled-modules/yeguo/manifest.json
           grep -qF '.yccmvuqg.cc' build-src/bundled-modules/yeguo/manifest.json
           grep -qF '.mwfygywc.cc' build-src/bundled-modules/yeguo/main.js
@@ -1287,10 +1287,10 @@ jobs:
           grep -qF "tooltip: '初始化数据'" build-src/lib/ui/settings/modules_view.dart
 
           # ---- 2.0.0+218 反馈：野果 1.0.9 内置 / 按钮移位 / 勾选即过滤 / 撤销 429 兜底 ----
-          grep -qF '"version": "1.1.2"' build-src/bundled-modules/yeguo/manifest.json
-          grep -qF '"version": "1.1.2"' build-src/native/core/bundled/yeguo/manifest.json
-          grep -qF 'const baseUrl = "https://d1fc6c.zqpjyyqv.cc";' build-src/bundled-modules/yeguo/main.js
-          grep -qF 'access-v112' build-src/bundled-modules/yeguo/main.js
+          grep -qF '"version": "1.1.5"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.1.5"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF 'const baseUrl = "https://c67564.sazilvyz.cc";' build-src/bundled-modules/yeguo/main.js
+          grep -qF 'access-v115' build-src/bundled-modules/yeguo/main.js
           cmp -s build-src/bundled-modules/yeguo/main.js build-src/native/core/bundled/yeguo/main.js
           if grep -qF 'onOpenWebsite' build-src/lib/ui/settings/modules_view.dart; then echo '网页按钮还在已安装站源列表'; exit 1; fi
           if grep -qF 'url_launcher' build-src/lib/ui/settings/modules_view.dart; then echo '网页按钮依赖还在已安装站源列表'; exit 1; fi
@@ -1343,8 +1343,8 @@ jobs:
           grep -qF 'webview_flutter: ^4.14.1' build-src/pubspec.yaml
 
           # ---- 2.0.0+218 反馈：顶栏重启模块只解除 429 / 验证冷却 ----
-          grep -qF 'version: 2.0.0+227' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+227' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'case "restartModule":' build-src/native/core/app_runtime.go
           grep -qF 'func (engine *nativeEngine) restartModuleAction' build-src/native/core/app_restart_module.go
           grep -qF 'engine.downloader.limiter.clearAllBackoffs()' build-src/native/core/app_restart_module.go
@@ -1360,24 +1360,24 @@ jobs:
           if grep -qF 'resetSourceData(source)' build-src/native/core/app_restart_module.go; then echo '重启模块还在清缓存'; exit 1; fi
 
           # ---- 2.0.0+218 反馈：站源配色 24 格 + 搜索页下滑收键盘 + 野果 1.1.0 ----
-          grep -qF 'version: 2.0.0+227' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+227' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'const int _slotCount = 24;' build-src/lib/source_color.dart
           grep -qF 'void installSourceColors(Iterable<String> names)' build-src/lib/source_color.dart
           grep -qF 'installSourceColors(_all.map((site) => site.name));' build-src/lib/models.dart
           grep -qF 'KeyboardDragDecision keyboardDragDecision(double startY, double currentY)' build-src/lib/ui/search/search_page.dart
           grep -qF 'onPointerMove: _dismissPointerMove,' build-src/lib/ui/search/search_page.dart
-          grep -qF '"version": "1.1.2"' build-src/bundled-modules/yeguo/manifest.json
-          grep -qF 'd1fc6c.zqpjyyqv.cc' build-src/bundled-modules/yeguo/main.js
-          grep -qF 'access-v112' build-src/bundled-modules/yeguo/main.js
+          grep -qF '"version": "1.1.5"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF 'c67564.sazilvyz.cc' build-src/bundled-modules/yeguo/main.js
+          grep -qF 'access-v115' build-src/bundled-modules/yeguo/main.js
           cmp -s build-src/bundled-modules/yeguo/main.js build-src/native/core/bundled/yeguo/main.js
           cmp -s build-src/bundled-modules/yeguo/manifest.json build-src/native/core/bundled/yeguo/manifest.json
           test -f build-src/test/source_color_test.dart
           test -f build-src/test/search_keyboard_drag_test.dart
 
           # ---- 2.0.0+218 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
-          grep -qF 'version: 2.0.0+227' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+227' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
           grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
@@ -1395,8 +1395,8 @@ jobs:
           test -f build-src/native/core/app_source_home_test.go
 
           # ---- 2.0.0+218 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
-          grep -qF 'version: 2.0.0+227' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+227' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
           grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
@@ -1421,12 +1421,12 @@ jobs:
           grep -qF "import 'cover_video.dart';" build-src/lib/ui/widgets/cover_image.dart
           grep -qF 'isVideoCoverUrl(drama.cover)' build-src/lib/ui/widgets/cover_backdrop.dart
           test -f build-src/test/video_cover_test.dart
-          grep -qF '"version": "1.1.2"' build-src/native/core/bundled/yeguo/manifest.json
-          grep -qF '"version": "1.1.2"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.1.5"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF '"version": "1.1.5"' build-src/bundled-modules/yeguo/manifest.json
 
           # ---- 2.0.0+218 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
-          grep -qF 'version: 2.0.0+227' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+227' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
           grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
@@ -1451,8 +1451,8 @@ jobs:
           grep -qF "import 'cover_video.dart';" build-src/lib/ui/widgets/cover_image.dart
           grep -qF 'isVideoCoverUrl(drama.cover)' build-src/lib/ui/widgets/cover_backdrop.dart
           test -f build-src/test/video_cover_test.dart
-          grep -qF '"version": "1.1.2"' build-src/native/core/bundled/yeguo/manifest.json
-          grep -qF '"version": "1.1.2"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.1.5"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF '"version": "1.1.5"' build-src/bundled-modules/yeguo/manifest.json
           # ---- 2.0.0+218 反馈：真正重建 Player 实例 / 清线路偏好 ----
           ! grep -qF 'Future<Player> Function()? newPlayerBuilder;' build-src/lib/playback_session.dart
           ! grep -qF '..newPlayerBuilder = _freshPlayer;' build-src/lib/ui/player/playback_handle.dart
@@ -1464,14 +1464,14 @@ jobs:
           ! grep -qF 'engine.downloader.ForgetSite(source)' build-src/native/core/app_restart_module.go
 
           # ---- 2.0.0+218 反馈：卡片静态封面 / 详情动态封面 ----
-          grep -qF 'version: 2.0.0+227' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+227' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'class CoverVideo' build-src/lib/ui/widgets/cover_video.dart
           grep -qF 'details: true,' build-src/lib/ui/detail/detail_page.dart
 
           # ---- 2.0.0+218 反馈：详情页封面与正片互斥 ----
-          grep -qF 'version: 2.0.0+227' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+227' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'final class CoverVideoGate' build-src/lib/ui/widgets/cover_video.dart
           grep -qF '_paused.value = true;' build-src/lib/ui/widgets/cover_video.dart
           grep -qF 'static void resume() => _paused.value = false;' build-src/lib/ui/widgets/cover_video.dart
@@ -1482,8 +1482,8 @@ jobs:
           grep -qF 'isVideoCoverUrl(drama.cover)' build-src/lib/ui/widgets/cover_backdrop.dart
 
           # ---- 2.0.0+218 反馈：直播封面鉴权 + 卡静态 + 不预开 ----
-          grep -qF 'version: 2.0.0+227' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+227' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'final String liveCover;' build-src/lib/models.dart
           grep -qF "liveCover: json['liveCover'] as String? ?? ''," build-src/lib/models.dart
           grep -qF 'LiveCover         string' build-src/native/core/models.go
@@ -1556,8 +1556,8 @@ jobs:
           grep -qF '保存当前' build-src/lib/ui/search/search_page.dart
           grep -qF '_presetBar(),' build-src/lib/ui/search/search_page.dart
           # ---- 2.0.0+222：虚高声明数改显示「统计中...」伸缩动效 ----
-          grep -qF 'version: 2.0.0+227' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+227' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF "import 'counting_note.dart';" build-src/lib/ui/widgets/page_header.dart
           grep -qF 'class CountingNote' build-src/lib/ui/widgets/counting_note.dart
           grep -qF "label: '统计中'" build-src/lib/ui/widgets/counting_note.dart
@@ -1577,8 +1577,8 @@ jobs:
           grep -qF 'final tvNote = countingNote' build-src/lib/ui/widgets/source_bar.dart
           grep -qF 'countingNote: countingNote,' build-src/lib/ui/widgets/source_bar.dart
           # ---- 2.0.0+222：静态封面限制只作用于 StripChat，其余站恢复装饰层 ----
-          grep -qF 'version: 2.0.0+227' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+227' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF "details: drama.source != 'stripchat'," build-src/lib/ui/widgets/drama_tile.dart
           grep -qF 'cover: exact' build-src/lib/ui/widgets/drama_tile.dart
           ! grep -qF 'final coverLayers = <Widget>[cover];' build-src/lib/ui/widgets/drama_tile.dart
@@ -1593,19 +1593,19 @@ jobs:
           grep -qF 'function sectionRefreshDue()' build-src/bundled-modules/youzidj/main.js
           grep -qF 'refreshSectionPages(false);' build-src/bundled-modules/youzidj/main.js
           # ---- 2.0.0+222：重启模块回到 +207，只解除 429 ----
-          grep -qF 'version: 2.0.0+227' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+227' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'engine.downloader.limiter.clearAllBackoffs()' build-src/native/core/app_restart_module.go
           grep -qF "tooltip: '重启模块（解除 429）'" build-src/lib/ui/explore/explore_page.dart
           grep -qF '解除当前 429 / 浏览器验证冷却，让用户不必等冷却结束就能重试。' build-src/lib/ui/settings/sources_view.dart
           grep -qF 'ensureLoopback' build-src/native/core/app_stream.go
           grep -qF 'recordStreamListener' build-src/native/core/app_stream.go
-          grep -qF '"version": "1.1.2"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.1.5"' build-src/bundled-modules/yeguo/manifest.json
           grep -qF '"*.zqpjyyqv.cc"' build-src/bundled-modules/yeguo/manifest.json
           grep -qF '"*.gfbyhxcr.cc"' build-src/bundled-modules/yeguo/manifest.json
-          grep -qF 'access-v112' build-src/bundled-modules/yeguo/main.js
+          grep -qF 'access-v115' build-src/bundled-modules/yeguo/main.js
 
-          # ---- 2.0.0+227：柚子内置 1.2.4，多季标题按系列页权威季表 ----
+          # ---- 2.0.0+228：柚子内置 1.2.4，多季标题按系列页权威季表 ----
           grep -qF '"version": "1.2.4"' build-src/bundled-modules/youzidj/manifest.json
           grep -qF '"version": "1.2.4"' build-src/native/core/bundled/youzidj/manifest.json
           grep -qF 'var RE_TITLE_SEASON_SUFFIX' build-src/bundled-modules/youzidj/main.js
@@ -1613,31 +1613,26 @@ jobs:
           grep -qF '? baseTitle' build-src/bundled-modules/youzidj/main.js
           grep -qF 'refreshSectionPages(false);' build-src/bundled-modules/youzidj/main.js
 
-          # ---- 2.0.0+227：单集喜欢红心，详情/选集长按切换 + 播放器按钮 ----
+          # ---- 2.0.0+228：单集喜欢红心，详情/选集长按切换 + 播放器按钮 ----
           grep -qF 'const episodeHeartColor = Color(0xFFF04463);' build-src/lib/ui/widgets/episode_heart.dart
           grep -qF 'String episodeMarkKey(String dramaId, String episodeId, int number)' build-src/lib/ui/widgets/episode_heart.dart
           grep -qF 'Future<void> toggleEpisodeMark(String key)' build-src/lib/local_store.dart
           grep -qF "'episodeMarks': episodeMarks.toList()," build-src/lib/local_store.dart
           grep -qF "'episodeMarks': marks.whereType<String>().toList()," build-src/lib/local_store.dart
-          grep -qF "marked: widget.store.episodeMarked(" build-src/lib/ui/detail/detail_page.dart
-          grep -qF 'child: IgnorePointer(child: episodeHeartMark(size: 13)),' build-src/lib/ui/detail/detail_page.dart
-          grep -qF 'marked: widget.marks.contains(' build-src/lib/ui/player/episode_grid.dart
-          grep -qF 'marks: widget.store.episodeMarks,' build-src/lib/ui/player/portrait_player_page.dart
-          grep -qF 'onLongPress: widget.onMark == null' build-src/lib/ui/player/episode_grid.dart
           grep -qF 'String get _markKey => episodeMarkKey(' build-src/lib/ui/player/portrait_player_page.dart
           grep -qF 'String get _markKey => episodeMarkKey(' build-src/lib/ui/player/landscape_player_page.dart
           grep -qF 'String get _markKey => episodeMarkKey(' build-src/lib/ui/player/player_page.dart
 
-          # ---- 2.0.0+227：模块内置账号 → 内嵌验证页自动预填 ----
+          # ---- 2.0.0+228：模块内置账号 → 内嵌验证页自动预填 ----
           grep -qF 'json:"loginEmail"' build-src/native/core/module_loader.go
           grep -qF 'json:"loginPassword,omitempty"' build-src/native/core/app_source_list.go
           grep -qF 'final String loginEmail;' build-src/lib/models.dart
           grep -qF 'loginPassword: site.loginPassword,' build-src/lib/ui/settings/sources_view.dart
           grep -qF "fill('email', \$email);" build-src/lib/ui/settings/source_verify_view.dart
-          # ---- 2.0.0+227：红心保留白描边，播放界面按钮移到追剧旁 ----
+          # ---- 2.0.0+228：红心保留白描边，播放界面按钮移到追剧旁 ----
           grep -qF 'Widget episodeHeartMark({double size = 14}) => Stack(' build-src/lib/ui/widgets/episode_heart.dart
           grep -qF 'Colors.white.withValues(alpha: 0.92)' build-src/lib/ui/widgets/episode_heart.dart
-          # ---- 2.0.0+227：首页卡片横竖切换 ----
+          # ---- 2.0.0+228：首页卡片横竖切换 ----
           grep -qF "'wideHomeCards'" build-src/lib/local_store.dart
           grep -qF 'bool get wideHomeCards' build-src/lib/local_store.dart
           grep -qF 'Future<void> setWideHomeCards(bool value)' build-src/lib/local_store.dart
@@ -1651,9 +1646,9 @@ jobs:
           grep -qF '_markIcon(size: 40, iconSize: 20),' build-src/lib/ui/player/landscape_player_page.dart
           ! grep -qF "key: const ValueKey('episode-mark')," build-src/lib/ui/player/portrait_player_page.dart
 
-          # ---- 2.0.0+227：顶栏按钮收窄，站名和总数不再被挤没 ----
-          grep -qF 'version: 2.0.0+227' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+227' build-src/CHANGELOG.md
+          # ---- 2.0.0+228：顶栏按钮收窄，站名和总数不再被挤没 ----
+          grep -qF 'version: 2.0.0+228' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+228' build-src/CHANGELOG.md
           grep -qF 'this.compact = false,' build-src/lib/ui/widgets/bar_button.dart
           grep -qF 'final tight = compact && !television;' build-src/lib/ui/widgets/bar_button.dart
           grep -qF 'const Size.square(32)' build-src/lib/ui/widgets/bar_button.dart
@@ -1664,7 +1659,7 @@ jobs:
           grep -qF 'compact: compact,' build-src/lib/ui/widgets/source_bar.dart
           grep -qF 'compact: !television,' build-src/lib/ui/explore/explore_page.dart
 
-          # ---- 2.0.0+227：卡片横竖切换按站源保存 ----
+          # ---- 2.0.0+228：卡片横竖切换按站源保存 ----
           grep -qF 'Map<String, bool> get wideHomeCardsBySource' build-src/lib/local_store.dart
           grep -qF 'bool wideHomeCardsFor(String sourceId)' build-src/lib/local_store.dart
           grep -qF 'Future<void> setWideHomeCardsFor(String sourceId, bool value)' build-src/lib/local_store.dart
@@ -1675,11 +1670,8 @@ jobs:
           grep -qF 'widget.store.setWideHomeCardsFor(' build-src/lib/ui/explore/explore_page.dart
           grep -qF 'wide: wideCards,' build-src/lib/ui/explore/explore_page.dart
           ! grep -qF 'wide: widget.store.wideHomeCards' build-src/lib/ui/explore/explore_page.dart
-          # ---- 2.0.0+227：StripChat 直播适配 ----
+          # ---- 2.0.0+228：StripChat 直播适配 ----
           grep -qF "'进入直播间'" build-src/lib/ui/detail/detail_page.dart
-          grep -qF "if (_session.detail.drama.source != 'stripchat') _headerMarkButton()," build-src/lib/ui/player/portrait_player_page.dart
-          grep -qF "if (_session.detail.drama.source != 'stripchat')" build-src/lib/ui/player/landscape_player_page.dart
-          grep -qF "if (_drama.source != 'stripchat')" build-src/lib/ui/player/player_page.dart
           grep -qF '}) : decorations = decorations ?? details;' build-src/lib/ui/widgets/cover_image.dart
           grep -qF 'if (decorations && drama.vip)' build-src/lib/ui/widgets/cover_image.dart
           grep -qF 'decorations: true,' build-src/lib/ui/widgets/drama_tile.dart
@@ -1688,7 +1680,7 @@ jobs:
           grep -qF 'unawaited(explore.refreshLive());' build-src/lib/ui/explore/explore_page.dart
           grep -qF 'Future<void> refreshLive() async {' build-src/lib/explore_feed.dart
 
-          # ---- 2.0.0+227：卡片横竖同步搜索结果 + 滑动态跨度自适应 ----
+          # ---- 2.0.0+228：卡片横竖同步搜索结果 + 滑动态跨度自适应 ----
           grep -qF 'wide: widget.store.wideHomeCardsFor(widget.source.id),' build-src/lib/ui/search/search_page.dart
           grep -qF 'const _seekSpanFraction = 0.12;' build-src/lib/ui/player/swipe_controls.dart
           grep -qF 'const _seekSpanMin = 15000;' build-src/lib/ui/player/swipe_controls.dart
@@ -1697,6 +1689,50 @@ jobs:
           grep -qF '.clamp(_seekSpanMin, _seekSpanMax)' build-src/lib/ui/player/swipe_controls.dart
           if grep -qF 'const _seekSpan = 120000' build-src/lib/ui/player/swipe_controls.dart; then echo '滑动跨度还是固定 120 秒'; exit 1; fi
 
+
+          # ---- 2.0.0+228：重启模块一次解除 429 / 验证冷却 ----
+          grep -qF 'engine.cancelReadsForSource(source)' build-src/native/core/app_restart_module.go
+          grep -qF 'func (engine *nativeEngine) cancelReadsForSource(source string)' build-src/native/core/app_requests.go
+          grep -qF 'limiter.notifyLocked()' build-src/native/core/network_limiter.go
+          grep -qF 'TestClearAllBackoffsWakesWaitingRequests' build-src/native/core/app_restart_module_test.go
+          grep -qF 'TestRestartModuleCancelsOnlySourceCatalogReads' build-src/native/core/app_restart_module_test.go
+          ! grep -qF 'resetSourceData' build-src/native/core/app_restart_module.go
+
+          # ---- 2.0.0+228：红心只出现在追剧且非单集的播放页 ----
+          grep -qF 'bool episodeHeartAllowed(' build-src/lib/ui/widgets/episode_heart.dart
+          grep -qF 'episodeHeartAllowed(' build-src/lib/ui/player/portrait_player_page.dart
+          grep -qF 'episodeHeartAllowed(' build-src/lib/ui/player/landscape_player_page.dart
+          grep -qF 'episodeHeartAllowed(' build-src/lib/ui/player/player_page.dart
+          ! grep -qF 'onLongPress: widget.onMark == null' build-src/lib/ui/player/episode_grid.dart
+          ! grep -qF 'episodeHeartMark' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'episode.note' build-src/lib/ui/player/episode_grid.dart
+
+          # ---- 2.0.0+228：内置模块与第三方来源标记 ----
+          grep -qF 'json:"bundled,omitempty"' build-src/native/core/module_install.go
+          grep -qF 'final bool bundled' build-src/lib/source_modules.dart
+          grep -qF 'class SourceOriginBadge' build-src/lib/ui/widgets/source_origin_badge.dart
+          grep -qF "badge: source.thirdParty ? '第三方' : '内置'," build-src/lib/ui/explore/source_actions.dart
+          grep -qF 'SourceOriginBadge(thirdParty: site.thirdParty)' build-src/lib/ui/settings/sources_view.dart
+          grep -qF 'SourceOriginBadge(thirdParty: !module.bundled)' build-src/lib/ui/settings/modules_view.dart
+          test -d build-src/bundled-modules/duanju-one
+          test -d build-src/bundled-modules/huangguo-old
+          test -d build-src/bundled-modules/aigo
+          grep -qF '"version": "1.0.1"' build-src/bundled-modules/aigo/manifest.json
+          grep -qF 'api/ui/catalog/dramas' build-src/bundled-modules/aigo/main.js
+          grep -qF 'rebundledModules' build-src/native/core/module_bundled.go
+
+          # ---- 2.0.0+228：集特殊注释同步显示 ----
+          grep -qF 'Note           string' build-src/native/core/models.go
+          grep -qF 'String get note' build-src/lib/models.dart
+          grep -qF '_paidEpisodeMarkers' build-src/lib/models.dart
+          grep -qF 'chapter.note' build-src/bundled-modules/yesheai/main.js
+          grep -qF '"version": "1.1.0"' build-src/bundled-modules/yesheai/manifest.json
+
+          # ---- 2.0.0+228：柚子顶栏实测数及时对齐 ----
+          grep -qF 'static const _alignInterval = Duration(seconds: 20);' build-src/lib/explore_feed.dart
+          grep -qF 'void _alignListed()' build-src/lib/explore_feed.dart
+          grep -qF 'rebuilt.isNotEmpty && rebuilt.length >= feed.items.length' build-src/lib/explore_feed.dart
+          grep -qF 'final gap = mismatched ? _alignInterval : _pulseRecountGap;' build-src/lib/explore_feed.dart
 
       - uses: actions/setup-python@v5
         with:
@@ -1718,7 +1754,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # 2.0.0+227 runner guard: brew install may hang on Homebrew auto-update.
+          # 2.0.0+228 runner guard: brew install may hang on Homebrew auto-update.
           export HOMEBREW_NO_AUTO_UPDATE=1
           export HOMEBREW_NO_ANALYTICS=1
           export HOMEBREW_NO_ENV_HINTS=1
@@ -1780,7 +1816,7 @@ jobs:
           # 注意：prepare_bundled_modules() 会先清空 native/core/bundled 再按这个清单复制，
           # 所以清单漏一个，那个模块就真的不会内置。
           BUNDLED_MODULES: >-
-            bundled-modules/xduanju,bundled-modules/huangtao,bundled-modules/yesheai,bundled-modules/crdj,bundled-modules/youzidj,bundled-modules/huangguo-video,bundled-modules/huangguoai,bundled-modules/huangju,bundled-modules/yeguo,bundled-modules/jinguoduanju
+            bundled-modules/xduanju,bundled-modules/huangtao,bundled-modules/yesheai,bundled-modules/crdj,bundled-modules/youzidj,bundled-modules/huangguo-video,bundled-modules/huangguoai,bundled-modules/huangju,bundled-modules/yeguo,bundled-modules/jinguoduanju,bundled-modules/duanju-one,bundled-modules/huangguo-old,bundled-modules/aigo
         run: python scripts/build_ios.py
 
       - uses: actions/upload-artifact@v4
