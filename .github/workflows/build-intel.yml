@@ -1,0 +1,1843 @@
+name: Build 2.0 patched (iOS · Intel 池)
+
+# 一次性工作流：把仓库根目录的补丁源码包解开，只编 iOS 未签名包。
+# 不提交任何内容、不打 tag、不碰 .github/workflows，因此不需要 workflow 权限。
+
+on:
+  workflow_dispatch:
+  # fallback push trigger
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-intel.yml"
+
+permissions:
+  contents: read
+
+env:
+  GOPROXY: https://proxy.golang.org,direct
+  PYTHONUTF8: '1'
+
+jobs:
+  ios:
+    # macos-latest 当前是 arm64（M1），机位经常排队 15 分钟超时；
+    # macos-15-intel 是 Intel 池，几乎不排队。
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 解开补丁源码
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf build-src
+          mkdir -p build-src
+          tar -xzf guoapp-2.0.0+231-full-patch.tar.gz -C build-src
+          echo "---- 版本与补丁自检 ----"
+          grep -n '^version:' build-src/pubspec.yaml
+          grep -n 'NoRedirect' build-src/native/core/provider_host.go
+          grep -n 'noRedirect' build-src/native/core/module_script.go
+          grep -c 'NativeMergeSearch' build-src/native/core/app_search_precision.go
+          grep -n 'searchRelevanceNone' build-src/native/core/app_search_precision.go
+          grep -n 'matched == 0' build-src/native/core/app_search_precision.go
+          grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
+          grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
+          grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
+          grep -c '2.0.0+231' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -n 'searchAll' build-src/native/core/app_runtime.go
+          grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
+          grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
+          grep -n "reason == 'seek_stalled'" build-src/lib/playback_session.dart
+          grep -n '全站' build-src/lib/ui/search/search_page.dart
+          grep -c 'shellBottomInset' build-src/lib/ui/follow/follow_page.dart
+          grep -n 'onHorizontalDragStart' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -n '_dragEnd' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -n 'AppHaptic.tap' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -n 'sigmaX: 1.2,' build-src/lib/ui/widgets/glass_tab_bar.dart
+          if grep -q '_trail' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '底栏残影没删干净'; exit 1; fi
+          if grep -q '_Dividers' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '底栏分隔线没删干净'; exit 1; fi
+          grep -n 'class _ScrollRail' build-src/lib/ui/explore/explore_page.dart
+          grep -n '_parkFeeds' build-src/lib/explore_feed.dart
+          grep -n '_suggestCache' build-src/lib/core_bridge.dart
+          grep -n '_suggestQuery' build-src/lib/ui/search/search_page.dart
+          grep -n 'bool _composing()' build-src/lib/ui/search/search_page.dart
+          grep -n 'final card = ClipRRect' build-src/lib/ui/explore/explore_hero.dart
+          grep -n 'class GlassCard' build-src/lib/ui/theme/glass.dart
+          grep -n 'glassEnabled' build-src/lib/ui/widgets/page_header.dart
+          grep -n 'class SourceFacts' build-src/lib/source_stats.dart
+          grep -n 'CatalogTotaler' build-src/native/core/provider_registry.go
+          grep -n 'total,omitempty' build-src/native/core/app_runtime.go
+          grep -n 'jsProvider) CatalogTotal' build-src/native/core/module_script.go
+          grep -n 'state.Total' build-src/native/core/app_catalog_cache.go
+          grep -n 'total: catalogTotal' build-src/bundled-modules/xduanju/main.js
+          grep -n 'total: knownTotal' build-src/bundled-modules/huangju/main.js
+          grep -n 'disk.Version >= 4' build-src/native/core/app_catalog_cache.go
+          grep -n 'pageSize: "60"' build-src/bundled-modules/huangju/main.js
+          grep -n 'var CATALOG_SIZE = 100;' build-src/bundled-modules/crdj/main.js
+          grep -n 'var total = asNumber(pagination.total, 0);' build-src/bundled-modules/crdj/main.js
+          if grep -q 'const values = { page: String(page) };' build-src/bundled-modules/huangju/main.js; then echo '剧果还在按 20 条/页 翻'; exit 1; fi
+          if grep -q 'pages \* items.length' build-src/bundled-modules/crdj/main.js; then echo '91短剧还在用总页数估总量'; exit 1; fi
+          grep -n 'String _summary()' build-src/lib/ui/widgets/drama_grid.dart
+          if grep -q '已列出 ' build-src/lib/ui/widgets/drama_grid.dart; then echo '底栏还在报第二个数'; exit 1; fi
+          # 2.0.0+150 起底部报「拉到底一共加载过多少部作品」，与顶栏、末位卡片同一个数
+          grep -qF 'FeedFooter(feed: feed, count: feed.items.length)' build-src/lib/ui/explore/explore_page.dart
+          if grep -qF 'count: explore.footerCount' build-src/lib/ui/explore/explore_page.dart; then echo '底部又回去报分类声明了'; exit 1; fi
+          for module in huangju crdj; do
+            diff -q "build-src/bundled-modules/$module/main.js" "build-src/native/core/bundled/$module/main.js" || { echo "embed 副本没同步: $module"; exit 1; }
+          done
+          grep -n 'function catalogTotal' build-src/bundled-modules/huangguo-video/main.js
+          grep -n 'result.total = total' build-src/bundled-modules/huangguo-video/main.js
+          grep -n 'function dataTotal' build-src/bundled-modules/huangguoai/main.js
+          grep -n 'result.total = siteTotal' build-src/bundled-modules/huangguoai/main.js
+          grep -n 'appendCards' build-src/bundled-modules/huangguoai/main.js
+          grep -n 'apiPrimary("/api/videos?sort=hot&page=1&size=24")' build-src/bundled-modules/huangguoai/main.js
+          grep -n 'factsSeenLimit' build-src/lib/source_stats.dart
+          grep -n 'List<String> readKnown' build-src/lib/source_stats.dart
+          grep -n '_noteAll' build-src/lib/explore_feed.dart
+          grep -n '_seenDirty' build-src/lib/explore_feed.dart
+          grep -n '目录总量' build-src/DEVELOPMENT.md
+          grep -n 'String get headline' build-src/lib/source_stats.dart
+          grep -n 'subtitleLines' build-src/lib/ui/widgets/source_bar.dart
+          grep -n '_lastSiteTotalAt' build-src/lib/explore_feed.dart
+          grep -n '_drain' build-src/lib/ui/explore/explore_page.dart
+          grep -n 'AppHaptic.tap' build-src/lib/ui/explore/explore_page.dart
+          grep -n 'storeCount' build-src/lib/ui/settings/modules_view.dart
+          grep -n 'final int site' build-src/lib/source_stats.dart
+          grep -n '_refreshFacts' build-src/lib/explore_feed.dart
+          grep -n 'siteTotal' build-src/lib/explore_feed.dart
+          grep -n 'final int total' build-src/lib/models.dart
+          grep -n 'get sourceStats' build-src/lib/local_store.dart
+          grep -n '_track(' build-src/lib/explore_feed.dart
+          grep -n 'explore.facts.headline' build-src/lib/ui/explore/explore_page.dart
+          grep -n 'GlassCard(' build-src/lib/ui/mine/mine_page.dart
+          grep -c 'BackdropFilter' build-src/lib/ui/widgets/glass_tab_bar.dart
+          echo '---- 弹窗底色与精确匹配高亮 ----'
+          grep -n 'dialogFill' build-src/lib/ui/theme/app_theme.dart
+          grep -n 'backgroundColor: dialogFill' build-src/lib/ui/theme/app_theme.dart
+          grep -n '_ExactBadge' build-src/lib/ui/widgets/drama_tile.dart
+          grep -n 'drama.titleMatched' build-src/lib/ui/widgets/drama_tile.dart
+          grep -n 'highlight: _submitted' build-src/lib/ui/search/search_page.dart
+          grep -n 'final String? highlight;' build-src/lib/ui/widgets/drama_grid.dart
+          grep -n 'class OrdinalBadge' build-src/lib/ui/widgets/cover_image.dart
+          grep -n 'final int? ordinal;' build-src/lib/ui/widgets/cover_image.dart
+          grep -n 'ordinal: ordinal' build-src/lib/ui/widgets/drama_tile.dart
+          grep -n 'final int? numberFrom;' build-src/lib/ui/widgets/drama_grid.dart
+          grep -n 'numberFrom: numbering ? 1 : null' build-src/lib/ui/explore/explore_page.dart
+          # 2.0.0+147：头条大卡片不占序号，作品留在列表里，网格从 1 连续编号。
+          # 以前头条会被 skip(1) 摘出去、numbering 又要 hero == null，一有头条整页没序号。
+          grep -qF '!explore.recommending && explore.tab.id == CatalogCategory.all.id' build-src/lib/ui/explore/explore_page.dart
+          if grep -qF 'items.skip(1)' build-src/lib/explore_feed.dart; then echo '头条作品又被摘出列表'; exit 1; fi
+          grep -n '已经到底了 · 共' build-src/lib/ui/widgets/drama_grid.dart
+          if grep -q 'numberFrom' build-src/lib/ui/search/search_page.dart; then echo '搜索页不该有序号'; exit 1; fi
+          grep -c 'single-char' build-src/bundled-modules/huangguo-video/main.js
+          grep -c 'onHorizontalDragUpdate' build-src/lib/ui/widgets/glass_tab_bar.dart
+          if grep -q '_KeepAlivePage' build-src/lib/ui/shell/app_shell.dart; then echo "残留 _KeepAlivePage"; exit 1; fi
+          if grep -q 'travel_explore' build-src/lib/ui/explore/explore_page.dart; then echo "残留 全站按钮"; exit 1; fi
+          if grep -q '_revealScrollBar' build-src/lib/ui/explore/explore_page.dart; then echo "残留 _revealScrollBar 空调用"; exit 1; fi
+          # ---- 2.0.0+128 ----
+          grep -n 'case "warm"' build-src/native/core/app_runtime.go
+          grep -n 'jsProvider) Warm' build-src/native/core/module_script.go
+          grep -n 'warmSource' build-src/native/core/app_warm.go
+          grep -n 'baseBuildNumber' build-src/lib/app_device.dart
+          grep -n 'StorageCleanup' build-src/lib/ui/settings/storage_view.dart
+          grep -n 'SettingsGroup.storage' build-src/lib/ui/settings/settings_sections.dart
+          grep -n 'radius - 0.5' build-src/lib/ui/theme/glass.dart
+          grep -n '共找到' build-src/lib/ui/search/search_page.dart
+          grep -n '_pulseFacts' build-src/lib/explore_feed.dart
+          grep -n 'whole ? result.total : 0' build-src/lib/explore_feed.dart
+          grep -n '_stopDrain' build-src/lib/ui/explore/explore_page.dart
+          grep -n 'AppHaptic.light' build-src/lib/ui/explore/explore_page.dart
+          grep -n 'duration - position > 45000' build-src/lib/playback_session.dart
+          if grep -q '_idleRelease' build-src/lib/playback_session.dart; then echo "残留 预开宽限计时器"; exit 1; fi
+          if grep -q 'duration - position > 30000' build-src/lib/playback_session.dart; then echo "残留 临近片尾才预开"; exit 1; fi
+          grep -n 'function catalogTotal' build-src/bundled-modules/huangtao/main.js
+          # 2.0.0+149 起黄桃按四个频道页的「共收录 N 部」相加（实测 2,927），
+          # 搜索页页眉那句「站内共有 N 部」会虚高 25 部（实测 2,952）。
+          grep -qF 'function channelTotal' build-src/bundled-modules/huangtao/main.js
+          grep -qF '共收录' build-src/bundled-modules/huangtao/main.js
+          grep -qF '站内共有' build-src/bundled-modules/huangtao/main.js
+          grep -n 'RE_DETAIL_COUNT' build-src/bundled-modules/yesheai/main.js
+          grep -rn 'PACKAGE_NAME: com.guoapp.phoenix2' .github/workflows
+          if grep -q '目录请求间隔' build-src/lib/ui/settings/settings_sections.dart; then echo "残留 目录请求间隔"; exit 1; fi
+          if grep -q 'SettingsGroup.sources' build-src/lib/ui/settings/settings_sections.dart; then echo "残留 站源分组"; exit 1; fi
+          if grep -q 'canDownload ? .查看存储用量' build-src/lib/ui/settings/settings_sections.dart; then echo "残留 目录与空间"; exit 1; fi
+          # ---- 2.0.0+128 搜索相关度七档 ----
+          grep -n 'func (r searchRelevance) weight()' build-src/native/core/app_search_precision.go
+          grep -n 'searchRankTitleStart' build-src/native/core/app_search_precision.go
+          grep -n 'searchBonusWordCap' build-src/native/core/app_search_precision.go
+          grep -n 'nativeTierBonus' build-src/native/core/app_search_precision.go
+          grep -n 'func nativeDramaScore' build-src/native/core/app_search_precision.go
+          grep -n 'func (entry scoredDrama) ranked()' build-src/native/core/app_search_precision.go
+          grep -n 'json:"rank,omitempty"' build-src/native/core/app_runtime.go
+          grep -n 'bool get titleMatched' build-src/lib/models.dart
+          grep -n 'rank: fresh.rank > rank ? fresh.rank : rank' build-src/lib/models.dart
+          grep -n '精确匹配' build-src/lib/ui/search/search_page.dart
+          grep -n '另有 \$related 部相关' build-src/lib/ui/search/search_page.dart
+          grep -n 'RANK_EXACT = 7000' build-src/bundled-modules/jinguoduanju/main.js
+          grep -n 'function searchScore' build-src/bundled-modules/jinguoduanju/main.js
+          grep -n 'search-v3:' build-src/bundled-modules/jinguoduanju/main.js
+          grep -n 'clip(clean(introMatch' build-src/bundled-modules/yesheai/main.js
+          grep -n 'desc: description' build-src/bundled-modules/yesheai/main.js
+          test "$(grep -c 'func Test' build-src/native/core/app_search_precision_test.go | tr -d ' ')" -ge 11
+          diff -q build-src/bundled-modules/yesheai/main.js build-src/native/core/bundled/yesheai/main.js
+          diff -q build-src/bundled-modules/jinguoduanju/main.js build-src/native/core/bundled/jinguoduanju/main.js
+          if grep -q 'search-v2:' build-src/bundled-modules/jinguoduanju/main.js; then echo "残留 search-v2 缓存键"; exit 1; fi
+          echo "---- 内置模块 ----"
+          ls build-src/bundled-modules
+          test "$(ls build-src/bundled-modules | wc -l | tr -d ' ')" = "11"
+          grep -m1 '"version"' build-src/bundled-modules/huangguo-video/manifest.json
+          grep -m1 '"version"' build-src/bundled-modules/huangju/manifest.json
+          grep -n 'categorySearchPage' build-src/bundled-modules/huangguoai/main.js
+          grep -n 'categoryFallbacks' build-src/bundled-modules/huangguoai/main.js
+          grep -n 'result.total = total.value' build-src/bundled-modules/yeguo/main.js
+          grep -n 'payload.total = total' build-src/bundled-modules/jinguoduanju/main.js
+          grep -m1 '"version"' build-src/bundled-modules/yeguo/manifest.json
+          grep -m1 '"version"' build-src/bundled-modules/jinguoduanju/manifest.json
+          echo "---- 搜索七档补全 ----"
+          for module in crdj huangguo-video huangju huangtao jinguoduanju xduanju youzidj; do
+            grep -q 'function attachIntros' "build-src/bundled-modules/$module/main.js" || { echo "缺 attachIntros: $module"; exit 1; }
+            grep -q 'function attachIntros' "build-src/native/core/bundled/$module/main.js" || { echo "embed 副本缺 attachIntros: $module"; exit 1; }
+          done
+          grep -q 'RE_CARD_META' build-src/bundled-modules/xduanju/main.js
+          grep -q 'drama-card-tag' build-src/bundled-modules/youzidj/main.js
+          grep -q 'introUnknown' build-src/bundled-modules/huangtao/main.js
+          grep -q 'host.cacheSet("intro:"' build-src/bundled-modules/crdj/main.js
+          echo '---- 每页都补简介（不再只补第一页）----'
+          for module in crdj huangguo-video huangju huangtao jinguoduanju xduanju youzidj; do
+            grep -q 'INTRO_LATER_BUDGET' "build-src/bundled-modules/$module/main.js" || { echo "没有后续页补简介: $module"; exit 1; }
+            grep -q 'INTRO_LATER_BUDGET' "build-src/native/core/bundled/$module/main.js" || { echo "embed 副本没有后续页补简介: $module"; exit 1; }
+            if grep -q 'if (page !== 1) return;' "build-src/bundled-modules/$module/main.js"; then echo "还在只补第一页: $module"; exit 1; fi
+          done
+          grep -q '"version": "1.0.4"' build-src/bundled-modules/xduanju/manifest.json
+          grep -q '"version": "1.2.4"' build-src/bundled-modules/youzidj/manifest.json
+          grep -q '"version": "1.0.3"' build-src/bundled-modules/crdj/manifest.json
+          grep -q '"version": "1.1.0"' build-src/bundled-modules/yesheai/manifest.json
+          grep -q '"version": "1.0.5"' build-src/bundled-modules/huangguoai/manifest.json
+          # 1.0.5 的末页封顶会按第 1 页学到的页数砍掉真实末页，已回退，别再回来。
+          grep -q '"version": "1.0.5"' build-src/bundled-modules/huangju/manifest.json
+          grep -q '"version": "1.0.7"' build-src/bundled-modules/huangtao/manifest.json
+          grep -q '"version": "1.0.6"' build-src/bundled-modules/jinguoduanju/manifest.json
+          grep -q '"version": "1.0.9"' build-src/bundled-modules/huangguo-video/manifest.json
+          echo '---- 部数：页数缓存 / UUID 卡片 / 多季剧 ----'
+          # 页数缓存必须存字符串（传对象会被写成 "[object Object]"）
+          for module in youzidj huangtao yesheai; do
+            grep -qF 'function serveAll' "build-src/bundled-modules/$module/main.js" || { echo "没有 serveAll: $module"; exit 1; }
+            grep -qF 'function sectionsKnown' "build-src/bundled-modules/$module/main.js" || { echo "没有 sectionsKnown: $module"; exit 1; }
+            grep -qF 'JSON.stringify(pages)' "build-src/bundled-modules/$module/main.js" || { echo "页数缓存还在传对象: $module"; exit 1; }
+            if grep -qF 'host.cacheSet(SECTION_PAGES_KEY, pages,' "build-src/bundled-modules/$module/main.js"; then echo "页数缓存还在传对象: $module"; exit 1; fi
+            grep -qF 'if (!sectionsKnown()) pages0 = refreshSectionPages();' "build-src/bundled-modules/$module/main.js" || { echo "缺页数时不补: $module"; exit 1; }
+          done
+          # 柚子：UUID 卡片要认得出来
+          grep -qF 'var RE_CODE = /^[a-z0-9][a-z0-9-]{3,40}$/;' build-src/bundled-modules/youzidj/main.js
+          if grep -qF 'ai-adult/[a-z0-9]{4,32}' build-src/bundled-modules/youzidj/main.js; then echo '卡片正则还卡在 32 位'; exit 1; fi
+          # 柚子：多季剧不再并成一张卡，第一季沿用老标识
+          grep -qF 'function slugOf' build-src/bundled-modules/youzidj/main.js
+          grep -qF 'function pageBase' build-src/bundled-modules/youzidj/main.js
+          grep -qF 'if (number === 1) return KIND_DRAMAS + "/" + slugOnly;' build-src/bundled-modules/youzidj/main.js
+          if grep -qF 'if (season > 0) rest = rest.slice(0, season);' build-src/bundled-modules/youzidj/main.js; then echo '多季剧还在按 slug 合并'; exit 1; fi
+          cmp build-src/bundled-modules/youzidj/main.js build-src/native/core/bundled/youzidj/main.js
+          cmp build-src/bundled-modules/huangtao/main.js build-src/native/core/bundled/huangtao/main.js
+          cmp build-src/bundled-modules/yesheai/main.js build-src/native/core/bundled/yesheai/main.js
+          echo '---- 顶栏今日更新：列表带集数 + 新上 N 部 ----'
+          grep -q 'flagEpisodes' build-src/bundled-modules/huangtao/main.js
+          grep -q 'remarkEpisodes' build-src/bundled-modules/xduanju/main.js
+          grep -q 'remarkEpisodes' build-src/bundled-modules/youzidj/main.js
+          grep -q 'episodeIndex(remark, 0)' build-src/bundled-modules/huangguo-video/main.js
+          grep -q 'episodeCount = episodes' build-src/bundled-modules/yesheai/main.js
+          grep -q 'flagEpisodes' build-src/native/core/bundled/huangtao/main.js
+          grep -q 'remarkEpisodes' build-src/native/core/bundled/xduanju/main.js
+          grep -q 'final arrivedTotal = 0' build-src/lib/source_stats.dart
+          grep -q 'countArrivals: true' build-src/lib/explore_feed.dart
+          grep -q 'arrived: _facts.arrived' build-src/lib/explore_feed.dart
+          echo '---- +135 顶栏统一口径 / 首页更新优先 / 柚子拖动 ----'
+          grep -q '今日更新 ${count(updated)} 集' build-src/lib/source_stats.dart
+          grep -q 'readEpisodes' build-src/lib/source_stats.dart
+          grep -q 'readSeeded' build-src/lib/source_stats.dart
+          grep -q 'factsEpisodeLimit' build-src/lib/source_stats.dart
+          # 2.0.0+144 起不再置顶新作品：这里反过来要求它不存在（详见后面的 +144 段）
+          if grep -q '_prioritize' build-src/lib/explore_feed.dart; then echo '首页还在把新作品提到最前'; exit 1; fi
+          grep -q '_markChanged' build-src/lib/explore_feed.dart
+          # +135 当时靠「原地重发定位」(_seekNudges) 兜拖动卡住，+138 换成
+          # 「退回拖动前位置」，那个字段已删除，这里改验现行判定条件。
+          grep -q 'seeking || recentSeek' build-src/lib/playback_session.dart
+          # +135 引入的拖动超时（当时 10 秒，+139 放宽到 20 秒）：这里只验它还在。
+          grep -q 'seekStallTimeout = Duration(seconds:' build-src/lib/playback_recovery.dart
+          grep -q 'nativeMediaFailureLimit' build-src/native/core/app_stream.go
+          grep -q 'http.StatusGone' build-src/native/core/app_stream.go
+          grep -q 'FittedBox' build-src/lib/ui/widgets/page_header.dart
+          grep -q 'colors.onSurface.withValues(alpha: 0.06)' build-src/lib/ui/detail/detail_page.dart
+          # 2.0.0+147 起黄果旧版交回作者自己维护，内置清单与 embed 副本里都不许再有它
+          test -d build-src/bundled-modules/huangguo-old
+          test -d build-src/native/core/bundled/huangguo-old
+          # 退役判定必须按 main.js 的字节指纹认人：按版本号判会把作者发回来的
+          # 同名版本（也叫 1.0.3）每次启动都删掉，用户只能反复重装。
+          grep -q '5fde877bc6f82baea185ebd3c60b361b8b025894ba4a29bfb87ce604fa3358c9' build-src/native/core/module_bundled.go
+          grep -q 'retireBundledModulesLocked' build-src/native/core/module_bundled.go
+          grep -q 'retiredBundledFile' build-src/native/core/module_bundled.go
+          if grep -q 'newerModuleVersion(installed.manifest.Version, last)' build-src/native/core/module_bundled.go; then echo '退役判定又退回版本号了'; exit 1; fi
+          echo '---- 拖动卡死 / 封面 / 时间 / 单击收起 / 标签 ----'
+          grep -q 'seek_player_error' build-src/lib/playback_session.dart
+          grep -q 'preferRefresh: seekFailure' build-src/lib/playback_session.dart
+          grep -q 'preferRefresh' build-src/lib/playback_recovery.dart
+          grep -q 'oversized' build-src/native/core/app_stream.go
+          grep -q 'String? coverPath' build-src/lib/core_bridge.dart
+          grep -q '_readyPath' build-src/lib/ui/widgets/cover_image.dart
+          grep -q 'topLeftBadge' build-src/lib/ui/widgets/drama_tile.dart
+          grep -q '_progressClock' build-src/lib/ui/player/portrait_player_page.dart
+          grep -q 'canHide' build-src/lib/ui/player/portrait_player_page.dart
+          echo '---- +136 玻璃重做 / 三行顶栏 / 新上不虚增 / VIP 角标 / 柚子拖动 ----'
+          grep -q 'static const seekGrace' build-src/lib/playback_recovery.dart
+          grep -q 'stallTimeout = Duration(seconds: 24)' build-src/lib/playback_recovery.dart
+          grep -q 'Future<void> _awaitPicture' build-src/lib/playback_session.dart
+          grep -q 'DateTime? _seekAt' build-src/lib/playback_session.dart
+          grep -q 'final waiting = seeking || recentSeek' build-src/lib/playback_session.dart
+          if grep -q 'arrivalsLabel' build-src/lib/source_stats.dart; then echo '「新上」没删干净'; exit 1; fi
+          grep -q "String get updatesLabel" build-src/lib/source_stats.dart
+          if grep -q 'arrivalsLabel' build-src/lib/ui/explore/explore_page.dart; then echo '顶栏还在用 arrivalsLabel'; exit 1; fi
+          if grep -q 'explore.facts.updatesLabel' build-src/lib/ui/explore/explore_page.dart; then echo '顶栏还在显示今日更新'; exit 1; fi
+          grep -q 'IntrinsicWidth' build-src/lib/ui/widgets/page_header.dart
+          grep -q 'note: note' build-src/lib/ui/widgets/source_bar.dart
+          grep -q 'if (!known.contains(id)) {' build-src/lib/explore_feed.dart
+          grep -q 'var structure = false' build-src/lib/explore_feed.dart
+          # 2.0.0+144 删掉了「新作品靠前」，排序代码不再有 marked/rest 两拨
+          if grep -q 'marked, ...rest' build-src/lib/explore_feed.dart; then echo '首页还在重排新作品'; exit 1; fi
+          grep -q 'IntrinsicWidth' build-src/lib/ui/widgets/page_header.dart
+          grep -q 'hg-card-tag--vip' build-src/bundled-modules/huangguo-video/main.js
+          grep -q 'has-vip|is-vip' build-src/bundled-modules/huangguo-video/main.js
+          grep -q "episode.vip ? { vip: true }" build-src/bundled-modules/huangguo-video/main.js
+          grep -q 'lock' build-src/bundled-modules/xduanju/main.js
+          grep -q 'locked ? { vip: true }' build-src/bundled-modules/xduanju/main.js
+          grep -q 'hg-card-tag--vip' build-src/native/core/bundled/huangguo-video/main.js
+          grep -q 'locked ? { vip: true }' build-src/native/core/bundled/xduanju/main.js
+          grep -q 'barHeight = 70.0' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -q 'final Color? color' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -q 'Color(0xFF2E7DF6)' build-src/lib/ui/shell/app_shell.dart
+          grep -q 'Colors.black.withValues(alpha: dark ? 0.32 : 0.08)' build-src/lib/ui/theme/glass.dart
+          grep -q 'spreadRadius: 0.8' build-src/lib/ui/theme/glass.dart
+          echo '---- +137 删新上 / 玻璃加厚 / VIP / 封面域名 / 拖动退位 ----'
+          grep -q 'final arrivedTotal = 0' build-src/lib/source_stats.dart
+          if grep -q 'explore.facts.updatesLabel' build-src/lib/ui/explore/explore_page.dart; then echo '顶栏还在显示今日更新'; exit 1; fi
+          grep -q '0xFF9AA3B2).withValues(alpha: 0.16)' build-src/lib/ui/theme/glass.dart
+          grep -q 'layer(0.64)' build-src/lib/ui/theme/glass.dart
+          grep -q 'Colors.white.withValues(alpha: 0.95)' build-src/lib/ui/theme/glass.dart
+          grep -q 'mainAxisSize: withActions ? MainAxisSize.max : MainAxisSize.min' build-src/lib/ui/widgets/page_header.dart
+          grep -q 'horizontal: 18)' build-src/lib/ui/widgets/page_header.dart
+          grep -q 'Widget _titleText(TextStyle? style)' build-src/lib/ui/widgets/page_header.dart
+          grep -q 'if (drama.vip)' build-src/lib/ui/widgets/drama_tile.dart
+          grep -q 'child: const IgnorePointer(child: VipBadge())' build-src/lib/ui/widgets/drama_tile.dart
+          grep -q 'dark ? Colors.white : colors.onSurface' build-src/lib/ui/player/episode_grid.dart
+          grep -q 'dark ? 0.55 : 0.78' build-src/lib/ui/player/episode_grid.dart
+          grep -q 'border: false' build-src/lib/ui/player/playback_sheets.dart
+          grep -q 'Duration? _seekFrom' build-src/lib/playback_session.dart
+          grep -q '退回拖动前' build-src/lib/playback_session.dart
+          grep -q '"version": "1.0.9"' build-src/native/core/bundled/huangguo-video/manifest.json
+          grep -q '"version": "1.0.4"' build-src/native/core/bundled/xduanju/manifest.json
+          echo '---- 夜社全部 = 各栏目拼接 ----'
+          grep -q 'var SECTIONS =' build-src/bundled-modules/yesheai/main.js
+          grep -q 'function sectionPages' build-src/bundled-modules/yesheai/main.js
+          grep -q 'function loadSection' build-src/bundled-modules/yesheai/main.js
+          grep -q 'function allTotal' build-src/bundled-modules/yesheai/main.js
+          grep -q 'var SECTIONS =' build-src/native/core/bundled/yesheai/main.js
+          echo '---- 黄桃/柚子 全部 = 各栏目拼接 ----'
+          grep -q 'var SECTIONS =' build-src/bundled-modules/huangtao/main.js
+          grep -q 'SECTION_PAGES_DEFAULT' build-src/bundled-modules/huangtao/main.js
+          grep -q 'function loadSection' build-src/bundled-modules/huangtao/main.js
+          grep -q 'var SECTIONS =' build-src/bundled-modules/youzidj/main.js
+          grep -q 'SECTION_PAGES_DEFAULT' build-src/bundled-modules/youzidj/main.js
+          grep -q 'function lastPageOf' build-src/bundled-modules/youzidj/main.js
+          grep -q 'function loadSection' build-src/native/core/bundled/huangtao/main.js
+          grep -q 'function lastPageOf' build-src/native/core/bundled/youzidj/main.js
+          ls build-src/native/core/bundled
+          echo "---- 本地搜索索引 ----"
+          test -f build-src/native/core/app_search_index.go
+          test -f build-src/native/core/app_search_sync.go
+          test -f build-src/native/core/app_search_index_test.go
+          grep -n 'searchIndexMaxPerSite' build-src/native/core/app_search_index.go
+          grep -n 'func mergeSearchWithIndex' build-src/native/core/app_search_index.go
+          grep -n 'searchIndexPageSlice' build-src/native/core/app_search_index.go
+          grep -n 'splitIndexID' build-src/native/core/app_search_index.go
+          grep -n 'searchIndexWarmThreshold' build-src/native/core/app_search_index.go
+          grep -n ') indexDramas(' build-src/native/core/app_search_index.go
+          grep -n ') searchIndexed(' build-src/native/core/app_search_index.go
+          grep -n 'searchSyncIntroBatch' build-src/native/core/app_search_sync.go
+          grep -n ') indexIntros(' build-src/native/core/app_search_sync.go
+          grep -n 'NativeNormalize(drama)' build-src/native/core/app_search_sync.go
+          grep -n 'beginForeground' build-src/native/core/app_search_sync.go
+          grep -n 'mergeSearchWithIndex(kept, localPage, query)' build-src/native/core/app_runtime.go
+          grep -n 'engine.indexDramas(source, result.Items)' build-src/native/core/app_runtime.go
+          grep -n 'engine.kickSearchIndex(input.Source)' build-src/native/core/app_runtime.go
+          echo '---- 搜索简介队列 ----'
+          grep -n ') queueIntros(' build-src/native/core/app_search_sync.go
+          grep -n ') takeQueuedIntros(' build-src/native/core/app_search_sync.go
+          grep -n ') indexSearchPages(' build-src/native/core/app_search_sync.go
+          grep -n ') queueSearch(' build-src/native/core/app_search_sync.go
+          grep -n 'engine.queueIntros(input.Source, pending)' build-src/native/core/app_runtime.go
+          grep -n 'ID] = true' build-src/native/core/app_runtime.go
+          grep -n 'engine.queueSearch(input.Source, query)' build-src/native/core/app_runtime.go
+          grep -n 'searchSyncIntroQueueGap' build-src/native/core/app_search_sync.go
+          grep -n 'indexStore' build-src/native/core/app_runtime.go
+          test "$(grep -c 'func Test' build-src/native/core/app_search_index_test.go | tr -d ' ')" -ge 5
+
+          echo '---- +138 顶栏对齐 / 选集面板 / 柚子拖动真因 ----'
+          grep -q 'final stats = rows.take(3).toList();' build-src/lib/ui/widgets/page_header.dart
+          grep -q 'shape: const RoundedRectangleBorder()' build-src/lib/ui/player/playback_sheets.dart
+          grep -q 'ring: false' build-src/lib/ui/player/playback_sheets.dart
+          if grep -q 'tint: 1.2' build-src/lib/ui/player/playback_sheets.dart; then echo '选集面板还是原来那层白玻璃（发灰）'; exit 1; fi
+          grep -q 'tint: 0.45' build-src/lib/ui/player/playback_sheets.dart
+          grep -q 'shade: 0.72' build-src/lib/ui/player/playback_sheets.dart
+          grep -q 'this.ring = true,' build-src/lib/ui/theme/glass.dart
+          grep -q 'if (ring)' build-src/lib/ui/theme/glass.dart
+          grep -q 'int _seekMovingTicks = 0;' build-src/lib/playback_session.dart
+          grep -q '_seekMovingTicks >= 2' build-src/lib/playback_session.dart
+          grep -q 'PlaybackHealth.seekStallTimeout' build-src/lib/playback_session.dart
+          if grep -q '_seekNudges' build-src/lib/playback_session.dart; then echo '+137 的拖动重发现在没人调了，字段还留着'; exit 1; fi
+          grep -q 'static const seekStallTimeout = Duration(seconds: 20);' build-src/lib/playback_recovery.dart
+          grep -q 'int get hintTick' build-src/lib/playback_session.dart
+          grep -q 'void _showHint()' build-src/lib/ui/player/portrait_player_page.dart
+
+          echo '---- +139 顶栏横排统计 / 拖动放行 / 同一片只下一次 ----'
+          grep -q 'if (stats.isNotEmpty) ...\[const SizedBox(width: 9), numbers()\],' build-src/lib/ui/widgets/page_header.dart
+          grep -q 'Widget numbers() => Column(' build-src/lib/ui/widgets/page_header.dart
+          if grep -q '_seekHostile' build-src/lib/playback_session.dart; then echo '站源还被记成跳不过去（_seekHostile 应已删除）'; exit 1; fi
+          grep -q '拖动请求：' build-src/lib/playback_session.dart
+          grep -q '拖动到位：' build-src/lib/playback_session.dart
+          grep -q 'segmentLoad struct' build-src/native/core/app_stream.go
+          grep -q 'nativeStreamSession) beginLoad' build-src/native/core/app_stream.go
+          grep -q 'load.publish(' build-src/native/core/app_stream.go
+          test -f build-src/native/core/app_stream_load_test.go
+          grep -q 'func TestNativeStreamCoalescesSegmentLoad' build-src/native/core/app_stream_load_test.go
+
+          echo '---- +140 拖动失败的提示不再甩锅给站点 ----'
+          grep -q '这次没等到画面，已回到 ' build-src/lib/playback_session.dart
+          if grep -q '这个站源跳不过去' build-src/lib/playback_session.dart; then echo '提示还在说站源跳不过去（+139 已经推翻这个结论）'; exit 1; fi
+
+          echo '---- +141 顶栏不重复 / 播放器不等预取 ----'
+          grep -q "final trailing = stats.isEmpty ? subtitle : '';" build-src/lib/ui/widgets/page_header.dart
+          if grep -q 'subtitle: explore.facts.label' build-src/lib/ui/explore/explore_page.dart; then echo '发现页还在多传一份 subtitle'; exit 1; fi
+          test -f build-src/test/page_header_layout_test.dart
+          grep -q '站名被挤没了' build-src/test/page_header_layout_test.dart
+          grep -q 'nativePlayerWaitLimit = 3' build-src/native/core/app_stream.go
+          grep -q 'segmentLoad) result()' build-src/native/core/app_stream.go
+          grep -q 'segment_wait_timeout' build-src/native/core/app_stream.go
+          grep -q 'segment_slow' build-src/native/core/app_stream.go
+          grep -qF 'WithTimeout(session.ctx, 12*time.Second)' build-src/native/core/app_stream.go
+          grep -q 'double? _seekBack;' build-src/lib/playback_session.dart
+          grep -q 'bool _landedRecently(DateTime now)' build-src/lib/playback_session.dart
+          grep -q 'func TestNativeStreamPlayerDoesNotWaitForStuckLoad' build-src/native/core/app_stream_load_test.go
+
+          # ---- 2.0.0+143 / +144 长按卡片 ----
+          # 长按封面在卡片内部浮出「追剧 / 下载」，既不一按就追剧，也不再弹底部面板
+          grep -n 'List<DramaAction> dramaActions' build-src/lib/ui/widgets/drama_actions.dart
+          grep -n 'drama-action-' build-src/lib/ui/widgets/drama_tile.dart
+          grep -c 'actionsOf:' build-src/lib/ui/explore/explore_page.dart build-src/lib/ui/search/search_page.dart
+          grep -n 'final List<DramaAction>? actions;' build-src/lib/ui/widgets/drama_tile.dart
+          grep -n 'if (open)' build-src/lib/ui/widgets/drama_tile.dart
+          # 旧实现必须彻底消失：底部面板、以及退回「一按就追剧」
+          if grep -q 'showDramaActions' build-src/lib/ui/widgets/drama_actions.dart build-src/lib/ui/explore/explore_page.dart build-src/lib/ui/search/search_page.dart; then echo '还在走旧的底部面板'; exit 1; fi
+          if grep -q 'showModalBottomSheet' build-src/lib/ui/widgets/drama_actions.dart; then echo '长按还在弹底部面板'; exit 1; fi
+          if grep -q 'quickFollow' build-src/lib/ui/explore/explore_page.dart; then echo '发现页长按还在直接追剧'; exit 1; fi
+          if grep -q 'quickFollow' build-src/lib/ui/search/search_page.dart; then echo '搜索页长按还在直接追剧'; exit 1; fi
+          ls build-src/test/drama_tile_actions_test.dart
+          # 顶栏不再显示「今日更新 M 集」，只留「共 N 部」
+          if grep -q 'updatesLabel' build-src/lib/ui/explore/explore_page.dart; then echo '顶栏还在显示今日更新'; exit 1; fi
+          grep -qF 'headlineFor(thirdParty: source.thirdParty)' build-src/lib/ui/explore/explore_page.dart
+          # 追剧 / 模块 / 我的 玻璃高度回到 58
+          grep -n 'SizedBox(height: 58' build-src/lib/ui/widgets/page_header.dart
+          # 发现页（有统计）也必须走同一个 58：不能再留「stats.isEmpty 才 58」的分支，
+          # 否则发现页又被内容撑回 44，两个页面高度对不上。
+          if grep -q '? SizedBox(height: 58' build-src/lib/ui/widgets/page_header.dart; then echo '玻璃高度还在按 stats 分支'; exit 1; fi
+          # 部数口径（2.0.0+150）：顶栏 = 底部 = 末位卡片 = 实际加载的独立作品数。
+          # 翻到底实测出来的条数优先，站点声明只在「还没翻到底」时当预期值。
+          grep -n 'int get total' build-src/lib/source_stats.dart
+          sed -n '/int get total {/,/return local;/p' build-src/lib/source_stats.dart | sed -n '2p' | grep -qF 'if (listed > 0) return listed;'
+          # 反向：不许再让站点声明抢先 —— +149 就是那样，结果顶栏 1,401、末位卡片 1,388。
+          if sed -n '/int get total {/,/return local;/p' build-src/lib/source_stats.dart | sed -n '2p' | grep -qF 'if (site > 0) return site;'; then echo 'total 又让站点声明压过实测值了'; exit 1; fi
+          # 实测条数在 2.0.0+154 重新落盘（进站先显示真实部数），但必须配一个
+          # 「一定会重测」的机制，否则又回到 +148 的「旧值永远压过站点声明」。
+          grep -qF 'const listedFreshFor = Duration(minutes: 30);' build-src/lib/source_stats.dart
+          grep -qF 'ListedStats readListedStats(Map<String, Object?> raw, String source) {' build-src/lib/source_stats.dart
+          grep -qF 'Map<String, Object?> writeListedStats(' build-src/lib/source_stats.dart
+          grep -n '_noteListed' build-src/lib/explore_feed.dart
+          grep -n '_watchListed' build-src/lib/explore_feed.dart
+          # 2.0.0+144 撤掉了「新作品靠前」：排序必须回到站源原始顺序，
+          # 置顶会让第 1 页序号与站点目录位置错开
+          if grep -q '_prioritize' build-src/lib/explore_feed.dart; then echo '首页还在把新作品提到最前'; exit 1; fi
+          if grep -q 'countNew' build-src/lib/explore_feed.dart; then echo '新作品计数参数没删干净'; exit 1; fi
+          grep -c 'SourceFacts' build-src/test/source_facts_test.dart
+          # 发现页长条玻璃包住右侧三颗按钮；「共 N 部」用主题色
+          grep -n 'final bool stretch;' build-src/lib/ui/widgets/page_header.dart
+          grep -n 'stretch: true' build-src/lib/ui/explore/explore_page.dart
+          grep -n 'noteColor: Theme.of(context).colorScheme.primary' build-src/lib/ui/explore/explore_page.dart
+          grep -n 'color: noteColor ?? colors.primary' build-src/lib/ui/widgets/page_header.dart
+          grep -n 'final bool stretch;' build-src/lib/ui/widgets/source_bar.dart
+          grep -c '长条玻璃把右侧三颗按钮一起包住' build-src/test/page_header_layout_test.dart
+          # 夜社只留短剧 + AI 漫剧：分类条白名单、拼接列表两栏
+          grep -nF 'var KEEP_TYPES = { "1": true, "4": true };' build-src/bundled-modules/yesheai/main.js
+          grep -nF 'if (!KEEP_TYPES[id]) continue;' build-src/bundled-modules/yesheai/main.js
+          grep -nF 'var SECTIONS = ["1", "4"];' build-src/bundled-modules/yesheai/main.js
+          # +145：国产短剧(3)/AI 漫剧(16)/混排总库(6) 都不许再进「全部」
+          if grep -qF 'var SECTIONS = ["6", "16"];' build-src/bundled-modules/yesheai/main.js; then echo '夜社又把 AI 漫剧拼进全部'; exit 1; fi
+          if grep -qF 'var SECTIONS = ["6"];' build-src/bundled-modules/yesheai/main.js; then echo '夜社还在用混排总库当全部'; exit 1; fi
+          grep -q 'SECTION_LAST_KEY' build-src/bundled-modules/yesheai/main.js
+          grep -q 'function sectionTotalWith' build-src/bundled-modules/yesheai/main.js
+          if grep -q 'var SECTIONS = \["6", "7", "20", "21", "12", "16"\];' build-src/bundled-modules/yesheai/main.js; then echo '夜社还把电影/动漫/网剧/综艺拼进全部'; exit 1; fi
+          grep -n '"version": "1.1.0"' build-src/bundled-modules/yesheai/manifest.json build-src/native/core/bundled/yesheai/manifest.json
+          cmp build-src/bundled-modules/yesheai/main.js build-src/native/core/bundled/yesheai/main.js
+          grep -c 'KEEP_TYPES' build-src/native/core/bundled/yesheai/main.js
+          # 分类栏不给入口之外，旧客户端缓存里的白名单外分类点进去也必须空
+          grep -qF 'if (!KEEP_TYPES[value]) return { items: [], hasMore: false, total: 0 };' build-src/bundled-modules/yesheai/main.js
+          echo '---- 模块换版：该站目录缓存作废 ----'
+          grep -q 'dropStaleModuleCaches' build-src/native/core/app_catalog_cache.go
+          grep -q 'dropSourceCachesLocked(source)' build-src/native/core/app_catalog_cache.go
+          grep -q 'invalidateModuleCache' build-src/native/core/app_catalog_cache.go
+          grep -q 'Version: 5' build-src/native/core/app_catalog_cache.go
+          grep -q 'moduleVersions' build-src/native/core/app_runtime.go
+          grep -q 'engine.invalidateModuleCache(id)' build-src/native/core/module_install.go
+          grep -qF 'remote.isNotEmpty' build-src/lib/source_catalog.dart
+          grep -q 'TestCatalogCacheDroppedWhenModuleVersionChanges' build-src/native/core/app_module_cache_test.go
+          # 柚子模块当前 1.2.2（修分集 + 多季）；1.1.5 会把画质钉在 720，不许回来
+          grep -n '"version": "1.2.4"' build-src/bundled-modules/youzidj/manifest.json build-src/native/core/bundled/youzidj/manifest.json
+          if grep -q 'lightestVariant' build-src/bundled-modules/youzidj/main.js; then echo '柚子模块又变成钉 720 的 1.1.5 了'; exit 1; fi
+          echo '---- +146 按站源代理 / 黄果旧版移出内置 / 无封面飞入 / 底栏灰度 ----'
+          grep -q 'ProxyBySource' build-src/native/core/app_settings.go
+          grep -q 'proxyRoute' build-src/native/core/app_settings.go
+          grep -q 'withNativeSource' build-src/native/core/provider_host.go
+          grep -q 'nativeSourceKey{}' build-src/native/core/app_settings.go
+          grep -q 'Source: p.module.manifest.ID' build-src/native/core/module_script.go
+          grep -q 'proxyBySource' build-src/lib/resource_settings.dart
+          grep -q 'class SourceProxySettings' build-src/lib/ui/settings/source_proxy_settings.dart
+          grep -q 'SourceProxySettings(' build-src/lib/ui/settings/settings_sections.dart
+          grep -q 'TestRetiredBundledModuleUsesContentDigest' build-src/native/core/module_retired_test.go
+          if grep -q 'child: Hero(' build-src/lib/ui/widgets/cover_image.dart; then echo '详情页封面飞入又回来了'; exit 1; fi
+          grep -q 'Colors.black.withValues(alpha: 0.058)' build-src/lib/ui/widgets/glass_tab_bar.dart
+          echo '---- +147 播放器 / 卡片浮层 / 序号 / 夜社搜索 / 部数刷新 ----'
+          # 暂停时也能单击收起播控；收起后中央留一枚播放图标（96 见方）
+          grep -q '_hidden = true' build-src/lib/ui/player/portrait_player_page.dart
+          if grep -qF '!_session.paused &&' build-src/lib/ui/player/portrait_player_page.dart; then echo '竖屏暂停又藏不掉播控了'; exit 1; fi
+          grep -qF 'width: 96,' build-src/lib/ui/player/portrait_player_page.dart
+          # 横屏没进全屏时也能横向滑动调进度
+          grep -qF 'enabled: true,' build-src/lib/ui/player/landscape_player_page.dart
+          if grep -qF 'enabled: full,' build-src/lib/ui/player/landscape_player_page.dart; then echo '横屏滑动又被全屏开关卡住了'; exit 1; fi
+          # 长按浮层：点外面 / 列表滚动 / 长按另一张都自动收
+          grep -qF 'onTapOutside' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'Scrollable.maybeOf(context)' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF '_openCard' build-src/lib/ui/widgets/drama_tile.dart
+          # 头条大卡片不占序号；作品留在列表里，网格从 1 连续编号
+          grep -qF 'final numbering =' build-src/lib/ui/explore/explore_page.dart
+          grep -qF '!explore.recommending && explore.tab.id == CatalogCategory.all.id' build-src/lib/ui/explore/explore_page.dart
+          # 夜社搜索按保留栏目（tid=1/4）搜，不再整站把砍掉的分类倒出来
+          grep -qF '/tid/' build-src/bundled-modules/yesheai/main.js
+          grep -qF 'searchPath(keyword, index, SECTIONS[i])' build-src/bundled-modules/yesheai/main.js
+          # 2.0.0+156 起反过来：站点部数变了**不能**丢掉实测值（那是真实部数），
+          # 只在后台重测。丢掉就会退回站点声明那个虚数（黄果视频 2226 / 实际 2118）。
+          if grep -qF '_dropListed' build-src/lib/explore_feed.dart; then echo '又在丢弃实测条数了'; exit 1; fi
+          echo '---- +148 播放器 / 搜索 / 部数刷新 ----'
+          # 横屏暂停也能收起播控；竖屏暂停收起后中央播放图标一起隐藏
+          grep -qF 'bool get _locked =>' build-src/lib/ui/player/landscape_player_page.dart
+          grep -qF 'bool get _pinned => _session.paused || _locked;' build-src/lib/ui/player/landscape_player_page.dart
+          if grep -qF 'if (_visible && !_pinned)' build-src/lib/ui/player/landscape_player_page.dart; then echo '横屏暂停又收不起播控了'; exit 1; fi
+          grep -qF 'final visible = _visible || _locked;' build-src/lib/ui/player/landscape_player_page.dart
+          grep -qF 'final pausedMark = session.ready && session.paused && _chromeShown;' build-src/lib/ui/player/portrait_player_page.dart
+          grep -qF 'opacity: pausedMark ? 1 : 0,' build-src/lib/ui/player/portrait_player_page.dart
+          # 播放界面「重新播放」(+173)：重新拉播放地址从头播，不再从当前位置续播
+          grep -qF 'void _replay()' build-src/lib/ui/player/landscape_player_page.dart
+          grep -qF 'Icons.refresh_rounded' build-src/lib/ui/player/landscape_player_page.dart
+          grep -qF "key: const ValueKey('replay')" build-src/lib/ui/player/portrait_player_page.dart
+          grep -qF 'unawaited(_session.restart())' build-src/lib/ui/player/portrait_player_page.dart
+          grep -qF 'Future<void> restart()' build-src/lib/playback_session.dart
+          if grep -qF 'unawaited(_session.retry())' build-src/lib/ui/player/portrait_player_page.dart; then echo '竖屏刷新又退回从当前位置续播了'; exit 1; fi
+          # 搜索索引按模块版本作废（夜社砍掉的分类不能再从简介命中漏出来）
+          grep -qF 'TestSearchIndexDroppedWhenModuleVersionChanges' build-src/native/core/app_search_index_test.go
+          grep -qF 'site.version' build-src/native/core/app_search_index.go
+          grep -qF 'func (engine *nativeEngine) dropSearchIndex' build-src/native/core/app_search_index.go
+          grep -qF 'engine.dropSearchIndex(source)' build-src/native/core/app_catalog_cache.go
+          grep -qF 'engine.dropSearchIndex(name)' build-src/native/core/module_install.go
+          # 全站搜索：没有在线搜索能力的模块也要出结果（黄果旧版 1.0.0 只声明了 cover）
+          grep -qF 'func (engine *nativeEngine) searchAllSource' build-src/native/core/app_suggestions.go
+          grep -qF 'nativeInput{Source: source, Query: query, Page: 1}' build-src/native/core/app_suggestions.go
+          grep -qF 'searchIndexPageSlice(engine.searchIndexed(source, query), 1)' build-src/native/core/app_suggestions.go
+          grep -qF 'context.WithTimeout(ctx, 35*time.Second)' build-src/native/core/app_suggestions.go
+          if sed -n '/func (engine \*nativeEngine) nativeSearchAll/,/^}/p' build-src/native/core/app_suggestions.go | grep -qF 'providerAs[WarningSearcher]'; then echo '全站搜索又按能力表把模块整站跳过'; exit 1; fi
+          # 全站搜索「没搜全」的提示搬到顶部，底部只报条数
+          grep -qF 'class _IssueNote' build-src/lib/ui/search/search_page.dart
+          grep -qF 'onRetry: () =>' build-src/lib/ui/search/search_page.dart
+          grep -qF '个站源没搜全' build-src/lib/ui/search/search_page.dart
+          if grep -qF 'warning: result.warning' build-src/lib/ui/search/search_page.dart; then echo '全站搜索的失败提示又落回列表底部'; exit 1; fi
+          # 翻页空页别再无限转圈
+          grep -qF '_emptyPages' build-src/lib/drama_feed.dart
+          # 2.0.0+150：空页要连三页才算到底（连两页就把「站点还有货」误判成翻完了）
+          grep -qF '_hasMore = page.hasMore && _emptyPages < _emptyPageLimit;' build-src/lib/drama_feed.dart
+          grep -qF 'if (section.items.length === 0) {' build-src/bundled-modules/yesheai/main.js
+          # 夜社末页余数 10 分钟到期 + 翻到末页当场重算
+          grep -qF 'var SECTION_LAST_TTL_MS = 10 * 60 * 1000;' build-src/bundled-modules/yesheai/main.js
+          grep -qF 'function forgetSectionLast' build-src/bundled-modules/yesheai/main.js
+          grep -qF 'if (page === pages[type] && items.length > 0) {' build-src/bundled-modules/yesheai/main.js
+          cmp build-src/bundled-modules/yesheai/main.js build-src/native/core/bundled/yesheai/main.js
+          # 顶栏探头单独一条通道：跟列表翻页共用 session 会互相取消（context canceled）
+          grep -qF 'lane: lane.isNotEmpty' build-src/lib/source_catalog.dart
+          grep -qF 'bool probe = false,' build-src/lib/source_catalog.dart
+          grep -qF 'catalog-$source$lane' build-src/lib/core_bridge.dart
+          grep -qF 'String lane = ' build-src/lib/core_bridge.dart
+          grep -cF 'probe: true,' build-src/lib/explore_feed.dart
+          # 实测条数只在本次会话生效
+          grep -qF 'final _listed = <String, int>{};' build-src/lib/explore_feed.dart
+          grep -qF 'listed: _listed[source] ?? 0,' build-src/lib/explore_feed.dart
+          if grep -qF 'listed: staleListed' build-src/lib/explore_feed.dart; then echo '实测条数又落盘了'; exit 1; fi
+          echo '---- +150 三数一致：顶栏 = 底部 = 末位卡片 ----'
+          # 底部报实际加载数；顶栏翻到底后跟着它走
+          grep -qF 'count: feed.items.length' build-src/lib/ui/explore/explore_page.dart
+          # 序号连续：重复卡片不占号，末位卡片 = 列表加载数
+          if grep -qF 'List<int> get ordinals' build-src/lib/drama_feed.dart; then echo '序号又回到原始位置了（三数会对不上）'; exit 1; fi
+          if grep -qF 'final position = _raw + index + 1;' build-src/lib/drama_feed.dart; then echo '原始位置编号又回来了'; exit 1; fi
+          grep -qF 'numberFrom: numbering ? 1 : null,' build-src/lib/ui/explore/explore_page.dart
+          # 翻页失败只暂停自动翻页，绝不宣布「已经到底了」
+          # （只看 _fetch 的失败分支：整条目录重走完一次性替换时置假是正常的）
+          if sed -n '/Future<void> _fetch(/,/^  }/p' build-src/lib/drama_feed.dart | grep -qF '_hasMore = false'; then echo '翻页失败又让列表宣布到底了'; exit 1; fi
+          grep -qF 'if (_failedPages >= _autoRetryLimit) _autoPaused = true;' build-src/lib/drama_feed.dart
+          grep -qF 'bool get stalled => _autoPaused;' build-src/lib/drama_feed.dart
+          # 一页部分失败但拿到了作品：不甩错误、不挡后续翻页（野果 1,388 / 夜社 480 的元凶）
+          grep -qF "_error = page.items.isEmpty && page.warning.isNotEmpty ? page.warning : '';" build-src/lib/drama_feed.dart
+          # 重试只重拉失败的那一页
+          grep -qF 'Future<void> retry() async {' build-src/lib/drama_feed.dart
+          grep -qF 'onPressed: feed.retry,' build-src/lib/ui/widgets/drama_grid.dart
+          # 切源/刷新都不再作废实测值（2.0.0+156）：顶栏始终报真实部数，
+          # 声明变了只是触发后台重测；切回来照样强制重拉列表
+          if grep -qF '_dropListed' build-src/lib/explore_feed.dart; then echo '又在丢弃实测条数了'; exit 1; fi
+          grep -qF 'if (siteChanged) _wantsRecount();' build-src/lib/explore_feed.dart
+          grep -qF 'final _resumed = <String>{};' build-src/lib/explore_feed.dart
+          grep -qF '_resumed.remove(tab.id)' build-src/lib/explore_feed.dart
+          # _observe 重建 facts 时不能把实测值洗掉，否则顶栏又掉回站点声明
+          if grep -qF '_facts = next;' build-src/lib/explore_feed.dart; then echo '_observe 又把实测条数洗掉了'; exit 1; fi
+          # 分类声明值整套删掉，别再回来
+          if grep -qF '_tabTotals' build-src/lib/explore_feed.dart; then echo '分类声明值又回来了'; exit 1; fi
+          # 测试：三数一致 / 失败不停 / 重试重拉同一页
+          grep -qF '翻到底后顶栏、底部、末位卡片是同一个数' build-src/test/explore_feed_test.dart
+          grep -qF '翻页连续失败只暂停自动翻页' build-src/test/drama_feed_test.dart
+          grep -qF '点重试后接着拉失败的那一页' build-src/test/drama_feed_test.dart
+          grep -qF '一页部分失败但拿到了作品' build-src/test/drama_feed_test.dart
+          grep -qF '翻到底实测的独立条数优先' build-src/test/source_facts_test.dart
+          echo '---- +151 选集面板：本剧总时长 ----'
+          # 每一集的时长相加，按「...mins ...s」显示；统计中给进度，全部拿到才只留数字
+          test -f build-src/lib/episode_durations.dart
+          grep -qF 'class EpisodeDurations extends ChangeNotifier' build-src/lib/episode_durations.dart
+          grep -qF 'String formatDuration(int milliseconds)' build-src/lib/episode_durations.dart
+          grep -qF '${seconds ~/ 60} mins' build-src/lib/episode_durations.dart
+          grep -qF '${seconds % 60} s' build-src/lib/episode_durations.dart
+          grep -qF '总时长 统计中…' build-src/lib/episode_durations.dart
+          grep -qF '总时长 ${formatDuration(totalMs)}' build-src/lib/episode_durations.dart
+          # 集数变了重算：同一份列表不重复请求，新增的集才去问
+          grep -qF 'final signature = usable.isEmpty' build-src/lib/episode_durations.dart
+          grep -qF 'if (signature == _signature) return;' build-src/lib/episode_durations.dart
+          # 整批都拿不到就收手，别反复打站源
+          grep -qF 'if (found == 0 && pending.isNotEmpty) {' build-src/lib/episode_durations.dart
+          # 面板上真的挂了这一行（电视布局塞在同一行里）
+          grep -qF 'EpisodeDurations durationsOf(DramaDetails details)' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'return EpisodeDurationLabel(stats: durationsOf(details), fontSize: m.summary);' build-src/lib/ui/detail/detail_page.dart
+          grep -qF '_durationText(details, m)' build-src/lib/ui/detail/detail_page.dart
+          grep -qF '_durationText(details, m),' build-src/lib/ui/detail/detail_page.dart
+          grep -qF "episode_durations.dart';" build-src/lib/ui/detail/detail_page.dart
+          # 状态行抽成独立组件（EpisodeDurationLabel），跟着统计结果重建
+          grep -qF 'class EpisodeDurationLabel extends StatelessWidget' build-src/lib/episode_durations.dart
+          grep -qF 'if (text == null) return const SizedBox.shrink();' build-src/lib/episode_durations.dart
+          # 原生侧：只解析不开会话，按「剧 -> 分集」落盘缓存
+          test -f build-src/native/core/app_durations.go
+          grep -qF 'func (engine *nativeEngine) nativeChapterDurations' build-src/native/core/app_durations.go
+          grep -qF 'nativeDurationFile' build-src/native/core/app_durations.go
+          grep -qF 'nativeDurationWorkers    = 3' build-src/native/core/app_durations.go
+          grep -qF 'func (engine *nativeEngine) probeChapterDuration' build-src/native/core/app_durations.go
+          grep -qF 'func (engine *nativeEngine) variantPlaylistDuration' build-src/native/core/app_durations.go
+          grep -qF 'case "chapterDurations":' build-src/native/core/app_runtime.go
+          grep -qF '"chapterDurations"' build-src/native/core/app_build.go
+          grep -qF 'Chapters        []Chapter' build-src/native/core/app_runtime.go
+          grep -qF 'DurationMS: media.Duration.Milliseconds(),' build-src/native/core/app_playback_routes.go
+          grep -qF 'DurationMS int64 `json:"durationMs,omitempty"`' build-src/native/core/app_runtime.go
+          grep -qF "durationMs: intValue(json['durationMs'])," build-src/lib/models.dart
+          grep -qF "'action': 'chapterDurations'," build-src/lib/core_bridge.dart
+          # 不许为了这个数字去开播放会话 / 预取（那会把选集面板变成下载器）
+          if sed -n '/func (engine \*nativeEngine) nativeChapterDurations/,/^}/p' build-src/native/core/app_durations.go | grep -qF 'nativeOpenPlayback'; then echo '统计时长又去开播放会话了'; exit 1; fi
+          if sed -n '/func (engine \*nativeEngine) nativeChapterDurations/,/^}/p' build-src/native/core/app_durations.go | grep -qF 'nativePreload'; then echo '统计时长又去预取了'; exit 1; fi
+          # 测试
+          grep -qF '把每一集的时长加起来，按 mins/s 显示' build-src/test/episode_durations_test.dart
+          grep -qF '集数更新后只补新集，总数跟着涨' build-src/test/episode_durations_test.dart
+          grep -qF '整批都失败就收手，不反复重试' build-src/test/episode_durations_test.dart
+          grep -qF '统计完成后显示每集相加的总时长' build-src/test/detail_page_durations_test.dart
+          grep -qF '集数变多后总时长跟着涨' build-src/test/detail_page_durations_test.dart
+          grep -qF 'func TestDurationCacheRoundTrip' build-src/native/core/app_durations_test.go
+          grep -qF 'func TestTrimNativeDurations' build-src/native/core/app_durations_test.go
+          echo '---- +152 刷新后三数自己更新、顶栏不跳 ----'
+          # 2.0.0+154：刷新一律重测（不再只在「本次会话量过」时才补）
+          grep -qF 'unawaited(_recount(catalog));' build-src/lib/explore_feed.dart
+          grep -qF 'Future<void> _recount(SourceCatalog catalog, {bool reload = false}) async {' build-src/lib/explore_feed.dart
+          grep -qF 'static const _recountPages = 300000;' build-src/lib/explore_feed.dart
+          grep -qF '_noteListed(source, feed.items.length);' build-src/lib/explore_feed.dart
+          # 刷新一开头不许再把顶栏清成站点声明（+151 的「数字在两个数之间变化」）
+          awk '/Future<void> refresh\(\) async \{/,/^  \}/' build-src/lib/explore_feed.dart > refresh.txt
+          drop_line=$(grep -n '_dropListed' refresh.txt | head -1 | cut -d: -f1 || true)
+          reload_line=$(grep -n 'reload(force: true)' refresh.txt | head -1 | cut -d: -f1 || true)
+          if [ -n "$drop_line" ] && [ "$drop_line" -lt "$reload_line" ]; then echo '刷新又在重拉第 1 页之前把顶栏清掉了'; exit 1; fi
+          if grep -qF 'sort(' refresh.txt; then echo '刷新函数里不该出现排序/拼接逻辑'; exit 1; fi
+          rm -f refresh.txt
+          grep -qF '刷新后自动补到末尾，站点上新不用先去别的分类绕一圈' build-src/test/explore_feed_test.dart
+          grep -qF '刷新过程中顶栏不会在旧数和新数之间来回跳' build-src/test/explore_feed_test.dart
+          grep -qF '站点声明的总量涨了，顶栏立刻跟着涨' build-src/test/explore_feed_test.dart
+
+          echo '---- +157 拉到底之后顶栏跟着站点涨，列表不缩水 ----'
+          # 重走整条目录走副本，走完才一次性替换（不再 reload 清列表）
+          grep -qF 'Future<List<Drama>?> _rebuild(' build-src/lib/explore_feed.dart
+          grep -qF 'feed.replaceAll(rebuilt);' build-src/lib/explore_feed.dart
+          grep -qF 'void replaceAll(List<Drama> items) {' build-src/lib/drama_feed.dart
+          grep -qF 'static const _rebuildBudget = Duration(hours: 2);' build-src/lib/explore_feed.dart
+          # 这条路上不许再 reload：那会把用户翻到底的 2,000 多张卡缩回第 1 页的 24 张
+          if sed -n '/Future<void> _recount(SourceCatalog catalog/,/^  }/p' build-src/lib/explore_feed.dart | grep -qF 'feed.reload(force: true)'; then echo '重测又在清列表了（+157 修的正是这个）'; exit 1; fi
+          # 重走和定时探头共用一条通道：探头必须让路，否则把重走的请求取消掉
+          grep -qF 'if (_recounting) return;' build-src/lib/explore_feed.dart
+          grep -qF 'Future<void> pulseNow() => _pulseFacts();' build-src/lib/explore_feed.dart
+          grep -qF '拉到底之后站点上新，顶栏跟着变大且列表不会缩水' build-src/test/explore_feed_test.dart
+          grep -qF '拉到底之后手动刷新，顶栏也跟着站点更新' build-src/test/explore_feed_test.dart
+          grep -qF 'replaceAll 一次性换掉列表，在途的那一页不会追加回来' build-src/test/drama_feed_test.dart
+
+          echo '---- +158 iOS 后台下载 / 卡片角标 / 默认 tab / 直连 / 黑桃 8 部 ----'
+          # 1. 切到后台不再停：静音音频保活 + Info.plist 登记 audio
+          grep -qF 'private func startSilence()' build-src/ios/Runner/AppDelegate.swift
+          grep -qF 'private func stopSilence()' build-src/ios/Runner/AppDelegate.swift
+          grep -qF 'self.startSilence()' build-src/ios/Runner/AppDelegate.swift
+          grep -qF 'self.stopSilence()' build-src/ios/Runner/AppDelegate.swift
+          grep -qF 'AVAudioPlayerNode' build-src/ios/Runner/AppDelegate.swift
+          grep -qF '<string>audio</string>' build-src/ios/Runner/Info.plist
+          grep -qF 'com.guoapp.phoenix2.downloads' build-src/ios/Runner/Info.plist
+          # 2. 站源名与「N 集下载中」不许叠在同一行
+          grep -qF 'bottom: badge != null && selected == null ? 8 : null,' build-src/lib/ui/widgets/drama_tile.dart
+          # 3. 有已下载内容时优先落在【已下载】
+          grep -qF 'Future<void> _chooseStartTab() async {' build-src/lib/ui/downloads/downloads_page.dart
+          grep -qF 'if (_tabs.index != 0) return;' build-src/lib/ui/downloads/downloads_page.dart
+          # 4. 播放列表 / 密钥 / 分片一起直连，直连不通的 host 记 10 分钟
+          grep -qF 'func withMediaDirect(ctx context.Context) context.Context {' build-src/native/core/app_settings.go
+          grep -qF 'func mediaDirect(ctx context.Context) bool {' build-src/native/core/app_settings.go
+          grep -qF 'const directBlockWindow = 10 * time.Minute' build-src/native/core/app_settings.go
+          grep -qF 'router.blockDirect(host)' build-src/native/core/app_download_transfer.go
+          grep -qF 'manager.downloadPlaylistPreferred(ctx, address, media.Referer)' build-src/native/core/app_download_hls.go
+          if grep -qF 'context.WithValue(requestCtx, directNetworkKey{}, true)' build-src/native/core/app_download_transfer.go; then echo '分片又只给自己打直连标记了（列表和密钥会漏过代理）'; exit 1; fi
+          # 5. 重走整条目录之后，分类里补齐的作品不能被抹掉
+          grep -qF 'into: rebuilt,' build-src/lib/explore_feed.dart
+          grep -qF 'seen: {for (final drama in rebuilt) drama.id},' build-src/lib/explore_feed.dart
+          grep -qF 'static const _sweepPages = 160;' build-src/lib/explore_feed.dart
+          grep -qF '手动刷新重走目录后，分类里补齐的作品还在' build-src/test/explore_feed_test.dart
+          # 5b. 重走时顺手做的分类补齐：走探头道（不抢用户翻页）、不被 12 小时
+          #     节流挡住、落盘的条数是替换后那份（不是旧列表的 24）
+          grep -qF '              probe: into != null,' build-src/lib/explore_feed.dart
+          grep -qF '    bool restore = false,' build-src/lib/explore_feed.dart
+          # 2.0.0+163：rebuild 后只要实测比声明少就无条件深扫（旧写法
+          # `restore: _facts.listed > rebuilt.length` 在拉到底后三数已降时失效，
+          # 导致隐藏的 8 部被 12h 节流挡住、要等下次进站才补）。
+          grep -qF '            restore: true,' build-src/lib/explore_feed.dart
+          grep -qF '      await _persistListed(source, into?.length ?? feed.items.length);' build-src/lib/explore_feed.dart
+          grep -qF '重走目录时分类补齐也走探头道，不抢用户正在翻的那一页' build-src/test/explore_feed_test.dart
+          # 5c. 手动刷新要能接管在途的那轮「往后补页」重测，否则重走根本没跑
+          grep -qF '      if (!reload) return;' build-src/lib/explore_feed.dart
+
+          echo '---- +160 后台下载 / 代理流量 / 失败徽标 / 默认 tab ----'
+          # 1a. 静音必须在前台（收到 begin）就启动，不能等切后台那一刻
+          grep -qF '          self.startSilence()' build-src/ios/Runner/AppDelegate.swift
+          grep -qF 'AVAudioSession.interruptionNotification' build-src/ios/Runner/AppDelegate.swift
+          grep -qF 'audioInterruptionEnded' build-src/ios/Runner/AppDelegate.swift
+          grep -qF '<string>audio</string>' build-src/ios/Runner/Info.plist
+          # +161. 中断监听必须用当前嵌套类型 AVAudioSession.InterruptionType；+160 用的顶层旧名
+          # AVAudioSessionInterruptionType 在新版 Xcode 下不可用，直接导致 iOS 编译失败。
+          grep -qF 'let type = AVAudioSession.InterruptionType(rawValue: value)' build-src/ios/Runner/AppDelegate.swift
+          if grep -qF 'AVAudioSessionInterruptionType(rawValue' build-src/ios/Runner/AppDelegate.swift; then echo '中断类型又用回已废弃的顶层名，iOS 会编译失败'; exit 1; fi
+          # 1b. 媒体请求用 Proxy=nil 的专用客户端，失败过的 host 才退回代理
+          grep -qF 'mediaDirectOnce sync.Once' build-src/native/core/app_runtime.go
+          grep -qF 'transport.Proxy = nil' build-src/native/core/network_media.go
+          grep -qF 'client = d.noProxyMediaClient()' build-src/native/core/network_media.go
+          grep -qF 'TestNoProxyMediaClientNeverUsesProxy' build-src/native/core/network_media_direct_test.go
+          # 2. 失败集显示感叹号
+          grep -qF "if (failed > 0) return '!';" build-src/lib/download_overview.dart
+          grep -qF 'int get failed =>' build-src/lib/download_overview.dart
+          grep -qF 'final label = downloadBadgeLabel(failed: failed, active: count);' build-src/lib/ui/shell/app_shell.dart
+          grep -qF 'failed jobs put an exclamation mark on the mine tab' build-src/test/download_overview_test.dart
+          # 3. 下载中 / 已下载都有内容时留在下载中
+          grep -qF 'int startDownloadsTab(Iterable<DownloadJob> jobs) =>' build-src/lib/download_collections.dart
+          grep -qF '_tabs.index = startDownloadsTab(widget.downloads.jobs);' build-src/lib/ui/downloads/downloads_page.dart
+          grep -qF 'start tab prefers pending when both sides have content' build-src/test/download_collections_test.dart
+
+          echo '---- +156 总时长改回 +151 的样子（标题下面单独一行） ----'
+          grep -qF 'bool get counting =>' build-src/lib/episode_durations.dart
+          # 2.0.0+154 去掉转圈，+156 连 alignment 那套也撤了：回到纯 Text
+          if grep -qF 'CircularProgressIndicator' build-src/lib/episode_durations.dart; then echo '统计中还在转圈'; exit 1; fi
+          if grep -qF 'MainAxisAlignment alignment' build-src/lib/episode_durations.dart; then echo '时长标签又带回 alignment 了'; exit 1; fi
+          grep -qF 'Widget _durationLine(DramaDetails details, _Metrics m) => Padding(' build-src/lib/ui/detail/detail_page.dart
+          grep -qF '      _durationLine(details, m),' build-src/lib/ui/detail/detail_page.dart
+          if grep -qF 'compact' build-src/lib/ui/detail/detail_page.dart; then echo '选集标题还在为右上角时长做精简'; exit 1; fi
+          if grep -qF 'Flexible(flex: 2, child: _durationText(details, m))' build-src/lib/ui/detail/detail_page.dart; then echo '时长又挤到标题行右边了'; exit 1; fi
+          grep -qF '统计中不再转圈，拿到数就换成总时长' build-src/test/detail_page_durations_test.dart
+
+          echo '---- +152 追剧页下拉刷新 ----'
+          grep -qF 'Future<bool> refresh({' build-src/lib/follow_updater.dart
+          grep -qF 'return checked > 0;' build-src/lib/follow_updater.dart
+          grep -qF 'RefreshIndicator(key: _refreshKey, onRefresh: _refresh, child: child)' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'final Future<bool> Function({bool force, Set<String>? ids})? onRefresh;' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'onRefresh: ({bool force = true, Set<String>? ids}) async =>' build-src/lib/ui/shell/app_shell.dart
+          grep -qF 'await _followUpdater?.refresh(force: force, ids: ids) ?? false,' build-src/lib/ui/shell/app_shell.dart
+          grep -qF '下拉刷新不管到期没到期' build-src/test/follow_updater_test.dart
+
+          echo '---- +156 底栏不再压住追剧选中按钮 ----'
+          grep -qF 'class ShellBottomInset extends InheritedWidget' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -qF 'ShellBottomInset.maybeOf(context)' build-src/lib/ui/widgets/shell_inset.dart
+          grep -qF 'void _measureTabBar() {' build-src/lib/ui/shell/app_shell.dart
+          grep -qF '_tabBarHeight ?? GlassTabBar.reservedHeight(context)' build-src/lib/ui/shell/app_shell.dart
+          grep -qF 'key: _tabBar,' build-src/lib/ui/shell/app_shell.dart
+          grep -qF '用外壳发布的底栏高度' build-src/test/shell_inset_test.dart
+
+          echo '---- +156 下载走本机直连 ----'
+          grep -qF 'type directNetworkKey struct{}' build-src/native/core/app_settings.go
+          grep -qF 'func mediaDirect(ctx context.Context) bool {' build-src/native/core/app_settings.go
+          grep -qF '直连连不上' build-src/native/core/app_download_transfer.go
+
+          echo '---- +156 进站顶栏用实测部数，不退回虚高声明 ----'
+          if grep -qF '_dropListed' build-src/lib/explore_feed.dart; then echo '又在丢弃实测条数了'; exit 1; fi
+          grep -qF 'if (siteChanged) _wantsRecount();' build-src/lib/explore_feed.dart
+          grep -qF 'void _wantsRecount() {' build-src/lib/explore_feed.dart
+          grep -qF 'final rebuild = reload;' build-src/lib/explore_feed.dart
+          grep -qF 'unawaited(_recount(catalog, reload: true));' build-src/lib/explore_feed.dart
+          grep -qF '进站时声明和上次不同，顶栏仍然显示实测的部数' build-src/test/explore_feed_test.dart
+          grep -qF '站点声明的数变了，顶栏仍显示实测值' build-src/test/explore_feed_test.dart
+
+          echo '---- +155 站源顺序：退出重进就是上次保存的顺序 ----'
+          # 拖完立刻进内存（界面马上按新顺序），写盘丢后台队列后仍会落盘
+          grep -qF 'if (listEquals(sourceOrder, cleaned)) return Future.value();' build-src/lib/local_store.dart
+          grep -qF "final previous = _userSettings;" build-src/lib/local_store.dart
+          grep -qF "_userSettings = {..._userSettings, 'sourceOrder': cleaned};" build-src/lib/local_store.dart
+          # 面板里的顺序必须是副本，不能原地改调用方传进来的列表
+          grep -qF 'late final List<ChoiceOption<T>> _options = [...widget.options];' build-src/lib/ui/widgets/choice_panel.dart
+          grep -qF "拖完立刻生效，不用等写盘回来" build-src/test/source_order_test.dart
+          grep -qF "重新打开存储（退出重进）还是上一次拖的顺序" build-src/test/source_order_test.dart
+
+          echo '---- +154 站源拖动排序 / 统计中不转圈 / 追剧下载 / 下载速度 ----'
+          # 站源面板不再有「排序」按钮，改成格子长按拖动
+          if grep -qF "label: '排序'" build-src/lib/ui/explore/source_actions.dart; then echo '站源面板还留着排序按钮'; exit 1; fi
+          if test -f build-src/lib/ui/explore/source_order_page.dart; then echo '站源排序页还留着'; exit 1; fi
+          grep -qF 'ValueChanged<List<T>>? onReorder,' build-src/lib/ui/widgets/choice_panel.dart
+          grep -qF 'LongPressDraggable<Object>(' build-src/lib/ui/widgets/choice_panel.dart
+          grep -qF 'DragTarget<Object>(' build-src/lib/ui/widgets/choice_panel.dart
+          grep -qF '长按拖动可排序' build-src/lib/ui/widgets/choice_panel.dart
+          grep -qF 'onReorder: (order) => unawaited(store.setSourceOrder(order)),' build-src/lib/ui/explore/source_actions.dart
+          # 追剧选中：下载 + 取消追剧两个按钮，且不被玻璃底栏压住
+          grep -qF 'Future<void> _download(Set<String> ids) async {' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'FilledButton.tonalIcon(' build-src/lib/ui/follow/follow_page.dart
+          grep -qF '12 + shellBottomInset(context),' build-src/lib/ui/follow/follow_page.dart
+          # 下载页显示速度
+          grep -qF 'double get speed => _speed;' build-src/lib/download_overview.dart
+          grep -qF 'void _measure() {' build-src/lib/download_overview.dart
+          grep -qF 'String formatSpeed(double bytesPerSecond) {' build-src/lib/ui/downloads/download_actions.dart
+          # 2.0.0+156 按反馈挪到每张任务卡片上
+          grep -qF 'double speedOf(DownloadJob job)' build-src/lib/download_overview.dart
+          grep -qF 'final speedText = downloading && speed > 0 ? formatSpeed(speed) : null;' build-src/lib/ui/downloads/downloads_page.dart
+          if grep -qF 'formatSpeed(widget.downloads.speed)' build-src/lib/ui/downloads/downloads_page.dart; then echo '下载页标题行又显示汇总速度了'; exit 1; fi
+
+          echo '---- +154 全部补齐分类隐藏作品 + 顶栏用实测数 ----'
+          grep -qF 'int merge(Iterable<Drama> extra) {' build-src/lib/drama_feed.dart
+          grep -qF 'Future<int> _sweepCategories(' build-src/lib/explore_feed.dart
+          grep -qF 'added += feed.merge(result.items);' build-src/lib/explore_feed.dart
+          grep -qF 'Future<void> _measureIfStale(SourceCatalog catalog) async {' build-src/lib/explore_feed.dart
+          grep -qF 'void _recountAfterMoved(SourceCatalog catalog, String source) {' build-src/lib/explore_feed.dart
+          grep -qF 'if (moved) _recountAfterMoved(catalog, source);' build-src/lib/explore_feed.dart
+          grep -qF 'Future<void> _persistListed(String source, int listed) async {' build-src/lib/explore_feed.dart
+          grep -qF 'unawaited(_persistListed(source, listed));' build-src/lib/explore_feed.dart
+          # 三数仍然是同一个数：补齐只追加、不改 hasMore
+          grep -qF 'count: feed.items.length' build-src/lib/ui/explore/explore_page.dart
+          if grep -qF 'int get total {' build-src/lib/source_stats.dart && ! sed -n '/int get total {/,/return local;/p' build-src/lib/source_stats.dart | sed -n '2p' | grep -qF 'if (listed > 0) return listed;'; then echo '顶栏又不以实测条数优先了'; exit 1; fi
+          grep -qF '【全部】漏掉的作品从分类里补进来' build-src/test/explore_feed_test.dart
+          grep -qF 'merge appends only what is missing' build-src/test/drama_feed_test.dart
+          grep -qF '进站先显示上次实测的部数' build-src/test/explore_feed_test.dart
+          grep -qF '统计中不再转圈' build-src/test/detail_page_durations_test.dart
+
+          echo '---- +153 点底栏追剧也能刷新 ----'
+          grep -qF 'Future<bool> Function({bool force, Set<String>? ids})? onRefresh;' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'RefreshIndicator(key: _refreshKey, onRefresh: _refresh, child: child)' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'void reselect() {' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'void checkOnEnter() {' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'unawaited(indicator.show());' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'DateTime? get lastCheckedAt {' build-src/lib/follow_updater.dart
+          grep -qF 'bool get running => _running;' build-src/lib/follow_updater.dart
+          grep -qF 'if (!force) {' build-src/lib/follow_updater.dart
+          grep -qF "if (tab == AppTab.follow) _follow.currentState?.checkOnEnter();" build-src/lib/ui/shell/app_shell.dart
+          grep -qF "if (tab == AppTab.follow) _follow.currentState?.reselect();" build-src/lib/ui/shell/app_shell.dart
+          grep -qF 'bool _liftToTop(AppTab tab) {' build-src/lib/ui/shell/app_shell.dart
+          grep -qF 'key: _follow,' build-src/lib/ui/shell/app_shell.dart
+          grep -qF '切进追剧页：刚核对过就不重复请求' build-src/test/follow_updater_test.dart
+          grep -qF '切进追剧页：隔了 5 分钟以上就核对' build-src/test/follow_updater_test.dart
+
+          echo '---- +152 清理缓存先确认 ----'
+          grep -qF "title: const Text('清理缓存？')" build-src/lib/ui/settings/storage_view.dart
+          grep -qF 'if (confirmed != true || !mounted) return;' build-src/lib/ui/settings/storage_view.dart
+
+          echo '---- +152 iOS 后台下载 ----'
+          test -f build-src/lib/background_keepalive.dart
+          grep -qF "MethodChannel('duanju/background')" build-src/lib/background_keepalive.dart
+          grep -qF 'unawaited(BackgroundKeepAlive.hold());' build-src/lib/download_overview.dart
+          grep -qF 'unawaited(BackgroundKeepAlive.release());' build-src/lib/download_overview.dart
+          grep -qF 'BGTaskScheduler.shared.register(' build-src/ios/Runner/AppDelegate.swift
+          grep -qF 'beginBackgroundTask(' build-src/ios/Runner/AppDelegate.swift
+          grep -qF 'BGProcessingTaskRequest(' build-src/ios/Runner/AppDelegate.swift
+          grep -qF 'com.guoapp.phoenix2.downloads' build-src/ios/Runner/AppDelegate.swift
+          grep -qF '<string>com.guoapp.phoenix2.downloads</string>' build-src/ios/Runner/Info.plist
+          grep -qF '<string>processing</string>' build-src/ios/Runner/Info.plist
+          grep -qF 'UIBackgroundModes' build-src/ios/Runner/Info.plist
+          grep -qF 'BGTaskSchedulerPermittedIdentifiers' build-src/ios/Runner/Info.plist
+          # 旧的「必须保持前台」说法不许再出现
+          if grep -qF 'iOS 下载和媒体处理需要保持应用在前台' build-src/lib/ui/settings/settings_sections.dart; then echo '前台提示文案没改'; exit 1; fi
+
+          echo '---- +162 自检 ----'
+          # 1. 黄果AI 改直连底层 REST（edge 包装接口已停用）
+          grep -qF 'const address = siteBaseUrl + path;' build-src/bundled-modules/huangguoai/main.js
+          grep -qF '"version": "1.0.5"' build-src/bundled-modules/huangguoai/manifest.json
+          grep -qF '"version": "1.0.5"' build-src/native/core/bundled/huangguoai/manifest.json
+          if cmp -s build-src/bundled-modules/huangguoai/main.js build-src/native/core/bundled/huangguoai/main.js; then :; else echo '黄果AI 两副本不一致'; exit 1; fi
+          # 2. 备份带上站源顺序 / 资源设置（代理+下载）
+          grep -qF "'resourceSettings': resourceSettings" build-src/lib/local_store.dart
+          grep -qF "'sourceOrder': _list(settings['sourceOrder'])" build-src/lib/local_store.dart
+          grep -qF 'ResourceSettings? resourceSettings' build-src/lib/ui/settings/backup_actions.dart
+          grep -qF "repository!.saveResourceSettings(" build-src/lib/ui/settings/backup_actions.dart
+          # 3. 竖屏按钮换位：全屏在左、选集在右
+          grep -qF "key: const ValueKey('fullscreen')" build-src/lib/ui/player/portrait_player_page.dart
+          grep -qF 'left: widget.onFullscreen == null ? 68 : 116,' build-src/lib/ui/player/portrait_player_page.dart
+          grep -qF '_headerMarkButton(),' build-src/lib/ui/player/portrait_player_page.dart
+          # 4. 切后台不暂停（只 detached 暂停）
+          grep -qF 'if (state == AppLifecycleState.detached) {' build-src/lib/main.dart
+          if grep -qF 'AppLifecycleState.paused ||' build-src/lib/main.dart; then echo '切后台又被 pauseAll 了'; exit 1; fi
+          # 5. 下载按剧分组
+          grep -qF 'class _DramaJobGroup extends StatelessWidget' build-src/lib/ui/downloads/downloads_page.dart
+          grep -qF 'final _expandedGroups = <String>{};' build-src/lib/ui/downloads/downloads_page.dart
+          # 6. 底栏磨砂 + 果冻动效
+          grep -qF 'sigmaX: 1.2,' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -qF '_jellyCurve = Curves.elasticOut' build-src/lib/ui/widgets/glass_tab_bar.dart
+          # 7. 三数并发重走 + 分类浅层补新
+          grep -qF "lane: '-probe-\${i % lanes}'" build-src/lib/explore_feed.dart
+          grep -qF 'shallow: true,' build-src/lib/explore_feed.dart
+          grep -qF 'bool shallow = false,' build-src/lib/explore_feed.dart
+          grep -qF 'unawaited(_recount(catalog, reload: true));' build-src/lib/explore_feed.dart
+
+          echo '---- +163 自检 ----'
+          # 1. 长按后补发的 tap 被吞掉，不再误退多选
+          grep -qF 'DateTime? _lastLongPressAt;' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'bool get _tapFollowsLongPress' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'onTap: _handleTap,' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'onLongPress: widget.enableLongPress ? _handleLongPress : null,' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF '长按进入多选后补发的 tap 不会误触普通点击' build-src/test/drama_tile_actions_test.dart
+          # 2. 底栏照视频重做：高透明 + 跨格大椭圆 + 彩虹描边
+          grep -qF 'sigmaX: 1.2,' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -qF 'final (capLeft, capWidth) = _capsuleRect(cell, baseLeft);' build-src/lib/ui/widgets/glass_tab_bar.dart
+          if grep -qF '_rainbowEdge' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '底栏彩虹填充没删干净'; exit 1; fi
+          if grep -qF 'sigmaX: 6,' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '底栏还是 +162 的糊度'; exit 1; fi
+          # 3. 隐藏作品补齐：无条件 restore + 分类深扫并发
+          grep -qF '            restore: true,' build-src/lib/explore_feed.dart
+          grep -qF "lane: concurrent ? '-sweep-\${i % lanes}-probe' : ''," build-src/lib/explore_feed.dart
+          grep -qF 'final concurrent = into != null && !shallow;' build-src/lib/explore_feed.dart
+          if grep -qF 'restore: _facts.listed > rebuilt.length,' build-src/lib/explore_feed.dart; then echo '隐藏作品补齐又被 12h 节流挡住'; exit 1; fi
+
+          echo '---- +164 自检 ----'
+          # 1. 追剧多选：下载后自动退出选中态
+          grep -qF '下载已经入队，自动退出多选态' build-src/lib/ui/follow/follow_page.dart
+          # 2. 底栏改回白色半透明滑块（彩虹填充已删，见 +163 段的反向断言）
+          grep -qF 'Colors.white.withValues(alpha: 0.60),' build-src/lib/ui/widgets/glass_tab_bar.dart
+          # 3. 手动刷新一律 rebuild；连刷不作废在途 rebuild
+          grep -qF 'unawaited(_recount(catalog, reload: true));' build-src/lib/explore_feed.dart
+          grep -qF 'bool _rebuilding = false;' build-src/lib/explore_feed.dart
+          grep -qF 'if (reload && _rebuilding && _catalog == catalog) return;' build-src/lib/explore_feed.dart
+
+          echo '---- +165 自检 ----'
+          # 1. 胶囊恒宽一格、跟手平移：不再拉面条横跨多格
+          grep -qF 'final left = _dragging ? baseLeft + _drag : baseLeft;' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -qF 'return (left, cell);' build-src/lib/ui/widgets/glass_tab_bar.dart
+          if grep -qF 'cell + _drag' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '胶囊又被拉成长条了'; exit 1; fi
+          if grep -qF 'cell - _drag' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '胶囊又被拉成长条了'; exit 1; fi
+          # 2. 按住放大并溢出底栏 + 图标文字同步放大
+          grep -qF 'bool _pressed = false;' build-src/lib/ui/widgets/glass_tab_bar.dart
+          if grep -qF 'final grow =' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '胶囊又加回放大逻辑了'; exit 1; fi
+          grep -qF 'clipBehavior: Clip.none,' build-src/lib/ui/widgets/glass_tab_bar.dart
+          if grep -qF 'final scale = selected && pressed' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '图标又跟着放大了'; exit 1; fi
+          grep -qF 'onTapDown: (_) => _pressDown(),' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -qF 'onTapUp: (_) => _pressUp(),' build-src/lib/ui/widgets/glass_tab_bar.dart
+          # 3. +167 已去彩虹光晕（iBox 极简），此处反向确认没残留
+          if grep -qF '_haloColors' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '彩虹光晕没删干净'; exit 1; fi
+          grep -qF 'AnimatedContainer(' build-src/lib/ui/widgets/glass_tab_bar.dart
+          if grep -qF 'alpha: _pressed ? 0.30 : 0.13,' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '光晕柔光没删干净'; exit 1; fi
+          grep -qF 'Colors.black.withValues(alpha: 0.058)' build-src/lib/ui/widgets/glass_tab_bar.dart
+
+          echo '---- +166 自检 ----'
+          # 1. 布局塌陷修复：Stack 外层补回固定高度约束
+          grep -qF 'child: SizedBox(' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -qF 'height: GlassTabBar.barHeight,' build-src/lib/ui/widgets/glass_tab_bar.dart
+          # 2. 长条 pill：圆角恒为高度一半，按住横向放大 1.55、纵向只加 6
+          grep -qF 'final capRadius = capH / 2;' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -qF 'BorderRadius.circular(capRadius),' build-src/lib/ui/widgets/glass_tab_bar.dart
+          if grep -qF 'final grow =' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '胶囊又加回放大逻辑了'; exit 1; fi
+          # 3. +167 已去水球动效与按住放大（iBox 极简），反向确认没残留
+          if grep -qF '_squash' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '水球动效没删干净'; exit 1; fi
+          if grep -qF 'holdLift' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '按住放大溢出没删干净'; exit 1; fi
+          if grep -qF 'BorderRadius.circular(28)' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '胶囊又变回方角了'; exit 1; fi
+          # 4. pill 缩到比一格小（iBox 尺寸）
+          grep -qF 'final capW = capWidth * 0.88;' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -qF 'final capH = baseH - 14;' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -qF 'left: capX,' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -qF 'width: capW,' build-src/lib/ui/widgets/glass_tab_bar.dart
+
+          echo '---- +167 自检 ----'
+          # 完全照 iBox 收敛：极简通透，去光晕/去放大/去水球
+          grep -qF 'final capH = baseH - 14;' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -qF 'final capW = capWidth * 0.88;' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -qF 'final capX = capLeft + (capWidth - capW) / 2;' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -qF 'final capY = GlassTabBar._pad + (baseH - capH) / 2;' build-src/lib/ui/widgets/glass_tab_bar.dart
+          grep -qF 'alpha: _pressed ? 0.52 : 0.42,' build-src/lib/ui/widgets/glass_tab_bar.dart
+          if grep -qF '_haloColors' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '还带彩虹光晕'; exit 1; fi
+          if grep -qF '_squash' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '还带水球动效'; exit 1; fi
+          if grep -qF 'final grow =' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '还会按住放大'; exit 1; fi
+          if grep -qF 'final scale = selected && pressed' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '图标还会放大'; exit 1; fi
+          if grep -qF 'left: capX,' build-src/lib/ui/widgets/glass_tab_bar.dart && grep -qF 'height: 2,' build-src/lib/ui/widgets/glass_tab_bar.dart; then echo '边框光晕条还在'; exit 1; fi
+
+          echo '---- +168 自检 ----'
+          # iOS 26+ 底栏换系统原生 UITabBar（真 Liquid Glass），旧系统保留手绘回退
+          grep -qF 'native_liquid_glass: ^0.3.1' build-src/pubspec.yaml
+          grep -qF "import 'package:native_liquid_glass/native_liquid_glass.dart';" build-src/lib/ui/shell/app_shell.dart
+          grep -qF 'glass && NativeLiquidGlassUtils.supportsLiquidGlass' build-src/lib/ui/shell/app_shell.dart
+          grep -qF 'LiquidGlassTabBar(' build-src/lib/ui/shell/app_shell.dart
+          grep -qF 'NativeLiquidGlassIcon.sfSymbol(_sfSymbol(tab))' build-src/lib/ui/shell/app_shell.dart
+          grep -qF 'iosBadgeValue: tab == AppTab.mine ? badge : null,' build-src/lib/ui/shell/app_shell.dart
+          grep -qF 'String _sfSymbol(AppTab tab)' build-src/lib/ui/shell/app_shell.dart
+          grep -qF "AppTab.explore => 'compass.fill'," build-src/lib/ui/shell/app_shell.dart
+          # 低于 26 的系统仍要能回退到手绘胶囊，不能把老系统底栏弄丢
+          if ! grep -qF '? GlassTabBar(' build-src/lib/ui/shell/app_shell.dart; then echo '手绘底栏回退丢了'; exit 1; fi
+          # 构建必须切 Xcode 26 SDK，否则原生玻璃材质编译不过
+          grep -qF 'ls -d /Applications/Xcode_26*.app' .github/workflows/build-intel.yml
+
+          echo '---- +169 自检 ----'
+          # 手绘玻璃回退仍在（+170 回退原生容器后同样要求）
+          grep -qF 'filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),' build-src/lib/ui/theme/glass.dart
+          # 「发现」图标走 Material 图标栅格化，原生底栏不再丢图标
+          grep -qF 'NativeLiquidGlassIcon.iconData(tab.icon)' build-src/lib/ui/shell/app_shell.dart
+          grep -qF 'NativeLiquidGlassIcon.iconData(tab.selectedIcon)' build-src/lib/ui/shell/app_shell.dart
+          # 外观页不再提供 Liquid Glass 开关
+          if grep -qF "title: 'Liquid Glass 外观'" build-src/lib/ui/settings/appearance_settings.dart; then echo '外观开关还在'; exit 1; fi
+          grep -qF 'bool get liquidGlass => !pureBlack;' build-src/lib/local_store.dart
+
+          echo '---- +173 自检 ----'
+          # 深色发灰 / 内容溢出框外 / 详情页闪白线：全 App 原生玻璃容器撤掉，回手绘
+          if grep -qF 'LiquidGlassContainer(' build-src/lib/ui/theme/glass.dart; then echo '原生玻璃容器又回来了'; exit 1; fi
+          if grep -qF 'NativeLiquidGlassUtils.supportsLiquidGlass' build-src/lib/ui/theme/glass.dart; then echo '玻璃容器又走原生通道了'; exit 1; fi
+          # 发现图标给 24pt，别再撑满整格
+          grep -qF 'iconSize: tab == AppTab.explore ? 24 : null,' build-src/lib/ui/shell/app_shell.dart
+          # 纯黑深色模式已移除
+          if grep -qF "title: '纯黑深色模式'" build-src/lib/ui/settings/appearance_settings.dart; then echo '纯黑开关还在'; exit 1; fi
+          grep -qF 'bool get pureBlack => false;' build-src/lib/local_store.dart
+
+          echo '---- +174 自检 ----'
+          # iOS VideoToolbox 原始帧硬解直通（只影响 iOS，其他端保持原解码方式）
+          test -f build-src/native/ios_mpv/build.py
+          test -f build-src/native/ios_mpv/pixelbuffer.inc
+          test -f build-src/native/ios_mpv/stage_test_app.py
+          test -f build-src/native/ios_mpv/Mpv.device
+          test -f build-src/packages/media_kit_video/ios/Classes/plugin/TextureVideoToolbox.swift
+          grep -qF 'guoapp-ios-pixelbuffer' build-src/scripts/build_ios.py
+          grep -qF 'GuoApp iOS pixel-buffer backend' build-src/ios/Podfile
+          grep -qF "'videotoolbox,videotoolbox-copy'" build-src/lib/playback_session.dart
+          grep -qF 'enum TelevisionDecoder { optimized, hardwareDirect' build-src/lib/playback_preferences.dart
+          grep -qF "TelevisionDecoder.hardwareDirect: '硬解（直通）'" build-src/lib/ui/settings/settings_sections.dart
+          grep -qF 'TextureVideoToolbox(handle: handle' build-src/packages/media_kit_video/ios/Classes/plugin/common/VideoOutput.swift
+          # 选集时长卡在「32/35 集」：失败批强制重测
+          grep -qF 'force: round > 0' build-src/lib/episode_durations.dart
+          grep -qF "'force': force" build-src/lib/core_bridge.dart
+          grep -qF '最后一批偶发失败会强制重测' build-src/test/episode_durations_test.dart
+          # +175：批内「部分集失败」也重试（不只是整批全 0），修 31-35 里缺 3 集的场景
+          grep -qF 'failed.add(episode);' build-src/lib/episode_durations.dart
+          grep -qF '批内部分集偶发失败会强测补齐' build-src/test/episode_durations_test.dart
+          grep -qF 'durationFlakyRequests' build-src/test/support/fakes.dart
+          grep -qF 'nativeDurationRetryAfter = 90 * time.Second' build-src/native/core/app_durations.go
+          # +176：统计链路抓 media.URL 主列表按 #EXTINF 求和（与播放页同路径），修 32/35
+          grep -qF 'engine.downloader.fetchMediaPlaylist(ctx, media.URL, media.Referer)' build-src/native/core/app_durations.go
+          grep -qF 'if fromMaster := M3u8Duration(playlist); fromMaster > 0' build-src/native/core/app_durations.go
+          grep -qF 'TestProbeChapterDurationFetchesMasterPlaylist' build-src/native/core/app_durations_test.go
+          # +177：播放页解析真值回写时长缓存 → 退出后 rescan 补齐，修 32/35
+          grep -qF 'stream.duration.listen(_rememberDuration)' build-src/lib/playback_session.dart
+          grep -qF 'repository.saveDurations(detail.drama' build-src/lib/playback_session.dart
+          grep -qF "case \"saveDurations\":" build-src/native/core/app_runtime.go
+          grep -qF 'func (engine *nativeEngine) nativeSaveDurations' build-src/native/core/app_durations.go
+          grep -qF 'rescanDurations(details)' build-src/lib/ui/detail/detail_page.dart
+          grep -qF '统计拿不到的集，播放页回写后 rescan 补齐到 35/35' build-src/test/episode_durations_test.dart
+          # +177：「我的」页最近观看卡片长按删除
+          grep -qF '_confirmRemoveHistory(context, entry)' build-src/lib/ui/mine/mine_page.dart
+          grep -qF 'store.removeHistory({entry.drama.id})' build-src/lib/ui/mine/mine_page.dart
+          # +178：个别集只有直链 MP4（91短剧 2589 的 15/16/18），按 mvhd 求时长补齐 32/35
+          grep -qF 'func (d *Downloader) fetchMP4Duration' build-src/native/core/network_media.go
+          grep -qF 'isMP4MediaURL(media.URL)' build-src/native/core/app_durations.go
+          grep -qF 'engine.downloader.fetchMP4Duration(ctx, media.URL, media.Referer)' build-src/native/core/app_durations.go
+          grep -qF 'TestProbeChapterDurationFetchesMP4Duration' build-src/native/core/app_durations_test.go
+          # +179：源失效报错写明站源、剧名、失效集号；普通失败也写明当前集
+          grep -qF 'String describeEpisodeNumbers' build-src/lib/episode_durations.dart
+          grep -qF '站点源失效或暂不可用，未计入' build-src/lib/episode_durations.dart
+          grep -qF 'String get _sourceEpisodeIdent' build-src/lib/playback_session.dart
+          grep -qF 'Future<String> _sourceFailureNote()' build-src/lib/playback_session.dart
+          grep -qF 'a dead source names the show, source and affected episodes' build-src/test/playback_session_test.dart
+          grep -qF '失效集号按升序去重写成一句' build-src/test/episode_durations_test.dart
+          # +180：柚子分集改版兼容 + 我的页外显已下载卡片
+          grep -qF 'RE_EPISODE_LINK_NEW' build-src/native/core/bundled/youzidj/main.js
+          grep -qF 'function isSeasonPreview' build-src/native/core/bundled/youzidj/main.js
+          grep -qF '"version": "1.2.4"' build-src/native/core/bundled/youzidj/manifest.json
+          cmp -s build-src/native/core/bundled/youzidj/main.js build-src/bundled-modules/youzidj/main.js
+          grep -qF 'Future<void> _confirmRemoveDownloads(' build-src/lib/ui/mine/mine_page.dart
+          grep -qF 'DownloadedDramaPage(' build-src/lib/ui/mine/mine_page.dart
+          # +180：野果换域，白名单与线路发现必须带新后缀
+          grep -qF 'const baseUrl = "https://c67564.sazilvyz.cc";' build-src/native/core/bundled/yeguo/main.js
+          grep -qF '".wgssxzmb.cc"' build-src/native/core/bundled/yeguo/main.js
+          grep -qF '"*.wgssxzmb.cc"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF '"version": "1.1.5"' build-src/native/core/bundled/yeguo/manifest.json
+          cmp -s build-src/native/core/bundled/yeguo/main.js build-src/bundled-modules/yeguo/main.js
+          cmp -s build-src/native/core/bundled/yeguo/manifest.json build-src/bundled-modules/yeguo/manifest.json
+          grep -qF 'access-v115' build-src/native/core/bundled/yeguo/main.js
+          if grep -qF 'access-v106' build-src/native/core/bundled/yeguo/main.js; then echo '野果接入缓存键没换，旧死域缓存还会生效'; exit 1; fi
+          # +181：震动增强 / 清空数据保留下载 / 删历史开关 / 我的页卡片补位 / 导出模块 / 柚子补季
+          grep -qF 'class AppHaptic' build-src/lib/haptics.dart
+          grep -qF "MethodChannel('duanju/haptic')" build-src/lib/haptics.dart
+          grep -qF 'CHHapticEngine' build-src/ios/Runner/AppDelegate.swift
+          grep -qF 'name: "duanju/haptic"' build-src/ios/Runner/AppDelegate.swift
+          grep -qF 'Future<void> _pullRefresh()' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'AppHaptic.heavy()' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'download-location.json' build-src/lib/storage_cleanup.dart
+          grep -qF 'keep.contains(path.canonicalize(entity.path))' build-src/lib/storage_cleanup.dart
+          grep -qF '已下载的视频会保留' build-src/lib/ui/settings/storage_view.dart
+          if grep -qF '在主页底栏显示历史' build-src/lib/ui/settings/appearance_settings.dart; then echo '外观页历史开关没删干净'; exit 1; fi
+          if grep -qF "title: '已下载'" build-src/lib/ui/mine/mine_page.dart; then echo '我的页已下载标题行没删干净'; exit 1; fi
+          grep -qF 'onExport' build-src/lib/ui/settings/modules_view.dart
+          grep -qF 'case "exportModule"' build-src/native/core/app_runtime.go
+          grep -qF 'func (engine *nativeEngine) exportModule' build-src/native/core/module_index.go
+          grep -qF 'function seasonMap()' build-src/native/core/bundled/youzidj/main.js
+          grep -qF 'function expandSeasons(items, fresh)' build-src/native/core/bundled/youzidj/main.js
+          grep -qF '"version": "1.2.4"' build-src/native/core/bundled/youzidj/manifest.json
+          cmp -s build-src/native/core/bundled/youzidj/main.js build-src/bundled-modules/youzidj/main.js
+          cmp -s build-src/native/core/bundled/youzidj/manifest.json build-src/bundled-modules/youzidj/manifest.json
+          # +182：导出自选位置 / 单站源初始化 / 联想两字起 + 第二次搜索才给
+          grep -qF "dialogTitle: '保存模块安装包'" build-src/lib/ui/settings/modules_view.dart
+          grep -qF 'final bytes = await File(staged).readAsBytes();' build-src/lib/ui/settings/modules_view.dart
+          if grep -qF "存到「文件 > guoapp-modules」" build-src/lib/ui/settings/modules_view.dart; then echo '模块导出固定路径没删干净'; exit 1; fi
+          grep -qF 'func (engine *nativeEngine) resetSourceData' build-src/native/core/app_reset_source.go
+          grep -qF 'case "resetSource"' build-src/native/core/app_runtime.go
+          grep -qF 'func nativeClearSuggestions' build-src/native/core/app_suggestions.go
+          grep -qF 'Future<Map<String, int>> resetSource(String id)' build-src/lib/core_bridge.dart
+          grep -qF 'Future<void> resetSourceStats(String id)' build-src/lib/local_store.dart
+          grep -qF 'int get sourceResetSeq' build-src/lib/local_store.dart
+          grep -qF 'void forgetSource(String id)' build-src/lib/explore_feed.dart
+          grep -qF "tooltip: '初始化数据'" build-src/lib/ui/settings/sources_view.dart
+          grep -qF 'int get searchCount' build-src/lib/local_store.dart
+          grep -qF "'searchCount': searchCount + 1," build-src/lib/local_store.dart
+          grep -qF 'bool get _allowSuggestions => widget.store.searchCount >= 1;' build-src/lib/ui/search/search_page.dart
+          grep -qF '!_allowSuggestions ||' build-src/lib/ui/search/search_page.dart
+          grep -qF 'query.runes.length < 2' build-src/lib/ui/search/search_page.dart
+          # +182：追剧拖动排序 / 全站源更新提示
+          grep -qF 'Future<void> reorderFavorites(List<String> ids)' build-src/lib/local_store.dart
+          grep -qF 'DragTarget<Object>' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'builder: (context, candidate, _) => Stack(' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'void _moveDrama(String id, int target, List<Drama> shown)' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'enableLongPress' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'onAcceptWithDetails' build-src/lib/ui/follow/follow_page.dart
+          # +185：拖动点收到右上角把手，卡片主体恢复可下滑滚动
+          grep -qF 'Widget _dragHandle(Drama drama, bool selected, double tileWidth)' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'right: 6,' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'Icons.drag_indicator' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'builder: (context, candidate, _) => Stack(' build-src/lib/ui/follow/follow_page.dart
+          grep -qF '按住卡片右上角把手拖动，松手换位' build-src/lib/ui/follow/follow_page.dart
+          # +183：签名地址过期优先重新解析，避免切共享签名的线路耗尽后进黑屏
+          grep -qF 'final expiring = plan.expiresAt > 0;' build-src/lib/playback_recovery.dart
+          grep -qF 'if ((preferRefresh || expiring) && !_refreshed)' build-src/lib/playback_recovery.dart
+          grep -qF 'if (recovery == PlaybackRecoveryAction.refresh && plan.expiresAt > 0)' build-src/lib/playback_session.dart
+          grep -qF '_recovery.reset();' build-src/lib/playback_session.dart
+          # +186：追剧换位不再颠倒；模块页与站源管理页按面板顺序排
+          grep -qF 'for (final id in display.reversed)' build-src/lib/local_store.dart
+          grep -qF 'List<T> orderBySourcePanel<T>(' build-src/lib/local_store.dart
+          grep -qF 'widget.store.orderBySourcePanel(_modules!, (module) => module.id)' build-src/lib/ui/settings/modules_view.dart
+          grep -qF 'store.orderBySourcePanel(SourceSite.values, (site) => site.id)' build-src/lib/ui/settings/sources_view.dart
+          # +186/+187/+189：统计数字不再封顶，内置与第三方统一三十万上限
+          grep -qF 'static const _recountBudget = Duration(hours: 2);' build-src/lib/explore_feed.dart
+          grep -qF 'static const _rebuildPages = 300000;' build-src/lib/explore_feed.dart
+          grep -qF 'const factsSeenLimit = 300000;' build-src/lib/source_stats.dart
+          grep -qF 'final ids = _tail(known, factsSeenLimit);' build-src/lib/source_stats.dart
+          grep -qF 'final limit = factsSeenLimit;' build-src/lib/explore_feed.dart
+          grep -qF 'known.length > factsSeenLimit * 2' build-src/lib/explore_feed.dart
+          if grep -qE 'factsSeenLimitUnbounded|bundledSourceIds|_seenLimit' build-src/lib/source_stats.dart build-src/lib/explore_feed.dart; then echo '旧上限分流没删干净'; exit 1; fi
+          if grep -q '1500' build-src/lib/source_stats.dart build-src/lib/explore_feed.dart; then echo '旧 1500 口径没删干净'; exit 1; fi
+          # +188/+189：原生目录缓存上限与统计口径对齐，避免刷新/切源后从十几万掉回上限
+          grep -qF 'const nativeCatalogMaxBytes = 512 << 20' build-src/native/core/app_persistence.go
+          grep -qF 'const nativeCatalogMaxItems = 300000' build-src/native/core/app_persistence.go
+          grep -qF '512 MiB' build-src/native/core/app_persistence.go
+          if grep -qE 'nativeCatalogMaxItems = (5000|100000)|nativeCatalogMaxBytes = (32|128) << 20' build-src/native/core/app_persistence.go; then echo '原生目录缓存上限没放开'; exit 1; fi
+          if grep -qE 'factsSeenLimit = 100000|_recountPages = 100000|_rebuildPages = 100000' build-src/lib/source_stats.dart build-src/lib/explore_feed.dart; then echo 'Dart 统计上限还停在十万'; exit 1; fi
+
+          # +196：播放链路整体还原到 +191，删除 +192 的播放直连与字节看门狗
+          grep -qF 'const nativePrefetchAhead = 3' build-src/native/core/app_stream.go
+          grep -qF 'func (stream *nativeStreamServer) nativeRequest(request *http.Request) (*http.Response, error) {' build-src/native/core/app_stream.go
+          grep -qF 'response, err := stream.nativeRequest(upstream)' build-src/native/core/app_stream.go
+          if grep -qE 'nativeUpstream|nativePreferProxy|nativeNoteDirectSpeed|nativeWaitForLoad|nativeProgress|playbackDirectClient|nativeStreamProgress' build-src/native/core/app_stream.go build-src/native/core/network_media.go build-src/native/core/app_runtime.go build-src/native/core/app_playback_routes.go; then echo '播放直连残留'; exit 1; fi
+          if [ -e build-src/native/core/app_stream_route_test.go ]; then echo '播放直连测试残留'; exit 1; fi
+          grep -qF "_recover(waiting ? 'seek_stalled' : 'position_stalled', idle: idle)," build-src/lib/playback_session.dart
+          if grep -qE '_watchSeekProgress|streamProgress' build-src/lib/playback_session.dart build-src/lib/core_bridge.dart; then echo '拖动字节看门狗残留'; exit 1; fi
+          if grep -qE 'seekDataTimeout|seekHardTimeout' build-src/lib/playback_recovery.dart; then echo '拖动字节超时残留'; exit 1; fi
+          if grep -qE 'case "streamProgress"|nativeStreamProgress' build-src/native/core/app_runtime.go build-src/native/core/app_playback_routes.go; then echo '流服务字节路由残留'; exit 1; fi
+          # +192：第三方站源作品数超过 5 万，顶栏写「共 5万+ 部」
+          grep -qF 'static const int thirdPartyHuge = 50000;' build-src/lib/source_stats.dart
+          grep -qF "return '共 5万+ 部';" build-src/lib/source_stats.dart
+          grep -qF 'String headlineFor({bool thirdParty = false})' build-src/lib/source_stats.dart
+          grep -qF 'headlineFor(thirdParty: source.thirdParty)' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'final bool thirdParty;' build-src/lib/models.dart
+          grep -qF 'info.ThirdParty = !isBundledModule(id)' build-src/native/core/app_source_list.go
+          grep -qF '第三方站源超过 5 万' build-src/test/source_facts_test.dart
+          # +195：站源初始化提到首页顶栏，并在初始化时删除该站源观看记录
+          grep -qF 'Future<void> confirmSourceReset(' build-src/lib/ui/settings/sources_view.dart
+          grep -qF 'confirmSourceReset(' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'Icons.restart_alt_rounded' build-src/lib/ui/explore/explore_page.dart
+          awk '/leading: \[/ {inside=1; next} inside && /Icons\.restart_alt_rounded/ {r=NR} inside && /Icons\.visibility_(off_)?rounded/ {v=NR} inside && /\],/ {inside=0} END {if (r == 0 || v == 0 || r >= v) exit 1}' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'SourceSite.isAvailable(source.id)' build-src/lib/ui/explore/explore_page.dart
+          # +197：撤销 +195 初始化删观看记录，初始化只清统计快照
+          if grep -qE 'entry.drama.source != id|_saveHistory\(kept\)' build-src/lib/local_store.dart; then echo '初始化删观看记录残留'; exit 1; fi
+          grep -qF '其它站源、观看记录、追剧、收藏和已下载视频都不会被删除。' build-src/lib/ui/settings/sources_view.dart
+          if grep -qF '统计快照和观看记录' build-src/lib/ui/settings/sources_view.dart; then echo '初始化确认文案残留'; exit 1; fi
+
+          # +196 引入换域，+201 的野果升到 1.0.8 并保留落地页域名探针
+          grep -qF '"version": "1.1.5"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF 'access-v115' build-src/bundled-modules/yeguo/main.js
+          grep -qF 'const transitLinePattern' build-src/bundled-modules/yeguo/main.js
+          grep -qF 'probeTransitDomains(' build-src/bundled-modules/yeguo/main.js
+          grep -qF '.wgssxzmb.cc' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '*.wgssxzmb.cc' build-src/bundled-modules/yeguo/manifest.json
+          diff -q build-src/bundled-modules/yeguo/main.js build-src/native/core/bundled/yeguo/main.js
+          diff -q build-src/bundled-modules/yeguo/manifest.json build-src/native/core/bundled/yeguo/manifest.json
+
+          # +197：设置存储层级压平，点「存储」直接显示原存储空间内容
+          grep -qF 'SettingsGroup.storage => StorageView(store: store),' build-src/lib/ui/settings/settings_sections.dart
+          if grep -qF "open('存储空间', (_) => StorageView(store: store))" build-src/lib/ui/settings/settings_sections.dart; then echo '存储中间入口残留'; exit 1; fi
+          grep -qF 'body: group == SettingsGroup.storage' build-src/lib/ui/settings/settings_page.dart
+          grep -qF 'final content = _group == SettingsGroup.storage' build-src/lib/ui/settings/settings_page.dart
+          grep -qF "import 'storage_view.dart';" build-src/lib/ui/settings/settings_page.dart
+
+          # +200：回退到 +197 功能基线，仅保留两条跨源更新提示改动与已安装站源初始化按钮
+          grep -qF 'backgroundColor: dialogFill,' build-src/lib/ui/theme/app_theme.dart
+          grep -qF 'modalBackgroundColor: dialogFill,' build-src/lib/ui/theme/app_theme.dart
+          grep -qF 'Set<String>? ids' build-src/lib/follow_updater.dart
+          grep -qF 'ids: _visibleIds()' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'refresh(force: force, ids: ids)' build-src/lib/ui/shell/app_shell.dart
+          grep -qF "import 'sources_view.dart';" build-src/lib/ui/settings/modules_view.dart
+          grep -qF 'onReset: enabled' build-src/lib/ui/settings/modules_view.dart
+          grep -qF 'confirmSourceReset(' build-src/lib/ui/settings/modules_view.dart
+          grep -qF "tooltip: '初始化数据'" build-src/lib/ui/settings/modules_view.dart
+          # 回退项必须确实不在包里
+          if grep -qF 'backgroundImagePath' build-src/lib/local_store.dart; then echo '背景图残留'; exit 1; fi
+          if grep -qF 'hasBackgroundImage' build-src/lib/ui/theme/app_theme.dart; then echo '背景图主题残留'; exit 1; fi
+          grep -qF '"version": "1.2.4"' build-src/bundled-modules/youzidj/manifest.json
+          grep -qF '"version": "1.1.5"' build-src/bundled-modules/yeguo/manifest.json
+
+          # ---- 2.0.0+218：移除黑桃 + 野果 1.0.8 / 柚子 1.2.2 ----
+          test ! -d build-src/bundled-modules/heitao
+          test ! -d build-src/native/core/bundled/heitao
+          if grep -q 'heitaodj.com' build-src/pubspec.yaml; then echo '黑桃残留'; exit 1; fi
+          grep -qF '"heitao":       "5dca834bdafccaab3dbad4f735e57f8b1161080281977bffb7ad35f15d1f4d7b"' build-src/native/core/module_bundled.go
+          grep -qF 'retireBundledModulesLocked' build-src/native/core/module_bundled.go
+          grep -qF '"version": "1.1.5"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.1.5"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF '.mwfygywc.cc' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '.yccmvuqg.cc' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '.mwfygywc.cc' build-src/bundled-modules/yeguo/main.js
+          grep -qF '.yccmvuqg.cc' build-src/bundled-modules/yeguo/main.js
+          grep -qF '"version": "1.2.4"' build-src/bundled-modules/youzidj/manifest.json
+          grep -qF '"version": "1.2.4"' build-src/native/core/bundled/youzidj/manifest.json
+          grep -qF 'drama-season-row' build-src/bundled-modules/youzidj/main.js
+          grep -qF 'RE_SEASON_ROW' build-src/bundled-modules/youzidj/main.js
+          cmp -s build-src/bundled-modules/yeguo/main.js build-src/native/core/bundled/yeguo/main.js
+          cmp -s build-src/bundled-modules/youzidj/main.js build-src/native/core/bundled/youzidj/main.js
+
+
+          # ---- 2.0.0+218：背景随色板 / 网页跳转 / 移除跨源 / 搜索过滤 / 时长提速 ----
+          # 1) 背景跟随预设色板：seed 混进 scaffold 背景，纯黑模式不受影响
+          grep -qF 'Color.lerp(seeded.surface, seed, dark ? 0.12 : 0.055)' build-src/lib/ui/theme/app_theme.dart
+          grep -qF 'scaffoldBackgroundColor: background,' build-src/lib/ui/theme/app_theme.dart
+          grep -qF 'backgroundColor: background,' build-src/lib/ui/theme/app_theme.dart
+          # 2) 站源管理有网页跳转按钮，详情页的跳转按钮已删除
+          grep -qF 'launchUrl(' build-src/lib/ui/settings/sources_view.dart
+          if grep -qF 'tooltip: 在浏览器中打开' build-src/lib/ui/detail/detail_page.dart; then echo '详情页跳转网页按钮残留'; exit 1; fi
+          if grep -qF '_openWebsite' build-src/lib/ui/detail/detail_page.dart; then echo '详情页跳转网页方法残留'; exit 1; fi
+          # 3) 全站更新提示功能整体移除：源文件、测试、UI 入口都不在
+          test ! -f build-src/lib/cross_source_follow.dart
+          test ! -f build-src/test/cross_source_follow_test.dart
+          if grep -qF 'cross_source_follow' build-src/lib/ui/follow/follow_page.dart build-src/lib/ui/shell/app_shell.dart; then echo '跨源提示引用残留'; exit 1; fi
+          if grep -qF 'onCrossRefresh' build-src/lib/ui/follow/follow_page.dart build-src/lib/ui/shell/app_shell.dart; then echo '跨源刷新回调残留'; exit 1; fi
+          if grep -qF 'observeCrossSource' build-src/lib/local_store.dart; then echo '跨源观察接口残留'; exit 1; fi
+          # 4) 全站搜索站源过滤：持久化 + 按钮提示 + 结果过滤
+          grep -qF 'List<String> get excludedSearchSources' build-src/lib/local_store.dart
+          grep -qF 'Future<void> setExcludedSearchSources(List<String> ids)' build-src/lib/local_store.dart
+          grep -qF '全站·过滤' build-src/lib/ui/search/search_page.dart
+          grep -qF "tooltip: '选择要过滤的站源'" build-src/lib/ui/search/search_page.dart
+          grep -qF 'if (!excluded.contains(item.source)) item,' build-src/lib/ui/search/search_page.dart
+          grep -qF 'if (!excluded.contains(issue.source)) issue,' build-src/lib/ui/search/search_page.dart
+          grep -qF 'class _SourceFilterSheet' build-src/lib/ui/search/search_page.dart
+          # 5) 时长统计提速：单集限时 + 冷却缩短（429 兜底已撤销，交给模块修）
+          grep -qF 'nativeDurationProbeTimeout = 15 * time.Second' build-src/native/core/app_durations.go
+          grep -qF 'nativeDurationRetryAfter = 90 * time.Second' build-src/native/core/app_durations.go
+          grep -qF 'context.WithTimeout(ctx, nativeDurationProbeTimeout)' build-src/native/core/app_durations.go
+          # 保留的既有能力不受影响
+          grep -qF 'backgroundColor: dialogFill,' build-src/lib/ui/theme/app_theme.dart
+          grep -qF 'modalBackgroundColor: dialogFill,' build-src/lib/ui/theme/app_theme.dart
+          grep -qF 'onReset: enabled' build-src/lib/ui/settings/modules_view.dart
+          grep -qF "tooltip: '初始化数据'" build-src/lib/ui/settings/modules_view.dart
+
+          # ---- 2.0.0+218 反馈：野果 1.0.9 内置 / 按钮移位 / 勾选即过滤 / 撤销 429 兜底 ----
+          grep -qF '"version": "1.1.5"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"version": "1.1.5"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF 'const baseUrl = "https://c67564.sazilvyz.cc";' build-src/bundled-modules/yeguo/main.js
+          grep -qF 'access-v115' build-src/bundled-modules/yeguo/main.js
+          cmp -s build-src/bundled-modules/yeguo/main.js build-src/native/core/bundled/yeguo/main.js
+          if grep -qF 'onOpenWebsite' build-src/lib/ui/settings/modules_view.dart; then echo '网页按钮还在已安装站源列表'; exit 1; fi
+          if grep -qF 'url_launcher' build-src/lib/ui/settings/modules_view.dart; then echo '网页按钮依赖还在已安装站源列表'; exit 1; fi
+          grep -qF 'value: _excluded.contains(site.id)' build-src/lib/ui/search/search_page.dart
+          grep -qF "child: const Text('全不选')" build-src/lib/ui/search/search_page.dart
+          if grep -qF 'value: !_excluded.contains(site.id)' build-src/lib/ui/search/search_page.dart; then echo '搜索过滤勾选语义没反转'; exit 1; fi
+          if grep -qF 'status != http.StatusTooManyRequests' build-src/native/core/network_media.go; then echo '429 兜底没撤销'; exit 1; fi
+          grep -qF 'status != http.StatusForbidden && status != http.StatusUnauthorized' build-src/native/core/network_media.go
+          grep -qF 'nativeDurationProbeTimeout = 15 * time.Second' build-src/native/core/app_durations.go
+          grep -qF 'nativeDurationRetryAfter = 90 * time.Second' build-src/native/core/app_durations.go
+          if grep -qF '其他站源更新' build-src/lib/ui/theme/app_theme.dart; then echo '跨源提示注释残留'; exit 1; fi
+
+          # ---- 2.0.0+218 反馈：模块清单 skipDurations 关闭选集时长统计 ----
+          grep -qF 'SkipDurations      bool     `json:"skipDurations"`' build-src/native/core/module_loader.go
+          grep -qF 'SkipDurations:      module.manifest.SkipDurations,' build-src/native/core/module_loader.go
+          grep -qF 'SkipDurations      bool' build-src/native/core/provider_registry.go
+          grep -qF 'SkipDurations bool `json:"skipDurations,omitempty"`' build-src/native/core/app_source_list.go
+          grep -qF 'SkipDurations: descriptor.SkipDurations,' build-src/native/core/app_source_list.go
+          grep -qF 'registeredDescriptor(input.Drama.Source); ok && descriptor.SkipDurations' build-src/native/core/app_durations.go
+          grep -qF 'TestSkipDurationsManifestFlag' build-src/native/core/module_script_test.go
+          grep -qF 'skipDurations: json['"'"'skipDurations'"'"'] == true,' build-src/lib/models.dart
+          grep -qF '_all.any((site) => site.id == id && site.skipDurations);' build-src/lib/models.dart
+          grep -qF 'if (SourceSite.skipsDurations(drama.source)) {' build-src/lib/episode_durations.dart
+          grep -qF 'episodes.isEmpty || SourceSite.skipsDurations(drama.source)' build-src/lib/core_bridge.dart
+          grep -qF "if (SourceSite.skipsDurations(detail.drama.source)) return '';" build-src/lib/playback_session.dart
+          grep -qF 'skipDurations 站源完全不统计时长' build-src/test/episode_durations_test.dart
+          grep -qF "import '../../source_color.dart';" build-src/lib/ui/search/search_page.dart
+          grep -qF 'widget.store.orderBySourcePanel(' build-src/lib/ui/search/search_page.dart
+          grep -qF 'style: TextStyle(color: sourceColor(context, site.name)),' build-src/lib/ui/search/search_page.dart
+
+          # ---- 2.0.0+218 反馈：模块声明浏览器验证入口，Cookie 注入请求并解除 429 冷却 ----
+          grep -qF 'VerifyURL          string   `json:"verifyUrl"`' build-src/native/core/module_loader.go
+          grep -qF 'VerifyURL:          module.manifest.VerifyURL,' build-src/native/core/module_loader.go
+          grep -qF 'VerifyURL          string' build-src/native/core/provider_registry.go
+          grep -qF 'VerifyURL string `json:"verifyUrl,omitempty"`' build-src/native/core/app_source_list.go
+          grep -qF 'VerifyURL:     descriptor.VerifyURL,' build-src/native/core/app_source_list.go
+          grep -qF 'case "loginCookie":' build-src/native/core/app_runtime.go
+          grep -qF 'input.CookieDomain, input.Cookie)' build-src/native/core/app_runtime.go
+          grep -qF 'case "clearSourceBackoff":' build-src/native/core/app_runtime.go
+          grep -qF 'func (engine *nativeEngine) clearSourceBackoffAction' build-src/native/core/source_verify.go
+          grep -qF 'func (limiter *requestLimiter) clearBackoff' build-src/native/core/network_limiter.go
+          grep -qF 'if login := d.loginCookieFor(input.URL); login != "" {' build-src/native/core/provider_host.go
+          grep -qF '} else if login := d.loginCookieFor(candidate); login != "" {' build-src/native/core/provider_media.go
+          grep -qF 'TestLoginCookieDomainMatching' build-src/native/core/login_cookie_test.go
+          grep -qF "verifyUrl: json['verifyUrl'] as String? ?? ''," build-src/lib/models.dart
+          grep -qF 'Future<void> saveSourceCookies(String domain, String cookie) async {}' build-src/lib/core_bridge.dart
+          grep -qF "'action': 'clearSourceBackoff'" build-src/lib/core_bridge.dart
+          grep -qF 'class SourceVerifyView' build-src/lib/ui/settings/source_verify_view.dart
+          grep -qF "tooltip: '通过浏览器验证'" build-src/lib/ui/settings/sources_view.dart
+          grep -qF 'webview_flutter: ^4.14.1' build-src/pubspec.yaml
+
+          # ---- 2.0.0+218 反馈：顶栏重启模块只解除 429 / 验证冷却 ----
+          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'case "restartModule":' build-src/native/core/app_runtime.go
+          grep -qF 'func (engine *nativeEngine) restartModuleAction' build-src/native/core/app_restart_module.go
+          grep -qF 'engine.downloader.limiter.clearAllBackoffs()' build-src/native/core/app_restart_module.go
+          grep -qF 'func (limiter *requestLimiter) clearAllBackoffs' build-src/native/core/network_limiter.go
+          grep -qF 'return map[string]any{"ok": 1}, nil' build-src/native/core/app_restart_module.go
+          grep -qF 'Future<Map<String, int>> restartModule(String id) async => const {};' build-src/lib/core_bridge.dart
+          grep -qF "'action': 'restartModule'" build-src/lib/core_bridge.dart
+          grep -qF 'Future<void> confirmModuleRestart(' build-src/lib/ui/settings/sources_view.dart
+          ! grep -qF "tooltip: '重启模块（解除 429 / 播放器报错）'" build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'Icons.power_settings_new_rounded' build-src/lib/ui/explore/explore_page.dart
+          grep -qF '重启模块' build-src/CHANGELOG.md
+          if grep -qF '重启模块（429 / 源失效时）' build-src/lib/ui/settings/sources_view.dart build-src/lib/ui/settings/modules_view.dart; then echo '重启按钮还在设置页'; exit 1; fi
+          if grep -qF 'resetSourceData(source)' build-src/native/core/app_restart_module.go; then echo '重启模块还在清缓存'; exit 1; fi
+
+          # ---- 2.0.0+218 反馈：站源配色 24 格 + 搜索页下滑收键盘 + 野果 1.1.0 ----
+          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'const int _slotCount = 24;' build-src/lib/source_color.dart
+          grep -qF 'void installSourceColors(Iterable<String> names)' build-src/lib/source_color.dart
+          grep -qF 'installSourceColors(_all.map((site) => site.name));' build-src/lib/models.dart
+          grep -qF 'KeyboardDragDecision keyboardDragDecision(double startY, double currentY)' build-src/lib/ui/search/search_page.dart
+          grep -qF 'onPointerMove: _dismissPointerMove,' build-src/lib/ui/search/search_page.dart
+          grep -qF '"version": "1.1.5"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF 'c67564.sazilvyz.cc' build-src/bundled-modules/yeguo/main.js
+          grep -qF 'access-v115' build-src/bundled-modules/yeguo/main.js
+          cmp -s build-src/bundled-modules/yeguo/main.js build-src/native/core/bundled/yeguo/main.js
+          cmp -s build-src/bundled-modules/yeguo/manifest.json build-src/native/core/bundled/yeguo/manifest.json
+          test -f build-src/test/source_color_test.dart
+          test -f build-src/test/search_keyboard_drag_test.dart
+
+          # ---- 2.0.0+218 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
+          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
+          grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
+          grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'String? normalizeHomeUrl(String raw)' build-src/lib/models.dart
+          grep -qF 'final String homeUrl;' build-src/lib/models.dart
+          grep -qF 'normalizeHomeUrl(site.homeUrl)' build-src/lib/ui/settings/sources_view.dart
+          grep -qF 'sourceHomeURL(descriptor)' build-src/native/core/app_source_list.go
+          grep -qF 'Hosts:              module.manifest.Hosts,' build-src/native/core/module_loader.go
+          ! grep -qF 'Future<int> resetPlaybackFailures()' build-src/lib/playback_session.dart
+          ! grep -qF 'Future<bool> resetAfterModuleRestart()' build-src/lib/playback_session.dart
+          ! grep -qF 'final resetPlayers = await resetPlaybackFailures();' build-src/lib/ui/settings/sources_view.dart
+          ! grep -qF '清除播放器报错、重新取播放地址' build-src/lib/ui/settings/sources_view.dart
+          ! grep -qF "tooltip: '重启模块（解除 429 / 播放器报错）'" build-src/lib/ui/explore/explore_page.dart
+          test -f build-src/test/home_url_test.dart
+          test -f build-src/native/core/app_source_home_test.go
+
+          # ---- 2.0.0+218 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
+          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
+          grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
+          grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'String? normalizeHomeUrl(String raw)' build-src/lib/models.dart
+          grep -qF 'final String homeUrl;' build-src/lib/models.dart
+          grep -qF 'normalizeHomeUrl(site.homeUrl)' build-src/lib/ui/settings/sources_view.dart
+          grep -qF 'sourceHomeURL(descriptor)' build-src/native/core/app_source_list.go
+          grep -qF 'Hosts:              module.manifest.Hosts,' build-src/native/core/module_loader.go
+          ! grep -qF 'Future<int> resetPlaybackFailures()' build-src/lib/playback_session.dart
+          ! grep -qF 'Future<bool> resetAfterModuleRestart()' build-src/lib/playback_session.dart
+          ! grep -qF 'final resetPlayers = await resetPlaybackFailures();' build-src/lib/ui/settings/sources_view.dart
+          ! grep -qF '清除播放器报错、重新取播放地址' build-src/lib/ui/settings/sources_view.dart
+          ! grep -qF "tooltip: '重启模块（解除 429 / 播放器报错）'" build-src/lib/ui/explore/explore_page.dart
+          test -f build-src/test/home_url_test.dart
+          test -f build-src/native/core/app_source_home_test.go
+          # ---- 2.0.0+218 反馈：重启清播放器报错 / 封面视频流 / 野果 1.1.1 ----
+          ! grep -qF 'func (stream *nativeStreamServer) releaseAllForRestart()' build-src/native/core/app_stream.go
+          ! grep -qF 'stream.releaseAllForRestart()' build-src/native/core/app_restart_module.go
+          ! grep -qF 'engine.downloader.reloadModuleLocked(source)' build-src/native/core/app_restart_module.go
+          grep -qF 'bool isVideoCoverUrl(String url)' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF 'final class _CoverVideoLimiter' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF "import 'cover_video.dart';" build-src/lib/ui/widgets/cover_image.dart
+          grep -qF 'isVideoCoverUrl(drama.cover)' build-src/lib/ui/widgets/cover_backdrop.dart
+          test -f build-src/test/video_cover_test.dart
+          grep -qF '"version": "1.1.5"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF '"version": "1.1.5"' build-src/bundled-modules/yeguo/manifest.json
+
+          # ---- 2.0.0+218 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
+          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
+          grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
+          grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'String? normalizeHomeUrl(String raw)' build-src/lib/models.dart
+          grep -qF 'final String homeUrl;' build-src/lib/models.dart
+          grep -qF 'normalizeHomeUrl(site.homeUrl)' build-src/lib/ui/settings/sources_view.dart
+          grep -qF 'sourceHomeURL(descriptor)' build-src/native/core/app_source_list.go
+          grep -qF 'Hosts:              module.manifest.Hosts,' build-src/native/core/module_loader.go
+          ! grep -qF 'Future<int> resetPlaybackFailures()' build-src/lib/playback_session.dart
+          ! grep -qF 'Future<bool> resetAfterModuleRestart()' build-src/lib/playback_session.dart
+          ! grep -qF 'final resetPlayers = await resetPlaybackFailures();' build-src/lib/ui/settings/sources_view.dart
+          ! grep -qF '清除播放器报错、重新取播放地址' build-src/lib/ui/settings/sources_view.dart
+          ! grep -qF "tooltip: '重启模块（解除 429 / 播放器报错）'" build-src/lib/ui/explore/explore_page.dart
+          test -f build-src/test/home_url_test.dart
+          test -f build-src/native/core/app_source_home_test.go
+          # ---- 2.0.0+218 反馈：重启清播放器报错 / 封面视频流 / 野果 1.1.1 ----
+          ! grep -qF 'func (stream *nativeStreamServer) releaseAllForRestart()' build-src/native/core/app_stream.go
+          ! grep -qF 'stream.releaseAllForRestart()' build-src/native/core/app_restart_module.go
+          ! grep -qF 'engine.downloader.reloadModuleLocked(source)' build-src/native/core/app_restart_module.go
+          grep -qF 'bool isVideoCoverUrl(String url)' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF 'final class _CoverVideoLimiter' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF "import 'cover_video.dart';" build-src/lib/ui/widgets/cover_image.dart
+          grep -qF 'isVideoCoverUrl(drama.cover)' build-src/lib/ui/widgets/cover_backdrop.dart
+          test -f build-src/test/video_cover_test.dart
+          grep -qF '"version": "1.1.5"' build-src/native/core/bundled/yeguo/manifest.json
+          grep -qF '"version": "1.1.5"' build-src/bundled-modules/yeguo/manifest.json
+          # ---- 2.0.0+218 反馈：真正重建 Player 实例 / 清线路偏好 ----
+          ! grep -qF 'Future<Player> Function()? newPlayerBuilder;' build-src/lib/playback_session.dart
+          ! grep -qF '..newPlayerBuilder = _freshPlayer;' build-src/lib/ui/player/playback_handle.dart
+          ! grep -qF 'Future<Player> _freshPlayer()' build-src/lib/ui/player/playback_handle.dart
+          ! grep -qF 'await previous.stop();' build-src/lib/playback_session.dart
+          ! grep -qF 'previous.dispose()' build-src/lib/playback_session.dart
+          ! grep -qF 'await play(_index, position: position, restart: true);' build-src/lib/playback_session.dart
+          ! grep -qF 'func (d *Downloader) ForgetSite(source string)' build-src/native/core/provider_host.go
+          ! grep -qF 'engine.downloader.ForgetSite(source)' build-src/native/core/app_restart_module.go
+
+          # ---- 2.0.0+218 反馈：卡片静态封面 / 详情动态封面 ----
+          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'class CoverVideo' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF 'details: true,' build-src/lib/ui/detail/detail_page.dart
+
+          # ---- 2.0.0+218 反馈：详情页封面与正片互斥 ----
+          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'final class CoverVideoGate' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF '_paused.value = true;' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF 'static void resume() => _paused.value = false;' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF 'CoverVideoGate.addListener(_gateChanged);' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF 'CoverVideoGate.pause();' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'CoverVideoGate.resume();' build-src/lib/ui/detail/detail_page.dart
+          grep -qF "import '../widgets/cover_video.dart';" build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'isVideoCoverUrl(drama.cover)' build-src/lib/ui/widgets/cover_backdrop.dart
+
+          # ---- 2.0.0+218 反馈：直播封面鉴权 + 卡静态 + 不预开 ----
+          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'final String liveCover;' build-src/lib/models.dart
+          grep -qF "liveCover: json['liveCover'] as String? ?? ''," build-src/lib/models.dart
+          grep -qF 'LiveCover         string' build-src/native/core/models.go
+          grep -qF 'LiveCover      string' build-src/native/core/app_runtime.go
+          grep -qF 'LiveCover: drama.LiveCover' build-src/native/core/app_runtime.go
+          grep -qF 'this.details = false,' build-src/lib/ui/widgets/cover_image.dart
+          grep -qF 'final live = details && !imagesDisabled ? drama.liveCover :' build-src/lib/ui/widgets/cover_image.dart
+          grep -qF 'isVideoCoverUrl(details.drama.liveCover)' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'details: true,' build-src/lib/ui/detail/detail_page.dart
+          # ---- 2.0.0+218 反馈：封面预热秒出 + 直播详情页布局 ----
+          grep -qF 'final class CoverVideoPool' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF 'CoverVideoPool.take(widget.url)' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF 'CoverVideoPool.warm(' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'CoverVideoPool.clear();' build-src/lib/ui/detail/detail_page.dart
+          grep -qF "_isLiveModule(details.drama)) return _livePhonePage(details);" build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'Widget _livePhonePage(DramaDetails details)' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'if (!live && drama.episodes > 0)' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'Size(coverWidth, coverWidth * 4 / 3)' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'coverSize: coverSize, radius: 16' build-src/lib/ui/detail/detail_page.dart
+          # ---- 2.0.0+218 反馈：抢跑预热 / 历史冷进 / 追剧按钮 / 加载符号 ----
+          grep -qF 'final class LiveCoverRegistry' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF 'LiveCoverRegistry.remember(drama.id, drama.liveCover)' build-src/lib/ui/widgets/cover_image.dart
+          grep -qF 'LiveCoverRegistry.lookup(_details!.drama.id)' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'onPointerDown: (_) {' build-src/lib/ui/widgets/drama_grid.dart
+          grep -qF 'bool _firstFrame = false;' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF 'stream.buffering.listen' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF 'class DotSpinLoader' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF 'FollowPill(' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'border: false,' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'ring: false,' build-src/lib/ui/detail/detail_page.dart
+          # ---- 2.0.0+218 反馈：方角 / 滚动停稳预热 / 加载状态 ----
+          grep -qF 'backdropRadius: 28,' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'final state = warmed.state;' build-src/lib/ui/widgets/cover_video.dart
+          grep -qF '只留纯色底 + 圆点转圈' build-src/lib/ui/widgets/cover_image.dart
+          # ---- 2.0.0+218 追加：全站搜索过滤多套配置 ----
+          grep -qF 'class SearchFilterPreset' build-src/lib/local_store.dart
+          grep -qF 'saveSearchFilterPreset' build-src/lib/local_store.dart
+          grep -qF "'searchFilterPresets'" build-src/lib/local_store.dart
+          grep -qF 'InputChip(' build-src/lib/ui/search/search_page.dart
+          grep -qF '保存当前' build-src/lib/ui/search/search_page.dart
+          grep -qF '_presetBar(),' build-src/lib/ui/search/search_page.dart
+          # ---- 2.0.0+218：撤销滚动预热 / 跳转按钮进首页顶栏 ----
+          ! grep -qF '_prewarmIfCentered' build-src/lib/ui/widgets/drama_tile.dart
+          ! grep -qF 'Timer? _prewarmTimer' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'openSourceWebsite(context, source)' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'Icons.open_in_new_rounded' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'Future<void> openSourceWebsite' build-src/lib/ui/settings/sources_view.dart
+          # ---- 2.0.0+218 追加：计数放站名下方、玻璃不撑高 ----
+          grep -qF 'noteBelowTitle: true,' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'final bool noteBelowTitle;' build-src/lib/ui/widgets/page_header.dart
+          grep -qF 'noteBelowTitle: noteBelowTitle,' build-src/lib/ui/widgets/source_bar.dart
+          grep -qF 'SizedBox(height: 58, child: Center(child: row))' build-src/lib/ui/widgets/page_header.dart
+          # ---- 2.0.0+218：顶栏计数居中对齐站名 ----
+          grep -qF '// 2.0.0+218：计数居中对齐站名' build-src/lib/ui/widgets/page_header.dart
+          grep -qF 'crossAxisAlignment: CrossAxisAlignment.center,' build-src/lib/ui/widgets/page_header.dart
+          # ---- 2.0.0+218：撤销 +217 熄屏修复，改移植作者 #241 loopback 恢复 ----
+          ! grep -qF '_foregroundRecovery' build-src/lib/playback_session.dart
+          grep -qF '_diagnosticPlaybackTarget' build-src/lib/playback_session.dart
+          grep -qF 'ensureLoopback' build-src/native/core/app_playback_routes.go
+          grep -qF 'func (stream *nativeStreamServer) startLoopback' build-src/native/core/app_stream.go
+          grep -qF 'origin       string' build-src/native/core/app_stream.go
+          grep -qF 'session.origin + "/" + token' build-src/native/core/app_stream.go
+          grep -qF 'session.lanPlaylist(request, body)' build-src/native/core/app_stream.go
+          grep -qF 'localURL.EscapedPath()' build-src/native/core/app_cast.go
+          # ---- 2.0.0+218 追加：全站搜索过滤多套配置 ----
+          grep -qF 'class SearchFilterPreset' build-src/lib/local_store.dart
+          grep -qF 'saveSearchFilterPreset' build-src/lib/local_store.dart
+          grep -qF "'searchFilterPresets'" build-src/lib/local_store.dart
+          grep -qF 'InputChip(' build-src/lib/ui/search/search_page.dart
+          grep -qF '保存当前' build-src/lib/ui/search/search_page.dart
+          grep -qF '_presetBar(),' build-src/lib/ui/search/search_page.dart
+          # ---- 2.0.0+222：虚高声明数改显示「统计中...」伸缩动效 ----
+          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF "import 'counting_note.dart';" build-src/lib/ui/widgets/page_header.dart
+          grep -qF 'class CountingNote' build-src/lib/ui/widgets/counting_note.dart
+          grep -qF "label: '统计中'" build-src/lib/ui/widgets/counting_note.dart
+          grep -qF 'with SingleTickerProviderStateMixin' build-src/lib/ui/widgets/counting_note.dart
+          grep -qF '..repeat()' build-src/lib/ui/widgets/counting_note.dart
+          grep -qF 'math.sin(2 * math.pi * phase)' build-src/lib/ui/widgets/counting_note.dart
+          grep -qF 'const inflatedClaimSources' build-src/lib/source_stats.dart
+          grep -qF "'huangguo-video'" build-src/lib/source_stats.dart
+          grep -qF "'xduanju'" build-src/lib/source_stats.dart
+          grep -qF "'youzidj'" build-src/lib/source_stats.dart
+          grep -qF 'bool countingFor(String sourceId)' build-src/lib/source_stats.dart
+          grep -qF 'explore.facts.countingFor(source.id),' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'final bool countingNote;' build-src/lib/ui/widgets/page_header.dart
+          grep -qF 'Widget noteText(String text, TextStyle style)' build-src/lib/ui/widgets/page_header.dart
+          grep -qF 'color: noteColor ?? colors.primary,' build-src/lib/ui/widgets/page_header.dart
+          grep -qF 'final bool countingNote;' build-src/lib/ui/widgets/source_bar.dart
+          grep -qF 'final tvNote = countingNote' build-src/lib/ui/widgets/source_bar.dart
+          grep -qF 'countingNote: countingNote,' build-src/lib/ui/widgets/source_bar.dart
+          # ---- 2.0.0+222：静态封面限制只作用于 StripChat，其余站恢复装饰层 ----
+          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF "details: drama.source != 'stripchat'," build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'cover: exact' build-src/lib/ui/widgets/drama_tile.dart
+          ! grep -qF 'final coverLayers = <Widget>[cover];' build-src/lib/ui/widgets/drama_tile.dart
+          ! grep -qF 'child: IgnorePointer(child: VipBadge()),' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'if (decorations && (drama.badge.isNotEmpty || drama.episodes > 0))' build-src/lib/ui/widgets/cover_image.dart
+          grep -qF 'if (decorations && showScore && drama.score.isNotEmpty)' build-src/lib/ui/widgets/cover_image.dart
+          grep -qF 'if (decorations && drama.vip)' build-src/lib/ui/widgets/cover_image.dart
+          grep -qF 'const vipGold = Color(0xFFF6C86B);' build-src/lib/ui/widgets/cover_image.dart
+          # ---- 2.0.0+222：柚子模块页数边界刷新，修复整目录少算尾页 ----
+          grep -qF '"version": "1.2.4"' build-src/bundled-modules/youzidj/manifest.json
+          grep -qF 'var SECTION_REFRESH_KEY = "sections:refresh";' build-src/bundled-modules/youzidj/main.js
+          grep -qF 'function sectionRefreshDue()' build-src/bundled-modules/youzidj/main.js
+          grep -qF 'refreshSectionPages(false);' build-src/bundled-modules/youzidj/main.js
+          # ---- 2.0.0+222：重启模块回到 +207，只解除 429 ----
+          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'engine.downloader.limiter.clearAllBackoffs()' build-src/native/core/app_restart_module.go
+          grep -qF "tooltip: '重启模块（解除 429）'" build-src/lib/ui/explore/explore_page.dart
+          grep -qF '解除当前 429 / 浏览器验证冷却，让用户不必等冷却结束就能重试。' build-src/lib/ui/settings/sources_view.dart
+          grep -qF 'ensureLoopback' build-src/native/core/app_stream.go
+          grep -qF 'recordStreamListener' build-src/native/core/app_stream.go
+          grep -qF '"version": "1.1.5"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"*.zqpjyyqv.cc"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF '"*.gfbyhxcr.cc"' build-src/bundled-modules/yeguo/manifest.json
+          grep -qF 'access-v115' build-src/bundled-modules/yeguo/main.js
+
+          # ---- 2.0.0+231：柚子内置 1.2.4，多季标题按系列页权威季表 ----
+          grep -qF '"version": "1.2.4"' build-src/bundled-modules/youzidj/manifest.json
+          grep -qF '"version": "1.2.4"' build-src/native/core/bundled/youzidj/manifest.json
+          grep -qF 'var RE_TITLE_SEASON_SUFFIX' build-src/bundled-modules/youzidj/main.js
+          grep -qF 'var baseTitle = clip(clean(String(item.title || "").replace(RE_TITLE_SEASON_SUFFIX, "")), 512);' build-src/bundled-modules/youzidj/main.js
+          grep -qF '? baseTitle' build-src/bundled-modules/youzidj/main.js
+          grep -qF 'refreshSectionPages(false);' build-src/bundled-modules/youzidj/main.js
+
+          # ---- 2.0.0+231：单集喜欢红心，详情/选集长按切换 + 播放器按钮 ----
+          grep -qF 'const episodeHeartColor = Color(0xFFF04463);' build-src/lib/ui/widgets/episode_heart.dart
+          grep -qF 'String episodeMarkKey(String dramaId, String episodeId, int number)' build-src/lib/ui/widgets/episode_heart.dart
+          grep -qF 'Future<void> toggleEpisodeMark(String key)' build-src/lib/local_store.dart
+          grep -qF "'episodeMarks': episodeMarks.toList()," build-src/lib/local_store.dart
+          grep -qF "'episodeMarks': marks.whereType<String>().toList()," build-src/lib/local_store.dart
+          grep -qF 'String get _markKey => episodeMarkKey(' build-src/lib/ui/player/portrait_player_page.dart
+          grep -qF 'String get _markKey => episodeMarkKey(' build-src/lib/ui/player/landscape_player_page.dart
+          grep -qF 'String get _markKey => episodeMarkKey(' build-src/lib/ui/player/player_page.dart
+
+          # ---- 2.0.0+231：模块内置账号 → 内嵌验证页自动预填 ----
+          grep -qF 'json:"loginEmail"' build-src/native/core/module_loader.go
+          grep -qF 'json:"loginPassword,omitempty"' build-src/native/core/app_source_list.go
+          grep -qF 'final String loginEmail;' build-src/lib/models.dart
+          grep -qF 'loginPassword: site.loginPassword,' build-src/lib/ui/settings/sources_view.dart
+          grep -qF "fill('email', \$email);" build-src/lib/ui/settings/source_verify_view.dart
+          # ---- 2.0.0+231：红心保留白描边，播放界面按钮移到追剧旁 ----
+          grep -qF 'Widget episodeHeartMark({double size = 14}) => Stack(' build-src/lib/ui/widgets/episode_heart.dart
+          grep -qF 'Colors.white.withValues(alpha: 0.92)' build-src/lib/ui/widgets/episode_heart.dart
+          # ---- 2.0.0+231：首页卡片横竖切换 ----
+          grep -qF "'wideHomeCards'" build-src/lib/local_store.dart
+          grep -qF 'bool get wideHomeCards' build-src/lib/local_store.dart
+          grep -qF 'Future<void> setWideHomeCards(bool value)' build-src/lib/local_store.dart
+          grep -qF "'wideHomeCards': wideHomeCards," build-src/lib/local_store.dart
+          grep -qF 'Icons.crop_landscape_rounded' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'Icons.crop_portrait_rounded' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'final wideCards = widget.store.wideHomeCardsFor(source.id);' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'FormFactor.phone when wide => (2, 12.0, 20.0),' build-src/lib/ui/widgets/drama_grid.dart
+          grep -qF 'aspectRatio: widget.wide ? 16 / 9 : 2 / 3,' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'final cover = wide ? width * 9 / 16 : width * 1.5;' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF '_markIcon(size: 40, iconSize: 20),' build-src/lib/ui/player/landscape_player_page.dart
+          ! grep -qF "key: const ValueKey('episode-mark')," build-src/lib/ui/player/portrait_player_page.dart
+
+          # ---- 2.0.0+231：顶栏按钮收窄，站名和总数不再被挤没 ----
+          grep -qF 'version: 2.0.0+231' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+231' build-src/CHANGELOG.md
+          grep -qF 'this.compact = false,' build-src/lib/ui/widgets/bar_button.dart
+          grep -qF 'final tight = compact && !television;' build-src/lib/ui/widgets/bar_button.dart
+          grep -qF 'const Size.square(32)' build-src/lib/ui/widgets/bar_button.dart
+          grep -qF 'padding: tight ? EdgeInsets.zero : null,' build-src/lib/ui/widgets/bar_button.dart
+          grep -qF 'Widget noteText(String text, TextStyle style) => FittedBox(' build-src/lib/ui/widgets/page_header.dart
+          grep -qF 'SizedBox(width: stretch ? 0 : 4), ...actions' build-src/lib/ui/widgets/page_header.dart
+          grep -qF 'final compact = form != FormFactor.television;' build-src/lib/ui/widgets/source_bar.dart
+          grep -qF 'compact: compact,' build-src/lib/ui/widgets/source_bar.dart
+          grep -qF 'compact: !television,' build-src/lib/ui/explore/explore_page.dart
+
+          # ---- 2.0.0+231：卡片横竖切换按站源保存 ----
+          grep -qF 'Map<String, bool> get wideHomeCardsBySource' build-src/lib/local_store.dart
+          grep -qF 'bool wideHomeCardsFor(String sourceId)' build-src/lib/local_store.dart
+          grep -qF 'Future<void> setWideHomeCardsFor(String sourceId, bool value)' build-src/lib/local_store.dart
+          grep -qF "'wideHomeCardsBySource': wideHomeCardsBySource," build-src/lib/local_store.dart
+          grep -qF "data.containsKey('wideHomeCardsBySource')" build-src/lib/local_store.dart
+          grep -qF "data['wideHomeCardsBySource'] case final Map raw" build-src/lib/local_store.dart
+          grep -qF 'final wideCards = widget.store.wideHomeCardsFor(source.id);' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'widget.store.setWideHomeCardsFor(' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'wide: wideCards,' build-src/lib/ui/explore/explore_page.dart
+          ! grep -qF 'wide: widget.store.wideHomeCards' build-src/lib/ui/explore/explore_page.dart
+          # ---- 2.0.0+231：StripChat 直播适配 ----
+          grep -qF "'进入直播间'" build-src/lib/ui/detail/detail_page.dart
+          grep -qF '}) : decorations = decorations ?? details;' build-src/lib/ui/widgets/cover_image.dart
+          grep -qF 'if (decorations && drama.vip)' build-src/lib/ui/widgets/cover_image.dart
+          grep -qF 'decorations: true,' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF "source.id == 'stripchat'" build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'Timer.periodic(const Duration(minutes: 5)' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'unawaited(explore.refreshLive());' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'Future<void> refreshLive() async {' build-src/lib/explore_feed.dart
+
+          # ---- 2.0.0+231：卡片横竖同步搜索结果 + 滑动态跨度自适应 ----
+          grep -qF 'wide: widget.store.wideHomeCardsFor(widget.source.id),' build-src/lib/ui/search/search_page.dart
+          grep -qF 'const _seekSpanFraction = 0.12;' build-src/lib/ui/player/swipe_controls.dart
+          grep -qF 'const _seekSpanMin = 15000;' build-src/lib/ui/player/swipe_controls.dart
+          grep -qF 'const _seekSpanMax = 600000;' build-src/lib/ui/player/swipe_controls.dart
+          grep -qF 'final span = (_duration * _seekSpanFraction)' build-src/lib/ui/player/swipe_controls.dart
+          grep -qF '.clamp(_seekSpanMin, _seekSpanMax)' build-src/lib/ui/player/swipe_controls.dart
+          if grep -qF 'const _seekSpan = 120000' build-src/lib/ui/player/swipe_controls.dart; then echo '滑动跨度还是固定 120 秒'; exit 1; fi
+
+
+          # ---- 2.0.0+231：重启模块一次解除 429 / 验证冷却 ----
+          grep -qF 'engine.cancelReadsForSource(source)' build-src/native/core/app_restart_module.go
+          grep -qF 'func (engine *nativeEngine) cancelReadsForSource(source string)' build-src/native/core/app_requests.go
+          grep -qF 'limiter.notifyLocked()' build-src/native/core/network_limiter.go
+          grep -qF 'TestClearAllBackoffsWakesWaitingRequests' build-src/native/core/app_restart_module_test.go
+          grep -qF 'TestRestartModuleCancelsOnlySourceCatalogReads' build-src/native/core/app_restart_module_test.go
+          ! grep -qF 'resetSourceData' build-src/native/core/app_restart_module.go
+
+          # ---- 2.0.0+231：播放页红心按钮收窄，但详情页/选集面板恢复长按标记与角标 ----
+          grep -qF 'bool episodeHeartAllowed(' build-src/lib/ui/widgets/episode_heart.dart
+          grep -qF 'episodeHeartAllowed(' build-src/lib/ui/player/portrait_player_page.dart
+          grep -qF 'episodeHeartAllowed(' build-src/lib/ui/player/landscape_player_page.dart
+          grep -qF 'episodeHeartAllowed(' build-src/lib/ui/player/player_page.dart
+          grep -qF 'onLongPress: widget.onMark == null' build-src/lib/ui/player/episode_grid.dart
+          grep -qF 'episodeHeartMark' build-src/lib/ui/player/episode_grid.dart
+          grep -qF 'episodeHeartMark' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'onLongPress: onLongPress' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'onMark: (episode) async {' build-src/lib/ui/player/player_page.dart
+          grep -qF 'onMark: (episode) async {' build-src/lib/ui/player/portrait_player_page.dart
+          grep -qF 'onMark: (episode) async {' build-src/lib/ui/player/landscape_player_page.dart
+          grep -qF 'episode.note' build-src/lib/ui/player/episode_grid.dart
+
+          # ---- 2.0.0+231：来源标签 / 内置模块清单 ----
+          grep -qF 'json:"bundled,omitempty"' build-src/native/core/module_install.go
+          grep -qF 'final bool bundled' build-src/lib/source_modules.dart
+          grep -qF 'class SourceOriginBadge' build-src/lib/ui/widgets/source_origin_badge.dart
+          grep -qF 'originBadge: !source.thirdParty' build-src/lib/ui/explore/source_actions.dart
+          grep -qF 'if (!site.thirdParty) ...[' build-src/lib/ui/settings/sources_view.dart
+          ! grep -qF 'SourceOriginBadge' build-src/lib/ui/settings/modules_view.dart
+          grep -qF 'final bool originBadge' build-src/lib/ui/widgets/choice_panel.dart
+          grep -qF 'SourceOriginBadge(thirdParty: false)' build-src/lib/ui/widgets/choice_panel.dart
+          test -d build-src/bundled-modules/huangguo-old
+          ! test -d build-src/bundled-modules/duanju-one
+          ! test -d build-src/bundled-modules/aigo
+          ! test -d build-src/native/core/bundled/duanju-one
+          ! test -d build-src/native/core/bundled/aigo
+          grep -qF 'rebundledModules' build-src/native/core/module_bundled.go
+
+          # ---- 2.0.0+231：集注释只保留短剧one ----
+          grep -qF 'Note           string' build-src/native/core/models.go
+          grep -qF "if (raw['source'] != 'duanju-one') return '';" build-src/lib/models.dart
+          grep -qF '_paidEpisodeMarkers' build-src/lib/models.dart
+          grep -qF "source: 'yesheai'" build-src/test/episode_note_test.dart
+          grep -qF 'episode.note' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'episode.note' build-src/lib/ui/player/episode_grid.dart
+
+          # ---- 2.0.0+231：柚子顶栏实测数及时对齐 ----
+          grep -qF 'static const _alignInterval = Duration(seconds: 20);' build-src/lib/explore_feed.dart
+          grep -qF 'void _alignListed()' build-src/lib/explore_feed.dart
+          grep -qF 'rebuilt.isNotEmpty && rebuilt.length >= feed.items.length' build-src/lib/explore_feed.dart
+          grep -qF 'final gap = mismatched ? _alignInterval : _pulseRecountGap;' build-src/lib/explore_feed.dart
+
+          # ---- 2.0.0+231：短剧one 顶栏验证按钮替换卡片横竖切换 ----
+          grep -qF "import '../settings/source_verify_view.dart';" build-src/lib/ui/explore/explore_page.dart
+          grep -qF "source.id == 'duanju-one'" build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'Icons.verified_user_rounded' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'SourceVerifyView.open(' build-src/lib/ui/explore/explore_page.dart
+          grep -qF "tooltip: '验证「\${source.name}」'" build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'setWideHomeCardsFor(' build-src/lib/ui/explore/explore_page.dart
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: build-src/native/go.mod
+          cache-dependency-path: build-src/native/go.sum
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      - name: 检查 Xcode 与 CocoaPods
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          set -euo pipefail
+          # 2.0.0+231 runner guard: brew install may hang on Homebrew auto-update.
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          export HOMEBREW_NO_ANALYTICS=1
+          export HOMEBREW_NO_ENV_HINTS=1
+          run_with_timeout() {
+            local secs="$1" pid i; shift
+            "$@" &
+            pid=$!
+            for ((i = 0; i < secs; i++)); do
+              kill -0 "$pid" 2>/dev/null || { wait "$pid"; return $?; }
+              sleep 1
+            done
+            echo "TIMEOUT after ${secs}s: $* (continue anyway)"
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            return 0
+          }
+          # iOS 26+ 的原生 Liquid Glass 材质（UIGlassEffect / glassEffect）需要
+          # Xcode 26 SDK 才能编译；macos-15 镜像默认是 16.4，必须显式切过去。
+          # 切完 xcrun --sdk iphoneos 会指向新 SDK，Go 交叉编译 target 仍是
+          # arm64-apple-ios15.1（新 SDK 向下兼容旧 target，不影响最低系统版本）。
+          XCODE26=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XCODE26" ]; then
+            sudo xcode-select -s "$XCODE26"
+          else
+            echo '未找到 Xcode 26，原生玻璃底栏无法编译'; exit 1
+          fi
+          xcode-select -p
+          xcodebuild -version
+          if ! command -v pod >/dev/null 2>&1; then
+            run_with_timeout 180 brew install cocoapods
+          fi
+          pod --version
+          go version
+          flutter --version
+          # +174：VideoToolbox 原始帧后端需要自行编译 libmpv。
+          run_with_timeout 180 brew install meson ninja cmake pkgconf
+          run_with_timeout 240 flutter precache --ios
+
+      - name: 构建 iOS 未签名包
+        working-directory: build-src
+        env:
+          GOTOOLCHAIN: auto
+          # 新版 macOS runner / Xcode 的签名 pre-flight 检查更严格，即使
+          # --no-codesign 也会因为某个 target 没有 development team 而失败
+          # （"Building a distributable app requires a selected Development Team"）。
+          # Flutter 会把 FLUTTER_XCODE_* 原样作为 build setting 传给 xcodebuild，
+          # 这里强制全局关闭签名，向下传递到所有 target（含 Pod bundle、RunnerTests）。
+          # 注意：不要设置 FLUTTER_XCODE_PRODUCT_BUNDLE_IDENTIFIER，避免覆盖写_app_config 写入的 bundle id。
+          FLUTTER_XCODE_CODE_SIGNING_ALLOWED: 'NO'
+          FLUTTER_XCODE_CODE_SIGNING_REQUIRED: 'NO'
+          FLUTTER_XCODE_CODE_SIGN_IDENTITY: ''
+          FLUTTER_XCODE_DEVELOPMENT_TEAM: ''
+          # 与官方 2.0 的 bundle id 保持一致，方便覆盖安装并保留数据
+          PACKAGE_NAME: com.guoapp.phoenix2
+          # 内置我们自己的自建站源 + 修好的剧果（翻页到底不再报错）。
+          # 官方内置的红果仓库需要私有部署密钥，这里不碰。
+          # 2.0.0+146 起黄果旧版交回作者自己发模块，不再内置（老用户的残留由
+          # native/core/module_bundled.go 的 retiredBundledModules 清掉）。
+          # 注意：prepare_bundled_modules() 会先清空 native/core/bundled 再按这个清单复制，
+          # 所以清单漏一个，那个模块就真的不会内置。
+          BUNDLED_MODULES: >-
+            bundled-modules/xduanju,bundled-modules/huangtao,bundled-modules/yesheai,bundled-modules/crdj,bundled-modules/youzidj,bundled-modules/huangguo-video,bundled-modules/huangguoai,bundled-modules/huangju,bundled-modules/yeguo,bundled-modules/jinguoduanju,bundled-modules/huangguo-old
+        run: python scripts/build_ios.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-unsigned-patched
+          path: build-src/dist/ios/*
+          if-no-files-found: error
+          retention-days: 14
