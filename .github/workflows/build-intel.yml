@@ -1939,10 +1939,13 @@ jobs:
           ! grep -qF '_portraitSpeedStyle' build-src/lib/ui/player/portrait_player_page.dart
           ! grep -qF "label: '竖屏网速'" build-src/lib/ui/player/portrait_player_page.dart
           grep -qF "import 'player_status.dart';" build-src/lib/ui/player/portrait_player_page.dart
-          grep -qF '仿照全屏页，竖屏网速放在追剧这一行' build-src/lib/ui/player/portrait_player_page.dart
+          grep -qF '仿照全屏页，竖屏网速放在追剧这一行、追剧按钮左侧' build-src/lib/ui/player/portrait_player_page.dart
           grep -qF 'if (_session.store.playbackPreferences.showPortraitSpeed) ...[' build-src/lib/ui/player/portrait_player_page.dart
           grep -qF 'NetworkSpeedText(' build-src/lib/ui/player/portrait_player_page.dart
           grep -qF 'color: Colors.white.withValues(alpha: .78),' build-src/lib/ui/player/portrait_player_page.dart
+          SPEED_L=$(grep -nF NetworkSpeedText build-src/lib/ui/player/portrait_player_page.dart | head -1 | cut -d: -f1)
+          FOLLOW_L=$(grep -nF "FollowIcon(" build-src/lib/ui/player/portrait_player_page.dart | head -1 | cut -d: -f1)
+          [ "$SPEED_L" -lt "$FOLLOW_L" ]
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
