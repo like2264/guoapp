@@ -247,6 +247,8 @@ jobs:
           grep -qF 'loginCookieFor(request.URL.String())' build-src/native/core/network_media.go
           grep -qF 'loginUserAgentFor(request.URL.String())' build-src/native/core/network_media.go
           grep -qF 'loginMedia == "" && mediaDirect(request.Context())' build-src/native/core/network_media.go
+          grep -qF 'network.media_verified_identity' build-src/native/core/network_media.go
+          grep -qF 'mediaVerifiedLogged' build-src/native/core/network_media.go
           grep -qF 'TestMediaRequestCarriesVerifiedLoginCookie' build-src/native/core/network_media_login_test.go
           grep -qF 'loginCookieAgent' build-src/native/core/login_cookie.go
           grep -qF 'matchLoginDomain' build-src/native/core/login_cookie.go
