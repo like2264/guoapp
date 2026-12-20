@@ -2096,6 +2096,10 @@ jobs:
           grep -qF 'String get episodeLabel {' build-src/lib/models.dart
           grep -qF 'episode.cellLabel' build-src/lib/ui/detail/detail_page.dart
           grep -qF 'episode.cellLabel' build-src/lib/ui/player/episode_grid.dart
+          grep -qF 'json:"originalEpisode,omitempty"' build-src/native/core/models.go
+          grep -qF 'json:"part,omitempty"' build-src/native/core/models.go
+          grep -qF 'json:"partCount,omitempty"' build-src/native/core/models.go
+          grep -qF 'TestChapterMergedEpisodeFieldsSurviveJSON' build-src/native/core/chapter_merge_test.go
           grep -qF 'episode.episodeLabel' build-src/lib/ui/player/player_page.dart
           grep -qF 'episode.episodeLabel' build-src/lib/ui/player/portrait_player_page.dart
           grep -qF 'episode.episodeLabel' build-src/lib/ui/player/landscape_player_page.dart
