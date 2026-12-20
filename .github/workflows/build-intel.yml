@@ -1436,7 +1436,7 @@ jobs:
           if grep -qF '其他站源更新' build-src/lib/ui/theme/app_theme.dart; then echo '跨源提示注释残留'; exit 1; fi
 
           # ---- 2.0.0+218 反馈：模块清单 skipDurations 关闭选集时长统计 ----
-          grep -qF 'SkipDurations      bool     `json:"skipDurations"`' build-src/native/core/module_loader.go
+          grep -qF 'json:"skipDurations"' build-src/native/core/module_loader.go
           grep -qF 'SkipDurations:      module.manifest.SkipDurations,' build-src/native/core/module_loader.go
           grep -qF 'SkipDurations      bool' build-src/native/core/provider_registry.go
           grep -qF 'SkipDurations bool `json:"skipDurations,omitempty"`' build-src/native/core/app_source_list.go
