@@ -957,7 +957,7 @@ jobs:
           grep -qF '切进追剧页：隔了 5 分钟以上就核对' build-src/test/follow_updater_test.dart
 
           echo '---- +152 清理缓存先确认 ----'
-          grep -qF "title: const Text('清理缓存？')" build-src/lib/ui/settings/storage_view.dart
+          grep -qF "title: '清理缓存？'" build-src/lib/ui/settings/storage_view.dart
           grep -qF 'if (confirmed != true || !mounted) return;' build-src/lib/ui/settings/storage_view.dart
 
           echo '---- +152 iOS 后台下载 ----'
@@ -1948,8 +1948,8 @@ jobs:
 
           # ---- 2.0.0+254：下载时弹出「立即下载 / 稍后下载」----
           grep -qF 'Future<bool?> askDownloadTiming(BuildContext context)' build-src/lib/ui/downloads/download_actions.dart
-          grep -qF "child: const Text('稍后下载')," build-src/lib/ui/downloads/download_actions.dart
-          grep -qF "child: const Text('立即下载')," build-src/lib/ui/downloads/download_actions.dart
+          grep -qF "LiquidGlassAlertAction(id: 'later', title: '稍后下载')" build-src/lib/ui/widgets/native_glass_alert.dart
+          grep -qF "LiquidGlassAlertAction(id: 'immediate', title: '立即下载')" build-src/lib/ui/widgets/native_glass_alert.dart
           grep -qF "'immediate': immediate," build-src/lib/core_bridge.dart
           grep -qF 'Immediate       bool                    `json:"immediate"`' build-src/native/core/app_runtime.go
           grep -qF 'bool immediate = false,' build-src/lib/download_collections.dart
@@ -2185,6 +2185,25 @@ jobs:
           grep -qF 'this.columns,' build-src/lib/ui/player/episode_grid.dart
           grep -qF '_columns = widget.columns ??' build-src/lib/ui/player/episode_grid.dart
           grep -qF 'columns: 4,' build-src/lib/ui/player/landscape_player_page.dart
+
+          # ---- 2.0.0+254：四类 iOS 26 系统 Liquid Glass 扩展适配 ----
+          grep -qF 'class _LiquidGlassSearchField' build-src/lib/ui/widgets/search_field.dart
+          grep -qF 'LiquidGlassSearchBar(' build-src/lib/ui/widgets/search_field.dart
+          grep -qF 'nativeGlass: true' build-src/lib/ui/follow/follow_page.dart
+          grep -qF 'nativeGlass: true' build-src/lib/ui/history/history_page.dart
+          grep -qF 'nativeGlass: true' build-src/lib/ui/search/search_page.dart
+          test "$(grep -c 'nativeGlass: true' build-src/lib/ui/widgets/source_bar.dart)" -eq 0
+          grep -qF 'class NativeGlassIconButton' build-src/lib/ui/widgets/native_glass_icon_button.dart
+          grep -qF 'LiquidGlassButton.icon(' build-src/lib/ui/widgets/native_glass_icon_button.dart
+          grep -qF 'NativeGlassIconButton(' build-src/lib/ui/player/portrait_player_page.dart
+          grep -qF 'NativeGlassIconButton(' build-src/lib/ui/player/landscape_player_page.dart
+          grep -qF 'NativeGlassIconButton(' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'Future<bool?> nativeGlassConfirm(' build-src/lib/ui/widgets/native_glass_alert.dart
+          grep -qF 'LiquidGlassAlert.destructive(' build-src/lib/ui/widgets/native_glass_alert.dart
+          grep -qF 'LiquidGlassAlert.show(' build-src/lib/ui/widgets/native_glass_alert.dart
+          test "$(grep -rl 'nativeGlassConfirm(' build-src/lib/ui | wc -l)" -ge 8
+          grep -qF 'NativeGlassPanel(' build-src/lib/ui/downloads/download_picker_page.dart
+          grep -qF 'capsule: true,' build-src/lib/ui/downloads/download_picker_page.dart
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
