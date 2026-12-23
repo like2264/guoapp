@@ -14,7 +14,7 @@ on:
 permissions:
   contents: read
 
-# 2.0.0+254：并发 run 会争抢 GitHub Cache（12-15 诊断），串行化以避免缓存命中失败。
+# 2.0.0+255：并发 run 会争抢 GitHub Cache（12-15 诊断），串行化以避免缓存命中失败。
 # cancel-in-progress=false：重派时不误杀正在构建的 run。
 concurrency:
   group: ios-build-patched
@@ -39,7 +39,7 @@ jobs:
           set -euo pipefail
           rm -rf build-src
           mkdir -p build-src
-          tar -xzf guoapp-2.0.0+254-full-patch.tar.gz -C build-src
+          tar -xzf guoapp-2.0.0+255-full-patch.tar.gz -C build-src
           echo "---- 版本与补丁自检 ----"
           grep -n '^version:' build-src/pubspec.yaml
           grep -n 'NoRedirect' build-src/native/core/provider_host.go
@@ -50,7 +50,7 @@ jobs:
           grep -n 'func NativePreciseSearchStrict' build-src/native/core/app_search_precision.go
           grep -n 'const searchProbePages = 6' build-src/native/core/app_runtime.go
           grep -n 'searchProbeBudget = 45' build-src/native/core/app_runtime.go
-          grep -c '2.0.0+254' build-src/pubspec.yaml build-src/CHANGELOG.md
+          grep -c '2.0.0+255' build-src/pubspec.yaml build-src/CHANGELOG.md
           grep -n 'searchAll' build-src/native/core/app_runtime.go
           grep -n 'mediaRefererVariants' build-src/native/core/network_media.go
           grep -n 'nativePrefetchChain' build-src/native/core/app_stream.go
@@ -217,12 +217,12 @@ jobs:
           done
           grep -q '"version": "1.0.4"' build-src/bundled-modules/xduanju/manifest.json
           grep -q '"version": "1.2.6"' build-src/bundled-modules/youzidj/manifest.json
-          # 2.0.0+254 / 柚子 1.2.6：多季卡按卡面季号直接发独立季卡（66 张同 slug 重复卡里
+          # 2.0.0+255 / 柚子 1.2.6：多季卡按卡面季号直接发独立季卡（66 张同 slug 重复卡里
           # 54 张是第 2 季起的独立作品，全部恢复；顶栏实测 1728 -> 1782）
           grep -qF 'var RE_CARD_SEASON' build-src/bundled-modules/youzidj/main.js
           grep -qF 'function cardSeasonNumber' build-src/bundled-modules/youzidj/main.js
           grep -qF 'function cardItemOf' build-src/bundled-modules/youzidj/main.js
-          # 2.0.0+254 / 搜索卡片集数：黄桃 1.0.8 / 91短剧 1.0.4 / 夜社 1.1.4
+          # 2.0.0+255 / 搜索卡片集数：黄桃 1.0.8 / 91短剧 1.0.4 / 夜社 1.1.4
           grep -qF 'function attachEpisodes' build-src/bundled-modules/huangtao/main.js
           grep -qF 'function episodeTotalOf' build-src/bundled-modules/huangtao/main.js
           grep -qF 'attachEpisodes(items, index);' build-src/bundled-modules/huangtao/main.js
@@ -231,17 +231,17 @@ jobs:
           grep -qF 'attachEpisodes(items, index);' build-src/bundled-modules/crdj/main.js
           grep -qF 'function attachEpisodes' build-src/bundled-modules/yesheai/main.js
           grep -qF 'drama.remark = "全" + total + "集";' build-src/bundled-modules/yesheai/main.js
-          # 2.0.0+254 / 夜社详情页封面串台：主信息块锚定，优先 data-original
+          # 2.0.0+255 / 夜社详情页封面串台：主信息块锚定，优先 data-original
           grep -qF 'var RE_DETAIL_INFO' build-src/bundled-modules/yesheai/main.js
           grep -qF 'function detailCoverOf' build-src/bundled-modules/yesheai/main.js
           grep -qF 'var cover = detailCoverOf(body);' build-src/bundled-modules/yesheai/main.js
-          # 2.0.0+254 / Cloudflare 挑战治本：verifyUrl 站源走 Safari iOS 指纹 + 验证 UA
+          # 2.0.0+255 / Cloudflare 挑战治本：verifyUrl 站源走 Safari iOS 指纹 + 验证 UA
           grep -qF 'const verifiedBrowserProfile = "Safari iOS 26"' build-src/native/core/network_browser.go
           grep -qF 'profiles.Safari_IOS_26_0' build-src/native/core/network_browser.go
           grep -qF 'browserModeSafari' build-src/native/core/network_browser.go
           grep -qF 'sec-ch-ua-full-version-list' build-src/native/core/network_browser.go
           grep -qF 'loginUserAgentFor' build-src/native/core/network_browser.go
-          # 2.0.0+254 / 媒体通道复用验证身份：cdn.duanju.one 整域挑战，播放流/预取/下载
+          # 2.0.0+255 / 媒体通道复用验证身份：cdn.duanju.one 整域挑战，播放流/预取/下载
           # 必须带 cf_clearance + 验证 UA + 与解题同一条代理出口，否则 Cloudflare 重出题
           grep -qF 'loginMedia' build-src/native/core/network_media.go
           grep -qF 'loginCookieFor(request.URL.String())' build-src/native/core/network_media.go
@@ -250,7 +250,7 @@ jobs:
           grep -qF 'network.media_verified_identity' build-src/native/core/network_media.go
           grep -qF 'mediaVerifiedLogged' build-src/native/core/network_media.go
           grep -qF 'TestMediaRequestCarriesVerifiedLoginCookie' build-src/native/core/network_media_login_test.go
-          # 2.0.0+254 / 野果域名形态一次性根治：内置模块专属 hostPatterns（第三方清空）
+          # 2.0.0+255 / 野果域名形态一次性根治：内置模块专属 hostPatterns（第三方清空）
           grep -qF 'HostPatterns []string' build-src/native/core/module_loader.go
           grep -qF 'hostPatterns []*regexp.Regexp' build-src/native/core/module_loader.go
           grep -qF 'manifest.ID == "yeguo"' build-src/native/core/module_loader.go
@@ -259,7 +259,7 @@ jobs:
           grep -qF 'rotatingHostPattern = /^[0-9a-f]{6}\.[a-z]{8}\.cc$/' build-src/bundled-modules/yeguo/main.js
           grep -qF '".twsqcgml.cc"' build-src/bundled-modules/yeguo/main.js
           grep -qF 'access-v118' build-src/bundled-modules/yeguo/main.js
-          # 2.0.0+254：验证 Cookie 续签回写 + Safari 通道禁 CookieJar + 重启/验证清旧会话 + 封面带验证身份
+          # 2.0.0+255：验证 Cookie 续签回写 + Safari 通道禁 CookieJar + 重启/验证清旧会话 + 封面带验证身份
           grep -qF 'func (d *Downloader) syncLoginCookiesFromResponse' build-src/native/core/login_cookie.go
           grep -qF 'network.browser_cookie_synced' build-src/native/core/login_cookie.go
           grep -qF 'syncLoginCookiesFromResponse' build-src/native/core/network_browser.go
@@ -270,7 +270,7 @@ jobs:
           grep -qF 'cache.downloader.loginCookieFor(target.URL.String())' build-src/native/core/app_covers.go
           grep -qF 'cache.downloader.loginUserAgentFor(target.URL.String())' build-src/native/core/app_covers.go
           test -f build-src/native/core/verify_identity_test.go
-          # 2.0.0+254：黄果旧版详情页故障信息底栏让位 + 标签中文化 + 5009 自动重试
+          # 2.0.0+255：黄果旧版详情页故障信息底栏让位 + 标签中文化 + 5009 自动重试
           grep -qF '2.0.0+246：故障/重试信息不再被浮动玻璃底栏压住' build-src/lib/ui/detail/detail_page.dart
           grep -qF 'hasScrollBody: false,' build-src/lib/ui/detail/detail_page.dart
           grep -qF 'MediaQuery.viewPaddingOf(context).bottom' build-src/lib/ui/detail/detail_page.dart
@@ -291,7 +291,7 @@ jobs:
           grep -qF 'CookieUserAgent' build-src/native/core/app_runtime.go
           grep -qF 'navigator.userAgent' build-src/lib/ui/settings/source_verify_view.dart
           grep -qF "'cookieUserAgent': userAgent" build-src/lib/core_bridge.dart
-          # 2.0.0+254 / 柚子 1.2.5：修复并发拉页边界漂移（顶栏实测数每次不同且偏少）
+          # 2.0.0+255 / 柚子 1.2.5：修复并发拉页边界漂移（顶栏实测数每次不同且偏少）
           grep -qF 'var view = {};' build-src/bundled-modules/youzidj/main.js
           grep -qF 'if (section.pages > 0) view[SECTIONS[slot]] = section.pages;' build-src/bundled-modules/youzidj/main.js
           grep -qF 'if (fresh || sectionRefreshDue()) refreshSectionPages(false);' build-src/bundled-modules/youzidj/main.js
@@ -1298,7 +1298,7 @@ jobs:
           diff -q build-src/bundled-modules/yeguo/main.js build-src/native/core/bundled/yeguo/main.js
           diff -q build-src/bundled-modules/yeguo/manifest.json build-src/native/core/bundled/yeguo/manifest.json
 
-          # ---- 2.0.0+254：第三方 browserFingerprint 动态命中 + 重启清会话/冷却竞态 ----
+          # ---- 2.0.0+255：第三方 browserFingerprint 动态命中 + 重启清会话/冷却竞态 ----
           grep -qF 'registeredDescriptors()' build-src/native/core/network_browser.go
           grep -qF 'resetSourceClients' build-src/native/core/network_browser.go
           grep -qF 'resetSourceClients(source)' build-src/native/core/app_restart_module.go
@@ -1306,7 +1306,7 @@ jobs:
           grep -qF 'onRestarted?.call();' build-src/lib/ui/settings/sources_view.dart
           grep -qF 'onRestarted: () {' build-src/lib/ui/explore/explore_page.dart
           grep -qF 'TestBrowserTransportMatchesLateRegisteredSource' build-src/native/core/network_browser_restart_test.go
-          # ---- 2.0.0+254：黄果视频 1.1.0 browserProfile=safari（不再被 Cloudflare 按 Chrome 指纹挑战）----
+          # ---- 2.0.0+255：黄果视频 1.1.0 browserProfile=safari（不再被 Cloudflare 按 Chrome 指纹挑战）----
           grep -qF 'BrowserProfile string `json:"browserProfile"`' build-src/native/core/module_loader.go
           grep -qF 'BrowserProfile:     module.manifest.BrowserProfile,' build-src/native/core/module_loader.go
           grep -qF 'BrowserProfile     string' build-src/native/core/provider_registry.go
@@ -1316,7 +1316,7 @@ jobs:
           grep -qF '"browserProfile": "safari"' build-src/native/core/bundled/huangguo-video/manifest.json
           diff -q build-src/bundled-modules/huangguo-video/manifest.json build-src/native/core/bundled/huangguo-video/manifest.json
           grep -qF 'TestBrowserProfileSelectsSafariWithoutVerifyURL' build-src/native/core/network_browser_restart_test.go
-          # ---- 2.0.0+254：重启模块 / 验证成功后冷却豁免改为 15 秒时间窗并按整源生效 ----
+          # ---- 2.0.0+255：重启模块 / 验证成功后冷却豁免改为 15 秒时间窗并按整源生效 ----
           grep -qF 'const resetGracePeriod = 15 * time.Second' build-src/native/core/network_limiter.go
           grep -qF 'resetGrace map[string]time.Time' build-src/native/core/network_limiter.go
           grep -qF 'func backoffSourceForHost(host string) string' build-src/native/core/network_limiter.go
@@ -1325,7 +1325,7 @@ jobs:
           grep -qF 'limiter.resetGrace["source:"+source] = now.Add(resetGracePeriod)' build-src/native/core/network_limiter.go
           grep -qF 'engine.downloader.limiter.clearAllBackoffs(source)' build-src/native/core/app_restart_module.go
           grep -qF 'TestRestartModuleGraceCoversWholeSource' build-src/native/core/network_browser_restart_test.go
-          # ---- 2.0.0+254：夜社等分类级横竖卡开关 + 撤销列表卡片序号 ----
+          # ---- 2.0.0+255：夜社等分类级横竖卡开关 + 撤销列表卡片序号 ----
           grep -qF 'static String wideCardsCategoryKey(' build-src/lib/local_store.dart
           grep -qF 'wideHomeCardsByCategory' build-src/lib/local_store.dart
           grep -qF 'bool wideHomeCardsForCategory(String sourceId, String categoryId)' build-src/lib/local_store.dart
@@ -1335,7 +1335,7 @@ jobs:
           grep -qF 'final bool? wideIntro;' build-src/lib/ui/detail/detail_page.dart
           grep -qF 'numberFrom: null,' build-src/lib/ui/explore/explore_page.dart
           ! grep -qF 'final numbering =' build-src/lib/ui/explore/explore_page.dart
-          # ---- 2.0.0+254：黄果旧版 1.0.5 选集面板整合单集作品 ----
+          # ---- 2.0.0+255：黄果旧版 1.0.5 选集面板整合单集作品 ----
           grep -qF 'SERIES_CACHE_TTL' build-src/bundled-modules/huangguo-old/main.js
           grep -qF 'function normalizeSeriesTitle(' build-src/bundled-modules/huangguo-old/main.js
           grep -qF 'function seriesRows(' build-src/bundled-modules/huangguo-old/main.js
@@ -1346,7 +1346,7 @@ jobs:
           cmp build-src/bundled-modules/huangguo-old/manifest.json build-src/native/core/bundled/huangguo-old/manifest.json
           ! grep -qF 'limiter.resetGrace[host] = 1' build-src/native/core/network_limiter.go
 
-          # ---- 2.0.0+254：内置夜社 1.1.3，新站 yeshex，13+11+14 三栏，全部只算 13 ----
+          # ---- 2.0.0+255：内置夜社 1.1.3，新站 yeshex，13+11+14 三栏，全部只算 13 ----
           grep -qF 'var CALCULATOR = "https://yesx.cc";' build-src/bundled-modules/yesheai/main.js
           grep -qF 'var RE_PAGE_WRAPPER' build-src/bundled-modules/yesheai/main.js
           grep -qF 'function decodePage' build-src/bundled-modules/yesheai/main.js
@@ -1495,8 +1495,8 @@ jobs:
           grep -qF 'webview_flutter: ^4.14.1' build-src/pubspec.yaml
 
           # ---- 2.0.0+218 反馈：顶栏重启模块只解除 429 / 验证冷却 ----
-          grep -qF 'version: 2.0.0+254' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+254' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+255' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+255' build-src/CHANGELOG.md
           grep -qF 'case "restartModule":' build-src/native/core/app_runtime.go
           grep -qF 'func (engine *nativeEngine) restartModuleAction' build-src/native/core/app_restart_module.go
           grep -qF 'engine.downloader.limiter.clearAllBackoffs(source)' build-src/native/core/app_restart_module.go
@@ -1512,8 +1512,8 @@ jobs:
           if grep -qF 'resetSourceData(source)' build-src/native/core/app_restart_module.go; then echo '重启模块还在清缓存'; exit 1; fi
 
           # ---- 2.0.0+218 反馈：站源配色 24 格 + 搜索页下滑收键盘 + 野果 1.1.0 ----
-          grep -qF 'version: 2.0.0+254' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+254' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+255' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+255' build-src/CHANGELOG.md
           grep -qF 'const int _slotCount = 24;' build-src/lib/source_color.dart
           grep -qF 'void installSourceColors(Iterable<String> names)' build-src/lib/source_color.dart
           grep -qF 'installSourceColors(_all.map((site) => site.name));' build-src/lib/models.dart
@@ -1528,8 +1528,8 @@ jobs:
           test -f build-src/test/search_keyboard_drag_test.dart
 
           # ---- 2.0.0+218 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
-          grep -qF 'version: 2.0.0+254' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+254' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+255' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+255' build-src/CHANGELOG.md
           grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
           grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
@@ -1547,8 +1547,8 @@ jobs:
           test -f build-src/native/core/app_source_home_test.go
 
           # ---- 2.0.0+218 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
-          grep -qF 'version: 2.0.0+254' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+254' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+255' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+255' build-src/CHANGELOG.md
           grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
           grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
@@ -1577,8 +1577,8 @@ jobs:
           grep -qF '"version": "1.1.8"' build-src/bundled-modules/yeguo/manifest.json
 
           # ---- 2.0.0+218 反馈：删除观看记录 / 第三方网页跳转 / 重启清播放器报错 ----
-          grep -qF 'version: 2.0.0+254' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+254' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+255' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+255' build-src/CHANGELOG.md
           grep -qF 'if (details.watch != null)' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '删除观看记录'" build-src/lib/ui/detail/detail_page.dart
           grep -qF "() => widget.store.removeHistory({details.drama.id})" build-src/lib/ui/detail/detail_page.dart
@@ -1616,14 +1616,14 @@ jobs:
           ! grep -qF 'engine.downloader.ForgetSite(source)' build-src/native/core/app_restart_module.go
 
           # ---- 2.0.0+218 反馈：卡片静态封面 / 详情动态封面 ----
-          grep -qF 'version: 2.0.0+254' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+254' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+255' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+255' build-src/CHANGELOG.md
           grep -qF 'class CoverVideo' build-src/lib/ui/widgets/cover_video.dart
           grep -qF 'details: true,' build-src/lib/ui/detail/detail_page.dart
 
           # ---- 2.0.0+218 反馈：详情页封面与正片互斥 ----
-          grep -qF 'version: 2.0.0+254' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+254' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+255' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+255' build-src/CHANGELOG.md
           grep -qF 'final class CoverVideoGate' build-src/lib/ui/widgets/cover_video.dart
           grep -qF '_paused.value = true;' build-src/lib/ui/widgets/cover_video.dart
           grep -qF 'static void resume() => _paused.value = false;' build-src/lib/ui/widgets/cover_video.dart
@@ -1634,8 +1634,8 @@ jobs:
           grep -qF 'isVideoCoverUrl(drama.cover)' build-src/lib/ui/widgets/cover_backdrop.dart
 
           # ---- 2.0.0+218 反馈：直播封面鉴权 + 卡静态 + 不预开 ----
-          grep -qF 'version: 2.0.0+254' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+254' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+255' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+255' build-src/CHANGELOG.md
           grep -qF 'final String liveCover;' build-src/lib/models.dart
           grep -qF "liveCover: json['liveCover'] as String? ?? ''," build-src/lib/models.dart
           grep -qF 'LiveCover         string' build-src/native/core/models.go
@@ -1708,8 +1708,8 @@ jobs:
           grep -qF '保存当前' build-src/lib/ui/search/search_page.dart
           grep -qF '_presetBar(),' build-src/lib/ui/search/search_page.dart
           # ---- 2.0.0+222：虚高声明数改显示「统计中...」伸缩动效 ----
-          grep -qF 'version: 2.0.0+254' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+254' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+255' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+255' build-src/CHANGELOG.md
           grep -qF "import 'counting_note.dart';" build-src/lib/ui/widgets/page_header.dart
           grep -qF 'class CountingNote' build-src/lib/ui/widgets/counting_note.dart
           grep -qF "label: '统计中'" build-src/lib/ui/widgets/counting_note.dart
@@ -1729,8 +1729,8 @@ jobs:
           grep -qF 'final tvNote = countingNote' build-src/lib/ui/widgets/source_bar.dart
           grep -qF 'countingNote: countingNote,' build-src/lib/ui/widgets/source_bar.dart
           # ---- 2.0.0+222：静态封面限制只作用于 StripChat，其余站恢复装饰层 ----
-          grep -qF 'version: 2.0.0+254' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+254' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+255' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+255' build-src/CHANGELOG.md
           grep -qF "details: drama.source != 'stripchat'," build-src/lib/ui/widgets/drama_tile.dart
           grep -qF 'cover: exact' build-src/lib/ui/widgets/drama_tile.dart
           ! grep -qF 'final coverLayers = <Widget>[cover];' build-src/lib/ui/widgets/drama_tile.dart
@@ -1745,8 +1745,8 @@ jobs:
           grep -qF 'function sectionRefreshDue()' build-src/bundled-modules/youzidj/main.js
           grep -qF 'refreshSectionPages(false);' build-src/bundled-modules/youzidj/main.js
           # ---- 2.0.0+222：重启模块回到 +207，只解除 429 ----
-          grep -qF 'version: 2.0.0+254' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+254' build-src/CHANGELOG.md
+          grep -qF 'version: 2.0.0+255' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+255' build-src/CHANGELOG.md
           grep -qF 'engine.downloader.limiter.clearAllBackoffs(source)' build-src/native/core/app_restart_module.go
           grep -qF "tooltip: '重启模块（解除 429）'" build-src/lib/ui/explore/explore_page.dart
           grep -qF '解除当前 429 / 浏览器验证冷却，让用户不必等冷却结束就能重试。' build-src/lib/ui/settings/sources_view.dart
@@ -1757,7 +1757,7 @@ jobs:
           grep -qF '"*.gfbyhxcr.cc"' build-src/bundled-modules/yeguo/manifest.json
           grep -qF 'access-v118' build-src/bundled-modules/yeguo/main.js
 
-          # ---- 2.0.0+254：柚子内置 1.2.4，多季标题按系列页权威季表 ----
+          # ---- 2.0.0+255：柚子内置 1.2.4，多季标题按系列页权威季表 ----
           grep -qF '"version": "1.2.6"' build-src/bundled-modules/youzidj/manifest.json
           grep -qF '"version": "1.2.6"' build-src/native/core/bundled/youzidj/manifest.json
           grep -qF 'var RE_TITLE_SEASON_SUFFIX' build-src/bundled-modules/youzidj/main.js
@@ -1765,7 +1765,7 @@ jobs:
           grep -qF '? baseTitle' build-src/bundled-modules/youzidj/main.js
           grep -qF 'refreshSectionPages(false);' build-src/bundled-modules/youzidj/main.js
 
-          # ---- 2.0.0+254：单集喜欢红心，详情/选集长按切换 + 播放器按钮 ----
+          # ---- 2.0.0+255：单集喜欢红心，详情/选集长按切换 + 播放器按钮 ----
           grep -qF 'const episodeHeartColor = Color(0xFFF04463);' build-src/lib/ui/widgets/episode_heart.dart
           grep -qF 'String episodeMarkKey(String dramaId, String episodeId, int number)' build-src/lib/ui/widgets/episode_heart.dart
           grep -qF 'Future<void> toggleEpisodeMark(String key)' build-src/lib/local_store.dart
@@ -1775,16 +1775,16 @@ jobs:
           grep -qF 'String get _markKey => episodeMarkKey(' build-src/lib/ui/player/landscape_player_page.dart
           grep -qF 'String get _markKey => episodeMarkKey(' build-src/lib/ui/player/player_page.dart
 
-          # ---- 2.0.0+254：模块内置账号 → 内嵌验证页自动预填 ----
+          # ---- 2.0.0+255：模块内置账号 → 内嵌验证页自动预填 ----
           grep -qF 'json:"loginEmail"' build-src/native/core/module_loader.go
           grep -qF 'json:"loginPassword,omitempty"' build-src/native/core/app_source_list.go
           grep -qF 'final String loginEmail;' build-src/lib/models.dart
           grep -qF 'loginPassword: site.loginPassword,' build-src/lib/ui/settings/sources_view.dart
           grep -qF "fill('email', \$email);" build-src/lib/ui/settings/source_verify_view.dart
-          # ---- 2.0.0+254：红心保留白描边，播放界面按钮移到追剧旁 ----
+          # ---- 2.0.0+255：红心保留白描边，播放界面按钮移到追剧旁 ----
           grep -qF 'Widget episodeHeartMark({double size = 14}) => Stack(' build-src/lib/ui/widgets/episode_heart.dart
           grep -qF 'Colors.white.withValues(alpha: 0.92)' build-src/lib/ui/widgets/episode_heart.dart
-          # ---- 2.0.0+254：首页卡片横竖切换 ----
+          # ---- 2.0.0+255：首页卡片横竖切换 ----
           grep -qF "'wideHomeCards'" build-src/lib/local_store.dart
           grep -qF 'bool get wideHomeCards' build-src/lib/local_store.dart
           grep -qF 'Future<void> setWideHomeCards(bool value)' build-src/lib/local_store.dart
@@ -1798,9 +1798,9 @@ jobs:
           grep -qF '_markIcon(size: 40, iconSize: 20),' build-src/lib/ui/player/landscape_player_page.dart
           ! grep -qF "key: const ValueKey('episode-mark')," build-src/lib/ui/player/portrait_player_page.dart
 
-          # ---- 2.0.0+254：顶栏按钮收窄，站名和总数不再被挤没 ----
-          grep -qF 'version: 2.0.0+254' build-src/pubspec.yaml
-          grep -qF '## 2.0.0+254' build-src/CHANGELOG.md
+          # ---- 2.0.0+255：顶栏按钮收窄，站名和总数不再被挤没 ----
+          grep -qF 'version: 2.0.0+255' build-src/pubspec.yaml
+          grep -qF '## 2.0.0+255' build-src/CHANGELOG.md
           grep -qF 'this.compact = false,' build-src/lib/ui/widgets/bar_button.dart
           grep -qF 'final tight = compact && !television;' build-src/lib/ui/widgets/bar_button.dart
           grep -qF 'const Size.square(32)' build-src/lib/ui/widgets/bar_button.dart
@@ -1811,7 +1811,7 @@ jobs:
           grep -qF 'compact: compact,' build-src/lib/ui/widgets/source_bar.dart
           grep -qF 'compact: !television,' build-src/lib/ui/explore/explore_page.dart
 
-          # ---- 2.0.0+254：卡片横竖切换按站源保存 ----
+          # ---- 2.0.0+255：卡片横竖切换按站源保存 ----
           grep -qF 'Map<String, bool> get wideHomeCardsBySource' build-src/lib/local_store.dart
           grep -qF 'bool wideHomeCardsFor(String sourceId)' build-src/lib/local_store.dart
           grep -qF 'Future<void> setWideHomeCardsFor(String sourceId, bool value)' build-src/lib/local_store.dart
@@ -1822,7 +1822,7 @@ jobs:
           grep -qF 'widget.store.setWideHomeCardsForCategory(' build-src/lib/ui/explore/explore_page.dart
           grep -qF 'wide: wideCards,' build-src/lib/ui/explore/explore_page.dart
           ! grep -qF 'wide: widget.store.wideHomeCards' build-src/lib/ui/explore/explore_page.dart
-          # ---- 2.0.0+254：StripChat 直播适配 ----
+          # ---- 2.0.0+255：StripChat 直播适配 ----
           grep -qF "'进入直播间'" build-src/lib/ui/detail/detail_page.dart
           grep -qF '}) : decorations = decorations ?? details;' build-src/lib/ui/widgets/cover_image.dart
           grep -qF 'if (decorations && drama.vip)' build-src/lib/ui/widgets/cover_image.dart
@@ -1832,7 +1832,7 @@ jobs:
           grep -qF 'unawaited(explore.refreshLive());' build-src/lib/ui/explore/explore_page.dart
           grep -qF 'Future<void> refreshLive() async {' build-src/lib/explore_feed.dart
 
-          # ---- 2.0.0+254：卡片横竖同步搜索结果 + 滑动态跨度自适应 ----
+          # ---- 2.0.0+255：卡片横竖同步搜索结果 + 滑动态跨度自适应 ----
           grep -qF 'wide: widget.store.wideHomeCardsFor(widget.source.id),' build-src/lib/ui/search/search_page.dart
           grep -qF 'const _seekSpanFraction = 0.12;' build-src/lib/ui/player/swipe_controls.dart
           grep -qF 'const _seekSpanMin = 15000;' build-src/lib/ui/player/swipe_controls.dart
@@ -1842,7 +1842,7 @@ jobs:
           if grep -qF 'const _seekSpan = 120000' build-src/lib/ui/player/swipe_controls.dart; then echo '滑动跨度还是固定 120 秒'; exit 1; fi
 
 
-          # ---- 2.0.0+254：重启模块一次解除 429 / 验证冷却 ----
+          # ---- 2.0.0+255：重启模块一次解除 429 / 验证冷却 ----
           grep -qF 'engine.cancelReadsForSource(source)' build-src/native/core/app_restart_module.go
           grep -qF 'func (engine *nativeEngine) cancelReadsForSource(source string)' build-src/native/core/app_requests.go
           grep -qF 'limiter.notifyLocked()' build-src/native/core/network_limiter.go
@@ -1850,7 +1850,7 @@ jobs:
           grep -qF 'TestRestartModuleCancelsOnlySourceCatalogReads' build-src/native/core/app_restart_module_test.go
           ! grep -qF 'resetSourceData' build-src/native/core/app_restart_module.go
 
-          # ---- 2.0.0+254：播放页红心按钮收窄，但详情页/选集面板恢复长按标记与角标 ----
+          # ---- 2.0.0+255：播放页红心按钮收窄，但详情页/选集面板恢复长按标记与角标 ----
           grep -qF 'bool episodeHeartAllowed(' build-src/lib/ui/widgets/episode_heart.dart
           grep -qF 'episodeHeartAllowed(' build-src/lib/ui/player/portrait_player_page.dart
           grep -qF 'episodeHeartAllowed(' build-src/lib/ui/player/landscape_player_page.dart
@@ -1864,7 +1864,7 @@ jobs:
           grep -qF 'onMark: (episode) async {' build-src/lib/ui/player/landscape_player_page.dart
           grep -qF 'episode.note' build-src/lib/ui/player/episode_grid.dart
 
-          # ---- 2.0.0+254：来源标签 / 内置模块清单 ----
+          # ---- 2.0.0+255：来源标签 / 内置模块清单 ----
           grep -qF 'json:"bundled,omitempty"' build-src/native/core/module_install.go
           grep -qF 'final bool bundled' build-src/lib/source_modules.dart
           grep -qF 'class SourceOriginBadge' build-src/lib/ui/widgets/source_origin_badge.dart
@@ -1880,7 +1880,7 @@ jobs:
           ! test -d build-src/native/core/bundled/aigo
           grep -qF 'rebundledModules' build-src/native/core/module_bundled.go
 
-          # ---- 2.0.0+254：集注释只保留短剧one ----
+          # ---- 2.0.0+255：集注释只保留短剧one ----
           grep -qF 'Note           string' build-src/native/core/models.go
           grep -qF "if (raw['source'] != 'duanju-one') return '';" build-src/lib/models.dart
           grep -qF '_paidEpisodeMarkers' build-src/lib/models.dart
@@ -1888,13 +1888,13 @@ jobs:
           grep -qF 'episode.note' build-src/lib/ui/detail/detail_page.dart
           grep -qF 'episode.note' build-src/lib/ui/player/episode_grid.dart
 
-          # ---- 2.0.0+254：柚子顶栏实测数及时对齐 ----
+          # ---- 2.0.0+255：柚子顶栏实测数及时对齐 ----
           grep -qF 'static const _alignInterval = Duration(seconds: 20);' build-src/lib/explore_feed.dart
           grep -qF 'void _alignListed()' build-src/lib/explore_feed.dart
           grep -qF 'rebuilt.isNotEmpty && rebuilt.length >= feed.items.length' build-src/lib/explore_feed.dart
           grep -qF 'final gap = mismatched ? _alignInterval : _pulseRecountGap;' build-src/lib/explore_feed.dart
 
-          # ---- 2.0.0+254：短剧one 顶栏验证按钮替换卡片横竖切换 ----
+          # ---- 2.0.0+255：短剧one 顶栏验证按钮替换卡片横竖切换 ----
           grep -qF "import '../settings/source_verify_view.dart';" build-src/lib/ui/explore/explore_page.dart
           grep -qF "source.id == 'duanju-one'" build-src/lib/ui/explore/explore_page.dart
           grep -qF 'Icons.verified_user_rounded' build-src/lib/ui/explore/explore_page.dart
@@ -1902,7 +1902,7 @@ jobs:
           grep -qF "tooltip: '验证「\${source.name}」'" build-src/lib/ui/explore/explore_page.dart
           grep -qF 'setWideHomeCardsForCategory(' build-src/lib/ui/explore/explore_page.dart
 
-          # ---- 2.0.0+254：内置野果 1.1.6，换线 .fdeizvfw.cc ----
+          # ---- 2.0.0+255：内置野果 1.1.6，换线 .fdeizvfw.cc ----
           grep -qF '"version": "1.1.8"' build-src/bundled-modules/yeguo/manifest.json
           grep -qF '".twsqcgml.cc"' build-src/bundled-modules/yeguo/main.js
           grep -qF 'access-v118' build-src/bundled-modules/yeguo/main.js
@@ -1911,32 +1911,32 @@ jobs:
           diff -q build-src/bundled-modules/yeguo/manifest.json build-src/native/core/bundled/yeguo/manifest.json
 
 
-          # ---- 2.0.0+254：下载加入列表初始状态改为已暂停 ----
+          # ---- 2.0.0+255：下载加入列表初始状态改为已暂停 ----
           grep -qF 'state := "paused"' build-src/native/core/app_downloads.go
           grep -qF 'if input.Immediate {' build-src/native/core/app_downloads.go
           grep -qF 'existing.State, existing.Error, existing.Archived = state, "", false' build-src/native/core/app_downloads.go
           grep -qF 'State: state, Created: time.Now().UnixMilli()' build-src/native/core/app_downloads.go
 
-          # ---- 2.0.0+254：撤销总量显示，恢复原来的已下载量（只保留上色） ----
+          # ---- 2.0.0+255：撤销总量显示，恢复原来的已下载量（只保留上色） ----
           grep -qF "_ when job.bytes > 0 => formatBytes(job.bytes)," build-src/lib/ui/downloads/downloads_page.dart
           grep -qF '${formatBytes(job.bytes)} / ${formatBytes(job.total)}' build-src/lib/ui/downloads/downloads_page.dart
           ! grep -qF '_ when job.total > 0 => formatBytes(job.total),' build-src/lib/ui/downloads/downloads_page.dart
           ! grep -qF "'downloading' => '统计中'," build-src/lib/ui/downloads/downloads_page.dart
           grep -qF 'color: colors.primary,' build-src/lib/ui/downloads/downloads_page.dart
 
-          # ---- 2.0.0+254：适配 iPhone 16 Pro Max 120Hz 高刷（弹幕不再隔帧限 60fps）----
+          # ---- 2.0.0+255：适配 iPhone 16 Pro Max 120Hz 高刷（弹幕不再隔帧限 60fps）----
           grep -qF 'CADisableMinimumFrameDurationOnPhone' build-src/ios/Runner/Info.plist
           grep -qF 'const period = Duration.zero;' build-src/lib/ui/player/danmaku_overlay.dart
           ! grep -qF 'final skip = (refreshRate / 60).floor();' build-src/lib/ui/player/danmaku_overlay.dart
 
-          # ---- 2.0.0+254：「我的 > 下载」板块暂停任务标记 ----
+          # ---- 2.0.0+255：「我的 > 下载」板块暂停任务标记 ----
           grep -qF "int get paused => _jobs.where((job) => job.state == 'paused').length;" build-src/lib/download_overview.dart
           grep -qF 'final String? badge;' build-src/lib/ui/widgets/group_card.dart
           grep -qF 'String? get _pausedBadge' build-src/lib/ui/mine/mine_page.dart
           grep -qF '集待下载' build-src/lib/ui/mine/mine_page.dart
           grep -qF 'badge: _pausedBadge,' build-src/lib/ui/mine/mine_page.dart
 
-          # ---- 2.0.0+254：夜社 1.1.3 内置：11/14 独立栏目 + isolateCategories + 新站跳转 ----
+          # ---- 2.0.0+255：夜社 1.1.3 内置：11/14 独立栏目 + isolateCategories + 新站跳转 ----
           grep -qF '"isolateCategories": true' build-src/bundled-modules/yesheai/manifest.json
           grep -qF '"isolateCategories": true' build-src/native/core/bundled/yesheai/manifest.json
           grep -qF 'var SEARCH_TYPES = ["13", "11", "14"];' build-src/bundled-modules/yesheai/main.js
@@ -1946,7 +1946,7 @@ jobs:
           cmp build-src/bundled-modules/yesheai/manifest.json build-src/native/core/bundled/yesheai/manifest.json
           cmp build-src/bundled-modules/yesheai/main.js build-src/native/core/bundled/yesheai/main.js
 
-          # ---- 2.0.0+254：下载时弹出「立即下载 / 稍后下载」----
+          # ---- 2.0.0+255：下载时弹出「立即下载 / 稍后下载」----
           grep -qF 'Future<bool?> askDownloadTiming(BuildContext context)' build-src/lib/ui/downloads/download_actions.dart
           grep -qF "LiquidGlassAlertAction(id: 'later', title: '稍后下载')" build-src/lib/ui/widgets/native_glass_alert.dart
           grep -qF "LiquidGlassAlertAction(id: 'immediate', title: '立即下载')" build-src/lib/ui/widgets/native_glass_alert.dart
@@ -1957,31 +1957,31 @@ jobs:
           grep -qF 'final timing = await askDownloadTiming(context);' build-src/lib/ui/follow/follow_page.dart
           grep -qF 'enqueueImmediate.add(immediate);' build-src/test/support/fakes.dart
 
-          # ---- 2.0.0+254：保留上色，native 不再上报 HLS 估算总量 ----
+          # ---- 2.0.0+255：保留上色，native 不再上报 HLS 估算总量 ----
           grep -qF 'final detailStyle = detailIsSize' build-src/lib/ui/downloads/downloads_page.dart
           grep -qF 'style: detailStyle,' build-src/lib/ui/downloads/downloads_page.dart
           ! grep -qF 'nativeHLSTotalEstimate' build-src/native/core/app_download_transfer.go
           ! grep -qF 'hlsExpected' build-src/native/core/app_download_transfer.go
 
-          # ---- 2.0.0+254：详情页简介面板「全站搜索本作品」（stripchat 不动）----
-          grep -qF 'Widget _allSiteSearchButton(Drama drama, {double? extent})' build-src/lib/ui/detail/detail_page.dart
+          # ---- 2.0.0+255：详情页简介面板「全站搜索本作品」（stripchat 不动）----
+          grep -qF 'Widget _allSiteSearchButton(Drama drama,' build-src/lib/ui/detail/detail_page.dart
           grep -qF 'if (_isLiveModule(drama)) return const SizedBox.shrink();' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '全站搜索本作品'," build-src/lib/ui/detail/detail_page.dart
           grep -qF 'allSources: true,' build-src/lib/ui/detail/detail_page.dart
 
-          # ---- 2.0.0+254：列表滑动翻页微卡顿优化 ----
+          # ---- 2.0.0+255：列表滑动翻页微卡顿优化 ----
           grep -qF 'child: FadeTransition(' build-src/lib/ui/widgets/swipe_switch.dart
           grep -qF 'child: RepaintBoundary(' build-src/lib/ui/widgets/swipe_switch.dart
           ! grep -qF 'animation: Listenable.merge([_offset, _opacity])' build-src/lib/ui/widgets/swipe_switch.dart
 
-          # ---- 2.0.0+254：详情页全站搜索按钮挪到简介面板右上方，只保留图标 ----
+          # ---- 2.0.0+255：详情页全站搜索按钮挪到简介面板右上方，只保留图标 ----
           grep -qF "tooltip: '全站搜索本作品'," build-src/lib/ui/detail/detail_page.dart
-          grep -qF 'constraints: const BoxConstraints.tightFor(width: 36, height: 36),' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'const bareConstraints =' build-src/lib/ui/detail/detail_page.dart
           ! grep -qF "label: const Text('全站搜索本作品')," build-src/lib/ui/detail/detail_page.dart
           # 简介Row里：文字在 Expanded 里、搜索按钮在其后（右上角），不是底部对齐
 
 
-          # ---- 2.0.0+254：下载页编辑模式按作品选择，一次删掉该作品所有正在下载的集 ----
+          # ---- 2.0.0+255：下载页编辑模式按作品选择，一次删掉该作品所有正在下载的集 ----
           grep -qF 'void _toggleGroup(List<DownloadJob> jobs) => setState(() {' build-src/lib/ui/downloads/downloads_page.dart
           grep -qF 'jobs.every((job) => selection.contains(job.id));' build-src/lib/ui/downloads/downloads_page.dart
           grep -qF 'onToggleGroup: () => _toggleGroup(jobs),' build-src/lib/ui/downloads/downloads_page.dart
@@ -1992,13 +1992,13 @@ jobs:
           grep -qF 'tristate: true,' build-src/lib/ui/downloads/downloads_page.dart
           grep -qF 'onChanged: (_) => onToggleGroup(),' build-src/lib/ui/downloads/downloads_page.dart
 
-          # ---- 2.0.0+254：native 已撤销 HLS 总量估算与对应单测 ----
+          # ---- 2.0.0+255：native 已撤销 HLS 总量估算与对应单测 ----
           ! grep -qF 'nativeHLSTotalEstimate' build-src/native/core/app_download_transfer.go
           ! grep -qF 'hlsExpected' build-src/native/core/app_download_transfer.go
           ! test -e build-src/native/core/app_download_transfer_test.go
 
-          # ---- 2.0.0+254：全站搜索按钮移到剧名行最右侧，图标改为地球+放大镜组合 ----
-          grep -qF 'Widget _allSiteSearchButton(Drama drama, {double? extent})' build-src/lib/ui/detail/detail_page.dart
+          # ---- 2.0.0+255：全站搜索按钮移到剧名行最右侧，图标改为地球+放大镜组合 ----
+          grep -qF 'Widget _allSiteSearchButton(Drama drama,' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '全站搜索本作品'," build-src/lib/ui/detail/detail_page.dart
           grep -qF 'Icons.public_rounded' build-src/lib/ui/detail/detail_page.dart
           grep -qF 'Icons.search_rounded' build-src/lib/ui/detail/detail_page.dart
@@ -2009,7 +2009,7 @@ jobs:
           # 简介面板不再挂搜索按钮
           ! grep -qF '_allSiteSearchButton(drama),' <(sed -n '/Widget _description(Drama drama/,/^  }/p' build-src/lib/ui/detail/detail_page.dart)
 
-          # ---- 2.0.0+254：野果换线到 .fdeizvfw.cc / access-v118 ----
+          # ---- 2.0.0+255：野果换线到 .fdeizvfw.cc / access-v118 ----
           grep -qF 'const baseUrl = "https://c67564.twsqcgml.cc";' build-src/bundled-modules/yeguo/main.js
           grep -qF '".twsqcgml.cc"' build-src/bundled-modules/yeguo/main.js
           grep -qF 'access-v118' build-src/bundled-modules/yeguo/main.js
@@ -2020,18 +2020,18 @@ jobs:
           cmp -s build-src/bundled-modules/yeguo/main.js build-src/native/core/bundled/yeguo/main.js
           cmp -s build-src/bundled-modules/yeguo/manifest.json build-src/native/core/bundled/yeguo/manifest.json
 
-          # ---- 2.0.0+254：撤销 +238，91短剧恢复 1.0.3 含真人剧分类 ----
+          # ---- 2.0.0+255：撤销 +238，91短剧恢复 1.0.3 含真人剧分类 ----
           grep -qF '{ id: "zhenrenju", name: "真人剧" },' build-src/bundled-modules/crdj/main.js
           grep -qF 'zhenrenju' build-src/bundled-modules/crdj/main.js
           grep -qF '(duanju|manju|zhenrenju|shipin)' build-src/bundled-modules/crdj/main.js
           grep -qF '"version": "1.0.4"' build-src/bundled-modules/crdj/manifest.json
           cmp -s build-src/bundled-modules/crdj/main.js build-src/native/core/bundled/crdj/main.js
 
-          # ---- 2.0.0+254：撤销 +238，存储页恢复「文件 App 可见目录」 ----
+          # ---- 2.0.0+255：撤销 +238，存储页恢复「文件 App 可见目录」 ----
           ! grep -qF "'自定义选择下载位置'" build-src/lib/ui/settings/storage_view.dart
           grep -qF "'文件 App 可见目录'" build-src/lib/ui/settings/storage_view.dart
 
-          # ---- 2.0.0+254：竖屏显示网速开关 ----
+          # ---- 2.0.0+255：竖屏显示网速开关 ----
           grep -qF 'this.showPortraitSpeed = false,' build-src/lib/playback_preferences.dart
           grep -qF 'final bool showPortraitSpeed;' build-src/lib/playback_preferences.dart
           grep -qF "'showPortraitSpeed': showPortraitSpeed," build-src/lib/playback_preferences.dart
@@ -2039,7 +2039,7 @@ jobs:
           grep -qF 'preferences.copyWith(showPortraitSpeed: value)' build-src/lib/ui/settings/settings_sections.dart
           grep -qF '_session.preferences.showPortraitSpeed' build-src/lib/ui/player/player_surface.dart
 
-          # ---- 2.0.0+254：首页大卡片跟随横竖卡片开关（方案 D + 圆按钮 + 圆角封面） ----
+          # ---- 2.0.0+255：首页大卡片跟随横竖卡片开关（方案 D + 圆按钮 + 圆角封面） ----
           grep -qF 'this.wide = false,' build-src/lib/ui/explore/explore_hero.dart
           grep -qF 'final bool wide;' build-src/lib/ui/explore/explore_hero.dart
           grep -qF 'if (wide) return _heroWide(context, constraints.maxWidth);' build-src/lib/ui/explore/explore_hero.dart
@@ -2049,11 +2049,11 @@ jobs:
           grep -qF 'wide: wideCards,' build-src/lib/ui/explore/explore_page.dart
           grep -qF 'Widget? _hero(ExploreFeed explore, bool wideCards)' build-src/lib/ui/explore/explore_page.dart
 
-          # ---- 2.0.0+254：撤销 +239，player_surface 恢复 +238 原始（状态栏回到 _controls 内）----
+          # ---- 2.0.0+255：撤销 +239，player_surface 恢复 +238 原始（状态栏回到 _controls 内）----
           grep -qF '顶部状态：全屏显示时钟+网速；竖屏只按 showPortraitSpeed 显示网速。' build-src/lib/ui/player/player_surface.dart
           ! grep -qF '顶部状态栏独立于控制条常驻显示' build-src/lib/ui/player/player_surface.dart
 
-          # ---- 2.0.0+254：详情页简介面板跟随横竖卡片开关（方案 D：无圆形播放键、搜全站邻追剧）----
+          # ---- 2.0.0+255：详情页简介面板跟随横竖卡片开关（方案 D：无圆形播放键、搜全站邻追剧）----
           grep -qF 'if (widget.wideIntro ??' build-src/lib/ui/detail/detail_page.dart
           grep -qF '_enter(0, _wideIntroHead(details, m))' build-src/lib/ui/detail/detail_page.dart
           grep -qF 'Widget _wideIntroHead(DramaDetails details, _Metrics m)' build-src/lib/ui/detail/detail_page.dart
@@ -2062,7 +2062,7 @@ jobs:
           grep -qF '_headline(details, m, spacing: 6, showSearch: false)' build-src/lib/ui/detail/detail_page.dart
           grep -qF 'if (showSearch && !_isLiveModule(drama))' build-src/lib/ui/detail/detail_page.dart
 
-          # ---- 2.0.0+254：撤销 +240 独立常驻层，仿照全屏页在追剧行显示竖屏网速 ----
+          # ---- 2.0.0+255：撤销 +240 独立常驻层，仿照全屏页在追剧行显示竖屏网速 ----
           ! grep -qF 'ValueKey('"'"'portrait-network-speed'"'"')' build-src/lib/ui/player/portrait_player_page.dart
           ! grep -qF '_portraitSpeedStyle' build-src/lib/ui/player/portrait_player_page.dart
           ! grep -qF "label: '竖屏网速'" build-src/lib/ui/player/portrait_player_page.dart
@@ -2075,7 +2075,7 @@ jobs:
           FOLLOW_L=$(grep -nF "FollowIcon(" build-src/lib/ui/player/portrait_player_page.dart | head -1 | cut -d: -f1)
           [ "$SPEED_L" -lt "$FOLLOW_L" ]
 
-          # ---- 2.0.0+254：黄果旧版合并选集标注原集号 / 段号（模块 1.0.8 + App 显示）----
+          # ---- 2.0.0+255：黄果旧版合并选集标注原集号 / 段号（模块 1.0.8 + App 显示）----
           grep -qF 'function episodeTitleResidual(' build-src/bundled-modules/huangguo-old/main.js
           grep -qF 'function mergedEpisodeTitle(' build-src/bundled-modules/huangguo-old/main.js
           grep -qF 'function parsePartNumber(' build-src/bundled-modules/huangguo-old/main.js
@@ -2107,7 +2107,7 @@ jobs:
           grep -qF 'details.episodes[details.resumeIndex].episodeLabel' build-src/lib/ui/detail/detail_page.dart
           grep -qF 'current.episode.episodeLabel' build-src/lib/ui/mine/mine_page.dart
 
-          # ---- 2.0.0+254：夜社 1.1.5 内置（新入口 yesx.cc + gzip 混淆解压）----
+          # ---- 2.0.0+255：夜社 1.1.5 内置（新入口 yesx.cc + gzip 混淆解压）----
           grep -qF 'var CALCULATOR = "https://yesx.cc";' build-src/bundled-modules/yesheai/main.js
           grep -qF 'var RE_PAKO_B64' build-src/bundled-modules/yesheai/main.js
           grep -qF 'function inflateGzip' build-src/bundled-modules/yesheai/main.js
@@ -2119,7 +2119,7 @@ jobs:
           cmp -s build-src/bundled-modules/yesheai/main.js build-src/native/core/bundled/yesheai/main.js
           cmp -s build-src/bundled-modules/yesheai/manifest.json build-src/native/core/bundled/yesheai/manifest.json
 
-          # ---- 2.0.0+254：顶栏接入 iOS 26 原生系统玻璃（与底栏 UITabBar 同源）----
+          # ---- 2.0.0+255：顶栏接入 iOS 26 原生系统玻璃（与底栏 UITabBar 同源）----
           grep -qF "package:native_liquid_glass/native_liquid_glass.dart" build-src/lib/ui/widgets/page_header.dart
           grep -qF 'NativeLiquidGlassUtils.supportsLiquidGlass' build-src/lib/ui/widgets/page_header.dart
           grep -qF 'LiquidGlassContainer(' build-src/lib/ui/widgets/page_header.dart
@@ -2129,7 +2129,7 @@ jobs:
           grep -qF 'GlassPanel(' build-src/lib/ui/widgets/page_header.dart
           grep -qF 'LiquidGlassTabBar(' build-src/lib/ui/shell/app_shell.dart
 
-          # ---- 2.0.0+254：夜社 1.1.5 内置（新入口 yesx.cc + gzip 混淆解压）----
+          # ---- 2.0.0+255：夜社 1.1.5 内置（新入口 yesx.cc + gzip 混淆解压）----
           grep -qF 'var CALCULATOR = "https://yesx.cc";' build-src/bundled-modules/yesheai/main.js
           grep -qF 'var RE_PAKO_B64' build-src/bundled-modules/yesheai/main.js
           grep -qF 'function inflateGzip' build-src/bundled-modules/yesheai/main.js
@@ -2141,7 +2141,7 @@ jobs:
           cmp -s build-src/bundled-modules/yesheai/main.js build-src/native/core/bundled/yesheai/main.js
           cmp -s build-src/bundled-modules/yesheai/manifest.json build-src/native/core/bundled/yesheai/manifest.json
 
-          # ---- 2.0.0+254：顶栏接入 iOS 26 原生系统玻璃（与底栏 UITabBar 同源）----
+          # ---- 2.0.0+255：顶栏接入 iOS 26 原生系统玻璃（与底栏 UITabBar 同源）----
           grep -qF "package:native_liquid_glass/native_liquid_glass.dart" build-src/lib/ui/widgets/page_header.dart
           grep -qF 'NativeLiquidGlassUtils.supportsLiquidGlass' build-src/lib/ui/widgets/page_header.dart
           grep -qF 'LiquidGlassContainer(' build-src/lib/ui/widgets/page_header.dart
@@ -2151,7 +2151,7 @@ jobs:
           grep -qF 'GlassPanel(' build-src/lib/ui/widgets/page_header.dart
           grep -qF 'LiquidGlassTabBar(' build-src/lib/ui/shell/app_shell.dart
 
-          # ---- 2.0.0+254：顶栏原生玻璃与底栏同步 App 明暗 ----
+          # ---- 2.0.0+255：顶栏原生玻璃与底栏同步 App 明暗 ----
           grep -qF 'name: "duanju/appearance"' build-src/ios/Runner/AppDelegate.swift
           grep -qF 'overrideUserInterfaceStyle' build-src/ios/Runner/AppDelegate.swift
           grep -qF 'UIWindow.didBecomeVisibleNotification' build-src/ios/Runner/AppDelegate.swift
@@ -2159,7 +2159,7 @@ jobs:
           grep -qF 'static void syncNativeAppearance(BuildContext context)' build-src/lib/ui/theme/app_theme.dart
           grep -qF 'AppTheme.syncNativeAppearance(context);' build-src/lib/ui/app.dart
 
-          # ---- 2.0.0+254：6 处浮层接入 iOS 26 原生系统玻璃 ----
+          # ---- 2.0.0+255：6 处浮层接入 iOS 26 原生系统玻璃 ----
           grep -qF 'class NativeGlassPanel' build-src/lib/ui/theme/native_glass_panel.dart
           grep -qF 'NativeLiquidGlassUtils.supportsLiquidGlass' build-src/lib/ui/theme/native_glass_panel.dart
           grep -qF 'LiquidGlassContainer(' build-src/lib/ui/theme/native_glass_panel.dart
@@ -2173,37 +2173,44 @@ jobs:
           test "$(grep -c 'NativeGlassPanel(' build-src/lib/ui/widgets/choice_panel.dart)" -eq 2
           test "$(grep -c 'NativeGlassPanel(' build-src/lib/ui/widgets/drama_actions.dart)" -eq 1
 
-          # ---- 2.0.0+254：详情页手机底栏 2x2 重排 + 直播页追剧图标化 + 选集抽屉 4 列 ----
+          # ---- 2.0.0+255：详情页手机底栏 2x2 重排 + 直播页追剧图标化 + 选集抽屉 4 列 ----
           grep -qF 'const sideExtent = 44.0;' build-src/lib/ui/detail/detail_page.dart
           grep -qF 'Expanded(child: _playButton(details, m))' build-src/lib/ui/detail/detail_page.dart
           grep -qF "tooltip: '下载选集'" build-src/lib/ui/detail/detail_page.dart
           grep -qF 'Expanded(' build-src/lib/ui/detail/detail_page.dart
           grep -qF 'child: FollowPill(' build-src/lib/ui/detail/detail_page.dart
-          grep -qF 'child: _allSiteSearchButton(drama, extent: sideExtent)' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'extent: sideExtent, filled: true' build-src/lib/ui/detail/detail_page.dart
           grep -qF 'FollowIcon(' build-src/lib/ui/detail/detail_page.dart
           test "$(grep -c 'NativeGlassPanel(' build-src/lib/ui/detail/detail_page.dart)" -eq 2
           grep -qF 'this.columns,' build-src/lib/ui/player/episode_grid.dart
           grep -qF '_columns = widget.columns ??' build-src/lib/ui/player/episode_grid.dart
           grep -qF 'columns: 4,' build-src/lib/ui/player/landscape_player_page.dart
 
-          # ---- 2.0.0+254：四类 iOS 26 系统 Liquid Glass 扩展适配 ----
-          grep -qF 'class _LiquidGlassSearchField' build-src/lib/ui/widgets/search_field.dart
-          grep -qF 'LiquidGlassSearchBar(' build-src/lib/ui/widgets/search_field.dart
-          grep -qF 'nativeGlass: true' build-src/lib/ui/follow/follow_page.dart
-          grep -qF 'nativeGlass: true' build-src/lib/ui/history/history_page.dart
-          grep -qF 'nativeGlass: true' build-src/lib/ui/search/search_page.dart
+          # ---- 2.0.0+255：四类 iOS 26 系统 Liquid Glass 扩展适配 ----
+          test "$(grep -c '_LiquidGlassSearchField\|LiquidGlassSearchBar' build-src/lib/ui/widgets/search_field.dart)" -eq 0
+          test "$(grep -c 'nativeGlass: true' build-src/lib/ui/follow/follow_page.dart)" -eq 0
+          test "$(grep -c 'nativeGlass: true' build-src/lib/ui/history/history_page.dart)" -eq 0
+          test "$(grep -c 'nativeGlass: true' build-src/lib/ui/search/search_page.dart)" -eq 0
           test "$(grep -c 'nativeGlass: true' build-src/lib/ui/widgets/source_bar.dart)" -eq 0
           grep -qF 'class NativeGlassIconButton' build-src/lib/ui/widgets/native_glass_icon_button.dart
           grep -qF 'LiquidGlassButton.icon(' build-src/lib/ui/widgets/native_glass_icon_button.dart
-          grep -qF 'NativeGlassIconButton(' build-src/lib/ui/player/portrait_player_page.dart
-          grep -qF 'NativeGlassIconButton(' build-src/lib/ui/player/landscape_player_page.dart
+          test "$(grep -c 'NativeGlassIconButton' build-src/lib/ui/player/portrait_player_page.dart)" -eq 0
+          test "$(grep -c 'NativeGlassIconButton' build-src/lib/ui/player/landscape_player_page.dart)" -eq 0
           grep -qF 'NativeGlassIconButton(' build-src/lib/ui/detail/detail_page.dart
           grep -qF 'Future<bool?> nativeGlassConfirm(' build-src/lib/ui/widgets/native_glass_alert.dart
           grep -qF 'LiquidGlassAlert.destructive(' build-src/lib/ui/widgets/native_glass_alert.dart
           grep -qF 'LiquidGlassAlert.show(' build-src/lib/ui/widgets/native_glass_alert.dart
           test "$(grep -rl 'nativeGlassConfirm(' build-src/lib/ui | wc -l)" -ge 8
-          grep -qF 'NativeGlassPanel(' build-src/lib/ui/downloads/download_picker_page.dart
-          grep -qF 'capsule: true,' build-src/lib/ui/downloads/download_picker_page.dart
+          grep -qF '_phoneSubmitButton()' build-src/lib/ui/downloads/download_picker_page.dart
+          grep -qF 'LiquidGlassButton(' build-src/lib/ui/downloads/download_picker_page.dart
+
+          # ---- 2.0.0+255：底栏搜索/直播追剧色块化 + 下载选集一体玻璃按钮 ----
+          grep -qF 'IconButton.filledTonal(' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'filled: true,' build-src/lib/ui/detail/detail_page.dart
+          grep -qF 'this.filled = false,' build-src/lib/ui/widgets/follow_button.dart
+          grep -qF 'IconButton.filledTonal(' build-src/lib/ui/widgets/follow_button.dart
+          grep -qF 'LiquidGlassButtonStyle.prominentGlass' build-src/lib/ui/downloads/download_picker_page.dart
+          grep -qF 'arrow.down.to.line' build-src/lib/ui/downloads/download_picker_page.dart
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -2224,7 +2231,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # 2.0.0+254 runner guard: brew install may hang on Homebrew auto-update.
+          # 2.0.0+255 runner guard: brew install may hang on Homebrew auto-update.
           export HOMEBREW_NO_AUTO_UPDATE=1
           export HOMEBREW_NO_ANALYTICS=1
           export HOMEBREW_NO_ENV_HINTS=1
