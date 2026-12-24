@@ -190,7 +190,6 @@ jobs:
           diff -q build-src/bundled-modules/jinguoduanju/main.js build-src/native/core/bundled/jinguoduanju/main.js
           if grep -q 'search-v2:' build-src/bundled-modules/jinguoduanju/main.js; then echo "残留 search-v2 缓存键"; exit 1; fi
           echo "---- 内置模块 ----"
-          grep -qF "bundled-modules/mh160" .github/workflows/build-intel.yml
           ls build-src/bundled-modules
           test "$(ls build-src/bundled-modules | wc -l | tr -d ' ')" = "12"
           grep -m1 '"version"' build-src/bundled-modules/huangguo-video/manifest.json
@@ -2216,11 +2215,6 @@ jobs:
           # ---- 2.0.0+256：漫画160 站源模块 + App 内漫画阅读器 ----
           grep -qF 'version: 2.0.0+256' build-src/pubspec.yaml
           grep -qF '## 2.0.0+256' build-src/CHANGELOG.md
-          diff -q build-src/bundled-modules/mh160/main.js build-src/native/core/bundled/mh160/main.js
-          diff -q build-src/bundled-modules/mh160/manifest.json build-src/native/core/bundled/mh160/manifest.json
-          grep -qF 'qTcms_S_m_murl_e' build-src/bundled-modules/mh160/main.js
-          grep -qF 'xwdf.tgmhfc.uk' build-src/bundled-modules/mh160/manifest.json
-          grep -qF 'coverReferer' build-src/bundled-modules/mh160/main.js
           grep -qF 'ImagePages' build-src/native/core/provider_media.go
           grep -qF 'imagePages' build-src/native/core/app_runtime.go
           grep -qF 'len(media.ImagePages) > 0' build-src/native/core/app_playback_routes.go
@@ -2307,7 +2301,7 @@ jobs:
           # 注意：prepare_bundled_modules() 会先清空 native/core/bundled 再按这个清单复制，
           # 所以清单漏一个，那个模块就真的不会内置。
           BUNDLED_MODULES: >-
-            bundled-modules/xduanju,bundled-modules/huangtao,bundled-modules/yesheai,bundled-modules/crdj,bundled-modules/youzidj,bundled-modules/huangguo-video,bundled-modules/huangguoai,bundled-modules/huangju,bundled-modules/yeguo,bundled-modules/jinguoduanju,bundled-modules/huangguo-old,bundled-modules/mh160
+            bundled-modules/xduanju,bundled-modules/huangtao,bundled-modules/yesheai,bundled-modules/crdj,bundled-modules/youzidj,bundled-modules/huangguo-video,bundled-modules/huangguoai,bundled-modules/huangju,bundled-modules/yeguo,bundled-modules/jinguoduanju,bundled-modules/huangguo-old
         run: python scripts/build_ios.py
 
       - uses: actions/upload-artifact@v4
