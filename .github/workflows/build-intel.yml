@@ -26,9 +26,9 @@ env:
 
 jobs:
   ios:
-    # arm64 池（macos-15）：M 系列编译 iOS 原生更快、机位容量更大。
+    # Intel 池（macos-26-intel）：当前实测无需排队，镜像预装 Xcode 26。
     # 镜像预装 Xcode 26.0.1~26.3，下方 xcode-select 自动切到 Xcode_26*.app。
-    runs-on: macos-15
+    runs-on: macos-26-intel
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
