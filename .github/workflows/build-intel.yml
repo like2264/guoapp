@@ -26,9 +26,9 @@ env:
 
 jobs:
   ios:
-    # arm64 池（macos-15）：M 系列编译 iOS 原生更快、机位容量更大。
+    # 不排队池（macos-26-intel）：实测 15s 内拿到机位，Xcode 26 预装。
     # 镜像预装 Xcode 26.0.1~26.3，下方 xcode-select 自动切到 Xcode_26*.app。
-    runs-on: macos-15
+    runs-on: macos-26-intel
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -2278,7 +2278,7 @@ jobs:
             return 0
           }
           # iOS 26+ 的原生 Liquid Glass 材质（UIGlassEffect / glassEffect）需要
-          # Xcode 26 SDK 才能编译；macos-15 镜像默认是 16.4，必须显式切过去。
+          # Xcode 26 SDK 才能编译；下方自动切到镜像预装的 Xcode_26*.app。
           # 切完 xcrun --sdk iphoneos 会指向新 SDK，Go 交叉编译 target 仍是
           # arm64-apple-ios15.1（新 SDK 向下兼容旧 target，不影响最低系统版本）。
           XCODE26=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
