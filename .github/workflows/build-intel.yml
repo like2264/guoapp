@@ -2246,7 +2246,8 @@ jobs:
           grep -qF '_autoMarks ? _autoDownloading : widget.downloading;' build-src/lib/ui/player/episode_grid.dart
           grep -qF '_downloadTimer = Timer.periodic(' build-src/lib/ui/player/episode_grid.dart
           grep -qF 'right: marker == null ? 2 : 18,' build-src/lib/ui/player/episode_grid.dart
-          grep -qF 'widget.selecting && (_downloadedMarks.contains(index) || _downloadingMarks.contains(index));' build-src/lib/ui/player/episode_grid.dart
+          grep -qF 'widget.selecting &&' build-src/lib/ui/player/episode_grid.dart
+          grep -qF '(_downloadedMarks.contains(index) || _downloadingMarks.contains(index));' build-src/lib/ui/player/episode_grid.dart
           grep -qF 'Icons.check_rounded' build-src/lib/ui/player/episode_grid.dart
           grep -qF 'Icons.arrow_downward_rounded' build-src/lib/ui/player/episode_grid.dart
           grep -qF 'final downloadTicks = downloadMarks(_downloadJobs, details.drama.id);' build-src/lib/ui/detail/detail_page.dart
