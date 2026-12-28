@@ -26,9 +26,9 @@ env:
 
 jobs:
   ios:
-    # 2026-12-29：macos-26-intel 连续两次排队未拿到机位，按用户要求换池测试 macos-15（arm64）。
-    # 镜像同样需有 Xcode 26，下方 xcode-select 自动切到 Xcode_26*.app。
-    runs-on: macos-15
+    # 2026-12-29：macos-26-intel / macos-26 / macos-15-intel / macos-15 排队 5 分钟均未拿到机位，
+    # 按用户要求换 macos-latest 试试。
+    runs-on: macos-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
