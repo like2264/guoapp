@@ -5,6 +5,11 @@ name: Build 2.0 patched (iOS · arm64)
 
 on:
   workflow_dispatch:
+    inputs:
+      pool:
+        description: "macOS runner label (排队轮换用)"
+        required: false
+        default: "macos-26-intel"
   # fallback push trigger
   push:
     branches: [main]
@@ -26,9 +31,9 @@ env:
 
 jobs:
   ios:
-    # 2026-12-29：macos-26-intel / macos-26 / macos-15-intel / macos-15 / macos-latest 排队 5 分钟均未拿到机位，
-    # 按用户要求继续换下一个池子测试。
-    runs-on: macos-14
+    # 默认 macos-26-intel；排队超过 5 分钟由 ci_rotate258.py 取消并按 inputs.pool 轮换。
+    # 镜像需预装 Xcode 26，下方 xcode-select 自动切到 Xcode_26*.app。
+    runs-on: ${{ inputs.pool || 'macos-26-intel' }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
