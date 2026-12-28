@@ -2293,6 +2293,23 @@ jobs:
           grep -qF "if (drama.source != 'stripchat') drama," build-src/lib/ui/follow/follow_page.dart
           test "$(grep -c 'widget.store.favorites' build-src/lib/ui/follow/follow_page.dart)" -le 1
           grep -qF 'List<Drama> get _follows =>' build-src/lib/ui/follow/follow_page.dart
+
+          # ---- 2.0.0+258 改版：状态角标左上、去站源标签与人数、顶栏收藏开播红点 ----
+          grep -qF 'this.badgeAtLeft = false,' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'final bool badgeAtLeft;' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'left: badgeAtLeft ? 8 : null,' build-src/lib/ui/widgets/drama_tile.dart
+          grep -qF 'badgeAtLeft: true,' build-src/lib/ui/follow/live_favorites_page.dart
+          grep -qF "caption: ''," build-src/lib/ui/follow/live_favorites_page.dart
+          grep -qF 'hasCaption: false,' build-src/lib/ui/follow/live_favorites_page.dart
+          if grep -qF 'tag: SourceSite.byId(drama.source).name,' build-src/lib/ui/follow/live_favorites_page.dart; then echo '收藏页仍显示站源标签'; exit 1; fi
+          if grep -qF 'drama.heat.isNotEmpty' build-src/lib/ui/follow/live_favorites_page.dart; then echo '收藏页仍显示人在看'; exit 1; fi
+          grep -qF "const _onAirBadges = <String>{'直播中', '私密中', '私聊中', '群秀中', '偷窥中'};" build-src/lib/ui/follow/live_favorites_page.dart
+          grep -qF 'bool liveRoomOnAir(Drama drama) =>' build-src/lib/ui/follow/live_favorites_page.dart
+          grep -qF "final liveOnAir = source.id == 'stripchat'" build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'widget.store.favorites.where(liveRoomOnAir).length' build-src/lib/ui/explore/explore_page.dart
+          grep -qF "个开播中" build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'if (liveOnAir > 0)' build-src/lib/ui/explore/explore_page.dart
+          grep -qF 'shape: BoxShape.circle,' build-src/lib/ui/explore/explore_page.dart
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
