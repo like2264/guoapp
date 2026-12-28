@@ -26,9 +26,9 @@ env:
 
 jobs:
   ios:
-    # 不排队池（macos-26-intel）：实测 15s 内拿到机位，Xcode 26 预装。
-    # 镜像预装 Xcode 26.0.1~26.3，下方 xcode-select 自动切到 Xcode_26*.app。
-    runs-on: macos-26-intel
+    # 2026-12-29：macos-26-intel 连续两次排队未拿到机位，改用同代 arm64 池 macos-26。
+    # 镜像同样预装 Xcode 26，下方 xcode-select 自动切到 Xcode_26*.app。
+    runs-on: macos-26
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
